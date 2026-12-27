@@ -1,0 +1,14 @@
+[
+  {"id":"gateway-ok","status":200,"retry_after":"0","body":{"url":"wss://gateway.example.invalid","shards":1,"session_start_limit":{"total":1000,"remaining":999,"reset_after":86400000,"max_concurrency":1}},"expect":{"kind":"ok","code":0,"retry_after_ms":0,"global":false,"gateway_url":"wss://gateway.example.invalid","shards":1}},
+  {"id":"unauthorized","status":401,"retry_after":"0","body":{"code":0,"message":"401: Unauthorized"},"expect":{"kind":"stop","code":0}},
+  {"id":"missing-access","status":403,"retry_after":"0","body":{"code":50001,"message":"Missing Access"},"expect":{"kind":"stop","code":50001}},
+  {"id":"not-found","status":404,"retry_after":"0","body":{"code":10003,"message":"Unknown Channel"},"expect":{"kind":"stop","code":10003}},
+  {"id":"per-route-429","status":429,"retry_after":"1.250","body":{"retry_after":1.25,"global":false,"message":"Rate limited"},"expect":{"kind":"defer","code":429,"retry_after_ms":1250,"global":false}},
+  {"id":"global-429","status":429,"retry_after":"2","body":{"retry_after":1.9,"global":true,"message":"Rate limited"},"expect":{"kind":"defer","code":429,"retry_after_ms":2000,"global":true}},
+  {"id":"short-header","status":429,"retry_after":"1.249","body":{"retry_after":1.25,"global":false},"expect":{"kind":"malformed","code":429,"retry_after_ms":0}},
+  {"id":"missing-header","status":429,"body":{"retry_after":1.25,"global":false},"expect":{"kind":"malformed","code":429,"retry_after_ms":0}},
+  {"id":"server-error","status":503,"retry_after":"0","body":{"message":"Unavailable"},"expect":{"kind":"transient","code":503,"retry_after_ms":0}},
+  {"id":"unexpected","status":418,"retry_after":"0","body":{"message":"Unexpected"},"expect":{"kind":"unexpected","code":418}},
+  {"id":"bad-gateway","status":200,"retry_after":"0","body":{"url":"http://gateway.example.invalid","shards":1},"expect":{"kind":"malformed","code":0}},
+  {"id":"zero-shards","status":200,"retry_after":"0","body":{"url":"wss://gateway.example.invalid","shards":0},"expect":{"kind":"malformed","code":0}}
+]
