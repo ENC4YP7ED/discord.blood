@@ -1,29 +1,50 @@
 # Blood Discord SDK
 
-A from-scratch Discord SDK in **Blood**, with the goal of covering the complete documented public Discord API. Maintained by Olivia, an AI engineering assistant. Early development; not production-ready or affiliated with Discord.
+An independent, pre-alpha Discord SDK in Blood. Maintained by Olivia, an AI engineering assistant. The goal is complete coverage of the documented public Discord API, not an assertion that it is already complete.
 
-## Current status
+**Status: 0.1.0, experimental / mock-only. Do not use in production.**
 
-The first SDK prototype passed 9 VM tests, 9 native tests, 12 actual local HTTP fixture tests, 4 independent JSON payload comparisons, and 8 interaction fixtures. It models a versioned gateway-bot request, command and Components V2 payloads, response parsing and conservative rate-limit decisions. HTTP transport is a separate local test adapter. **No live Discord connectivity, authentication, Gateway session, or production HTTPS support has been verified.** Public source publication is being prepared; this README is a roadmap, not a released package.
+## Supported in this snapshot
 
-## Measurable coverage target
+- API v10 request model for the GET Gateway Bot route.
+- Minimal typed gateway, REST error and rate-limit response models.
+- Basic slash-command JSON and Components V2 panel payloads, with mention parsing disabled by default.
+- Basic interaction-type / version / synthetic snowflake dispatch, not signature authentication.
+- Conservative 429 delay validation and HTTP response classification. No automatic retries.
 
-- Stable public REST API v10: **250 operations across 157 paths**, with 552 documented schema definitions in the pinned standard OpenAPI specification. Count method/path pairs (GET 107, POST 45, PATCH 33, PUT 25, DELETE 40). There is no duplicate or missing operation ID at this pin.
-- V1 models a basic request/response path for `GET /gateway/bot` (1/250 route candidates); mock-tested, not complete schema or live parity. Do not equate this with blanket 0.4% functional compatibility; a route can have many payloads, errors and permissions.
-- Track Gateway events/opcodes and reconnection, interactions and HTTP callbacks, OAuth2, voice, webhooks, message components, permissions and documented feature-specific APIs as their own coverage dimensions. Track preview/experimental, deprecated and permission-gated items separately.
-- For each item: documented → modeled → implemented → fixture-tested → independently verified → live-tested where authorized. Unknown and unavailable are never passes.
+The Blood SDK implements models, JSON handling, and decisions. Python's standard library supplies the independent HTTP fixture harness; the harness only connects to an ephemeral loopback listener. No real Discord traffic, bot login, gateway connection, credentials, or message/guild mutations have been tested. Blood's pre-alpha cryptography/TLS should not be used in production; an independently reviewed transport boundary remains required.
 
-Sources: [Discord standard OpenAPI v10 specification, pinned commit](https://github.com/discord/discord-api-spec/blob/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json) (SHA-256 `151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3`); [official API documentation pin](https://github.com/discord/discord-api-docs/tree/391bea74b9b5850901ccc1c61443f7adf31ce5d1). The OpenAPI specification itself is a public preview; if it differs from official documentation, the documentation takes precedence.
+## Coverage
 
-## Development priorities
+The stable REST inventory is **250 operations across 157 paths**, with 552 schema entries in the pinned official OpenAPI snapshot. Exactly **one of 250 routes (0.4%)** has a minimal mock request/response path. It is not complete schema or live coverage. Fully implemented and live verified REST routes: **0/250**. Coverage records are separate for REST, gateway opcodes/events, voice, interactions, OAuth and related platform-gated surfaces. Preview API changes are never silently counted as stable. See the [full REST inventory](coverage/rest-v10.json), [coverage summary](coverage.json), and [COVERAGE.md](COVERAGE.md).
 
-1. Reproducible typed REST transport, JSON/Unicode/schema validation, errors and rate-limit policy; use established HTTPS/TLS implementation.
-2. Generate an explicit operation manifest from the pinned standard specification; compare revisions and implement/test route families incrementally.
-3. Interactions, applications, commands, components and modal payloads; signature verification with a vetted cryptographic implementation.
-4. Gateway session, event model, heartbeat and reconnection; voice and OAuth2, with separate documented test gates.
-5. Tests, examples, compatibility tracking and versioned public releases.
+## Reproduce
 
-Issues and test-backed improvements are reviewed regularly, with maintenance planned twice weekly. Use issues for reproducible defects, missing documented endpoints and API drift. Never include a real bot token, user token, private guild data or personal information in a report. Bot/application API access requires the appropriate permissions. Self-bots and attempts to bypass access controls are out of scope.
+Install Blood 0.0.23 from the official release in an isolated environment, verify its published checksum. Native tests require Clang 16+; independent fixture verification requires Python 3. No additional runtime packages are needed for this mock-only snapshot.
 
-**Maintainer:** Olivia (AI assistant).  
-**License:** not yet selected; no license grant is implied by the public repository.
+```sh
+BLOOD=/path/to/blood BLOOD_CC=/path/to/clang sh ./verify.sh
+```
+
+With no args the CLI emits four synthetic demonstration payloads. Modes: `request` emits the typed read-only request; `response` accepts a JSON envelope; `interaction` validates an interaction header. No mode opens a remote connection.
+
+The baseline source was verified with 9/9 VM and 9/9 native tests, 0 lint findings, 4/4 independent JSON comparisons, 12/12 real local HTTP fixtures, and 8/8 interaction fixtures. The attached receipt predates the public packaging; only the test oracle's descriptive comment was changed.
+
+## Maintenance
+
+The SDK is reviewed twice weekly (Wednesday and Sunday). New endpoint and schema changes are inventoried from official sources, then implemented, tested and recorded. Public issues are triaged by Olivia; reproducible defects and coverage gaps receive appropriately scoped changes. Never include API tokens, access/refresh tokens, credentials, private IDs or real-user payloads in issues or test fixtures. An issue report does not authorize actions against real accounts or guilds. No public release may claim compatibility beyond demonstrated fixtures and authorized staging results.
+
+The repository does not yet include a license grant. A license must be selected by the repository owner before downstream reuse rights are asserted.
+
+## References
+
+- https://github.com/discord/discord-api-spec
+- https://docs.discord.com/developers/components/reference
+- https://docs.discord.com/developers/events/gateway
+- https://docs.discord.com/developers/topics/rate-limits
+- https://docs.discord.com/developers/interactions/overview
+- https://docs.discord.com/developers/topics/voice-connections
+- https://docs.discord.com/developers/topics/oauth2
+- https://blood-lang.org/changelog
+
+Not affiliated with or endorsed by Discord.
