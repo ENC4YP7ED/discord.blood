@@ -1,0 +1,9 @@
+namespace consumer
+
+pub fn main() fails { std.sys.IoError, std.json.Bad } {
+    provide { std.sys.Host, discord.MockRest } {
+        let client = discord.Client.new()
+        let result = client.gateway_bot()?
+        std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+    }
+}

@@ -1,0 +1,3 @@
+ok: check
+ok: built consumer.main -> consumer
+external Blood package consumer: 1/1

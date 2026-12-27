@@ -28,7 +28,7 @@ BLOOD=/path/to/blood BLOOD_CC=/path/to/clang ./verify.sh
 
 With no args the CLI emits four synthetic demonstration payloads. Modes: `client-demo` demonstrates the public Client facade with a synthetic transport; `request` emits the typed read-only request; `response` accepts a JSON envelope; `interaction` validates an interaction header. No mode opens a remote connection.
 
-The modular release retains the baseline tests and adds two facade checks. Exact verification results are in VERIFICATION.txt. No live coverage is claimed.
+The modular release retains the baseline tests and adds two facade checks. An independent [consumer package](examples/consumer/README.md) imports the SDK and runs its native example; run `./verify_consumer.sh` to reproduce. See [CHANGELOG.md](CHANGELOG.md) for versioned changes. Exact verification results are in VERIFICATION.txt. No live coverage is claimed.
 
 ## Maintenance
 
