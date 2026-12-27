@@ -1,0 +1,29 @@
+# SDK architecture: first modular slice
+
+## Design references (architecture only, no copied implementation)
+
+- discord.js 14.28.1 Client: https://discord.js.org/docs/packages/discord.js/14.28.1/Client%3AClass
+- discord.js 14.28.1 BaseManager: https://discord.js.org/docs/packages/discord.js/14.28.1/BaseManager%3AClass
+- discord.js 14.28.1 REST: https://discord.js.org/docs/packages/discord.js/14.28.1/REST%3AClass
+- @discordjs/core 2.2.2 (separates API client, transport and gateway): https://discord.js.org/docs/packages/core/2.2.2
+- discord.py 2.7.1 API reference: https://discordpy.readthedocs.io/en/v2.7.1/api.html
+
+Both mature SDK families expose a public client entry point, distinct REST/HTTP work, typed data models, lifecycle/events and feature-scoped API access. Discord.js uses manager-style feature groupings; discord.py exposes public client operations and model methods. Blood translates these ideas into an explicit capability/service boundary rather than copying the JavaScript/Python object architecture.
+
+## Modules
+
+- `src/client.blood`: public facade and injectable `RestTransport` service.
+- `src/rest_models.blood`: typed REST request/response field models and gateway route constructor.
+- `src/rest_policy.blood`, `src/rest_response.blood`: HTTP/error/rate-limit classification.
+- `src/models.blood`, `src/builders.blood`: shared constants and message/command construction.
+- `src/interactions.blood`: basic interaction header boundary (not signature auth).
+- `src/mock_transport.blood`: pure fixture provider plus facade tests. No network capability.
+- `src/main.blood`: executable examples and backwards-compatible fixture CLI.
+- Individual `*_tests.blood`: responsibility-specific native/VM tests.
+- `test_loopback.py`: independent actual localhost HTTP fixture adapter and JSON oracle.
+
+## What this intentionally does not do
+
+No claimed live bot login, WebSocket Gateway, complete model/cache, command decorators, voice or shipped transport/TLS. Those require independently verified protocol layers. Do not retain tokens in client structs, expose ambiguous arbitrary URL dispatch, or automatically replay writes. Real transport must be explicit, reviewed, scoped to approved routes and preserve rate-limit semantics.
+
+Next modules: typed endpoint-specific resource managers (users, guilds, channels), route parameter serialization/validation, full gateway schemas, global/bucket limiter and cancellation, structured typed outcomes, actual reviewed HTTPS transport, then gateway/event life cycle. Continue the public coverage inventory and separate mock vs live verification.

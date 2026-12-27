@@ -1,0 +1,14 @@
+namespace discord
+
+test "HTTP disposition" {
+    assert http_disposition(200, 0) == 0
+    assert http_disposition(204, 0) == 0
+    assert http_disposition(401, 0) == 1
+    assert http_disposition(403, 0) == 1
+    assert http_disposition(404, 0) == 1
+    assert http_disposition(429, 1000) == 2
+    assert http_disposition(429, 0) == 3
+    assert http_disposition(429, 86400001) == 3
+    assert http_disposition(500, 0) == 4
+    assert http_disposition(400, 0) == 3
+}

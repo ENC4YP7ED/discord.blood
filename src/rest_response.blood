@@ -1,0 +1,41 @@
+namespace discord
+
+// JSON envelope from a separately trusted transport adapter.
+@derive(std.Json)
+pub struct RestResponse {
+    pub status: u64
+    pub retry_after_ms: u64
+    pub body: str
+}
+@derive(std.Json)
+pub struct RestOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub gateway_url: str
+    pub shards: u64
+}
+
+pub fn classify_response(r: RestResponse) -> RestOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        let g = parse_gateway(r.body)?
+        if g.shards == 0 || !g.url.starts_with("wss://") {
+            return RestOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, gateway_url: "", shards: 0 }
+        }
+        return RestOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, gateway_url: g.url.clone(), shards: g.shards }
+    }
+    if r.status == 429 {
+        let rate = parse_rate_limit(r.body)?
+        if http_disposition(r.status, r.retry_after_ms) == 2 && rate.retry_after > 0.0 && rate.retry_after * 1000.0 <= r.retry_after_ms.to_f64() {
+            return RestOutcome { kind: "defer", code: 429, retry_after_ms: r.retry_after_ms, global: rate.global, gateway_url: "", shards: 0 }
+        }
+        return RestOutcome { kind: "malformed", code: 429, retry_after_ms: 0, global: rate.global, gateway_url: "", shards: 0 }
+    }
+    if r.status == 401 || r.status == 403 || r.status == 404 {
+        let e = parse_error(r.body)?
+        return RestOutcome { kind: "stop", code: e.code, retry_after_ms: 0, global: false, gateway_url: "", shards: 0 }
+    }
+    let kind = if http_disposition(r.status, 0) == 4 { "transient" } else { "unexpected" }
+    RestOutcome { kind, code: r.status, retry_after_ms: 0, global: false, gateway_url: "", shards: 0 }
+}

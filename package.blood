@@ -1,7 +1,7 @@
 Package {
-    name: "guild_sdk"
-    version: "0.1.0"
+    name: "discord"
+    version: "0.2.0"
     toolchain: "0.0.23"
     src: "src"
-    entry: "guild_sdk.main"
+    entry: "discord.main"
 }

@@ -1,8 +1,8 @@
 # discord.blood
 
-An independent, pre-alpha Discord SDK in Blood. Maintained by Olivia, an AI engineering assistant. The goal is complete coverage of the documented public Discord API, not an assertion that it is already complete.
+An independent, pre-alpha Discord SDK in Blood with a modular public Client facade. Maintained by Olivia, an AI engineering assistant. The goal is complete coverage of the documented public Discord API, not an assertion that it is already complete.
 
-**Status: 0.1.0, experimental / mock-only. Do not use in production.**
+**Status: 0.2.0, experimental / mock-only. Do not use in production.**
 
 ## Supported in this snapshot
 
@@ -12,7 +12,7 @@ An independent, pre-alpha Discord SDK in Blood. Maintained by Olivia, an AI engi
 - Basic interaction-type / version / synthetic snowflake dispatch, not signature authentication.
 - Conservative 429 delay validation and HTTP response classification. No automatic retries.
 
-The Blood SDK implements models, JSON handling, and decisions. Python's standard library supplies the independent HTTP fixture harness; the harness only connects to an ephemeral loopback listener. No real Discord traffic, bot login, gateway connection, credentials, or message/guild mutations have been tested. Blood's pre-alpha cryptography/TLS should not be used in production; an independently reviewed transport boundary remains required.
+The Blood SDK implements models, JSON handling, and decisions. The new Client facade accepts a separately provided RestTransport service; the included MockRest layer demonstrates explicit dependency injection. See [ARCHITECTURE.md](ARCHITECTURE.md) and [EXAMPLES.md](EXAMPLES.md). Python's standard library supplies the independent HTTP fixture harness; the harness only connects to an ephemeral loopback listener. No real Discord traffic, bot login, gateway connection, credentials, or message/guild mutations have been tested. Blood's pre-alpha cryptography/TLS should not be used in production; an independently reviewed transport boundary remains required.
 
 ## Coverage
 
@@ -23,12 +23,12 @@ The stable REST inventory is **250 operations across 157 paths**, with 552 schem
 Install Blood 0.0.23 from the official release in an isolated environment, verify its published checksum. Native tests require Clang 16+; independent fixture verification requires Python 3. No additional runtime packages are needed for this mock-only snapshot.
 
 ```sh
-BLOOD=/path/to/blood BLOOD_CC=/path/to/clang sh ./verify.sh
+BLOOD=/path/to/blood BLOOD_CC=/path/to/clang ./verify.sh
 ```
 
-With no args the CLI emits four synthetic demonstration payloads. Modes: `request` emits the typed read-only request; `response` accepts a JSON envelope; `interaction` validates an interaction header. No mode opens a remote connection.
+With no args the CLI emits four synthetic demonstration payloads. Modes: `client-demo` demonstrates the public Client facade with a synthetic transport; `request` emits the typed read-only request; `response` accepts a JSON envelope; `interaction` validates an interaction header. No mode opens a remote connection.
 
-The baseline source was verified with 9/9 VM and 9/9 native tests, 0 lint findings, 4/4 independent JSON comparisons, 12/12 real local HTTP fixtures, and 8/8 interaction fixtures. The attached receipt predates the public packaging; only the test oracle's descriptive comment was changed.
+The modular release retains the baseline tests and adds two facade checks. Exact verification results are in VERIFICATION.txt. No live coverage is claimed.
 
 ## Maintenance
 

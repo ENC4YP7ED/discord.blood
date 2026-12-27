@@ -1,0 +1,26 @@
+namespace discord
+
+// The public SDK facade owns versioned request construction; transport authority
+// is supplied explicitly by the application, not stored in a global client.
+@derive(Copy)
+pub struct Client {
+    pub api_version: u64
+}
+
+pub fn Client.new() -> Client {
+    Client { api_version: API_VERSION }
+}
+
+// No real transport is provided. An application must explicitly supply a layer.
+pub service RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse;
+}
+
+pub fn Client.gateway_bot(client: Client) -> RestOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return RestOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, gateway_url: "", shards: 0 }
+    }
+    let request = gateway_request()
+    let response = RestTransport.exchange(request)
+    classify_response(response)?
+}

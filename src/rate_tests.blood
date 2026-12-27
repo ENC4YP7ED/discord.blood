@@ -1,0 +1,11 @@
+namespace discord
+
+test "429 does not retry too early" {
+    let a = classify_response(RestResponse { status: 429, retry_after_ms: 1250, body: "{\"retry_after\":1.25,\"global\":true}" })?
+    let b = classify_response(RestResponse { status: 429, retry_after_ms: 1249, body: "{\"retry_after\":1.25,\"global\":false}" })?
+    assert a.kind == "defer"
+    assert a.global
+    assert a.retry_after_ms == 1250
+    assert b.kind == "malformed"
+    assert b.retry_after_ms == 0
+}

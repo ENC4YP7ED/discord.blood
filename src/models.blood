@@ -1,0 +1,5 @@
+namespace discord
+
+pub const API_VERSION: u64 = 10
+pub const COMPONENTS_V2: u64 = 32768
+pub const EPHEMERAL: u64 = 64

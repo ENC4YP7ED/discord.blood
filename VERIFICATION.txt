@@ -1,9 +1,9 @@
 blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)
 ok: check
 ok: 0 lint findings
-ok listed=0 picked=9 executed=9 passed=9 failed=0 skipped=0 refused=0
-ok listed=0 picked=9 executed=9 passed=9 failed=0 skipped=0 refused=0
-ok: built guild_sdk.main -> guild-sdk
+ok listed=0 picked=11 executed=11 passed=11 failed=0 skipped=0 refused=0
+ok listed=0 picked=11 executed=11 passed=11 failed=0 skipped=0 refused=0
+ok: built discord.main -> discord-blood
 independent JSON payload oracle: 4/4
 gateway-ok PASS
 unauthorized PASS
@@ -19,3 +19,5 @@ bad-gateway PASS
 zero-shards PASS
 actual localhost HTTP fixtures: 12/12; no retry or remote network
 independently tagged interaction fixtures: 8/8
+{"kind":"ok","code":0,"retry_after_ms":0,"global":false,"gateway_url":"wss://gateway.example.invalid","shards":1}
+independent client facade fixture: 1/1

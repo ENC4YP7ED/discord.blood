@@ -7,7 +7,7 @@ import json
 import subprocess
 import threading
 BASE = Path(__file__).parent
-BIN = BASE / "guild-sdk"
+BIN = BASE / "discord-blood"
 cases = json.loads((BASE / "fixtures/http.json").read_text())
 route = {"method": "GET", "path": "/api/v10/gateway/bot"}
 

@@ -1,0 +1,13 @@
+namespace discord
+
+// Transport policy only: callers cannot schedule a retry without valid delay.
+pub fn http_disposition(status: u64, retry_after_ms: u64) -> u64 {
+    if status >= 200 && status < 300 { return 0 }
+    if status == 401 || status == 403 || status == 404 { return 1 }
+    if status == 429 {
+        if retry_after_ms > 0 && retry_after_ms <= 86400000 { return 2 }
+        return 3
+    }
+    if status >= 500 && status <= 599 { return 4 }
+    3
+}

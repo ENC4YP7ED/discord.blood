@@ -1,0 +1,21 @@
+namespace discord
+
+@derive(std.Json)
+pub struct BasicInteraction {
+    pub id: str
+    pub version: u64
+    pub r#type: u64
+}
+pub fn parse_interaction(body: str) -> BasicInteraction fails { std.json.Bad } {
+    std.json.decode<BasicInteraction>(body)?
+}
+pub fn interaction_disposition(i: BasicInteraction) -> u64 {
+    if i.version != 1 || i.id.len() == 0 || i.id.len() > 20 { return 0 }
+    for j in 0..i.id.len() {
+        let c = i.id.byte(j)
+        if c < 48u8 || c > 57u8 { return 0 }
+    }
+    // PING, APPLICATION_COMMAND, MESSAGE_COMPONENT, AUTOCOMPLETE, MODAL_SUBMIT.
+    if i.r#type >= 1 && i.r#type <= 5 { return i.r#type }
+    0
+}

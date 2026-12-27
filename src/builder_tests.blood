@@ -1,0 +1,19 @@
+namespace discord
+
+test "command bounds and casing" {
+    assert valid_command_name("help")
+    assert valid_command_name("a-1_b")
+    assert !valid_command_name("")
+    assert !valid_command_name("UPPER")
+    assert !valid_command_name("with space")
+    assert !valid_command_name("abcdefghijklmnopqrstuvwxyz1234567")
+    assert command("help", "").is_none()
+    assert command("bad name", "x").is_none()
+}
+test "command JSON" {
+    assert command("help", "Show help") == .Some("{\"type\":1,\"name\":\"help\",\"description\":\"Show help\"}")
+}
+test "V2 flags and mentions" {
+    assert panel("Status", "", true) == .Some("{\"components\":[{\"type\":17,\"components\":[{\"type\":10,\"content\":\"# Status\"}]}],\"flags\":32832,\"allowed_mentions\":{\"parse\":[]}}")
+    assert panel("", "", false).is_none()
+}

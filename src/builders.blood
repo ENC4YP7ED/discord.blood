@@ -1,0 +1,32 @@
+namespace discord
+
+// Conservative initial ASCII command-name subset. Unicode names are deferred.
+pub fn valid_command_name(name: str) -> bool {
+    if name.len() == 0 || name.len() > 32 { return false }
+    for i in 0..name.len() {
+        let c = name.byte(i)
+        if !(c >= 97u8 && c <= 122u8 || c >= 48u8 && c <= 57u8 || c == 45u8 || c == 95u8) { return false }
+    }
+    true
+}
+
+pub fn command(name: str, description: str) -> Option<str> {
+    if !valid_command_name(name) || description.len() == 0 || description.len() > 100 { return .None }
+    let n = std.json.encode(name)
+    let d = std.json.encode(description)
+    .Some("{\"type\":1,\"name\":$n,\"description\":$d}")
+}
+
+fn display(content: str) -> str {
+    let c = std.json.encode(content)
+    "{\"type\":10,\"content\":$c}"
+}
+
+pub fn panel(title: str, body: str, ephemeral: bool) -> Option<str> {
+    // Limit bytes conservatively, including the heading prefix. Empty body omitted.
+    if title.len() == 0 || title.len() > 3998 || body.len() > 4000 { return .None }
+    let heading = display("# $title")
+    let children = if body.len() == 0 { heading.clone() } else { "$heading,${display(body)}" }
+    let flags = if ephemeral { COMPONENTS_V2 + EPHEMERAL } else { COMPONENTS_V2 }
+    .Some("{\"components\":[{\"type\":17,\"components\":[$children]}],\"flags\":$flags,\"allowed_mentions\":{\"parse\":[]}}")
+}

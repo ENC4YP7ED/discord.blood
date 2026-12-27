@@ -1,0 +1,27 @@
+namespace discord
+
+// Pure authored fixture provider: no socket or credentials.
+pub layer MockRest: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && request.path == "/api/v10/gateway/bot" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"url\":\"wss://gateway.example.invalid\",\"shards\":1}" }
+        }
+        RestResponse { status: 404, retry_after_ms: 0, body: "{\"code\":10003,\"message\":\"Unknown route\"}" }
+    }
+}
+test "client facade typed mock provider" {
+    provide { MockRest } {
+        let client = Client.new()
+        let result = client.gateway_bot()?
+        assert result.kind == "ok"
+        assert result.shards == 1
+        assert result.gateway_url == "wss://gateway.example.invalid"
+    }
+}
+test "client rejects unsupported version" {
+    provide { MockRest } {
+        let client = Client { api_version: 9 }
+        let result = client.gateway_bot()?
+        assert result.kind == "unsupported_version"
+    }
+}

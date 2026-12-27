@@ -1,0 +1,36 @@
+namespace discord
+
+// A narrow typed transport protocol. No network capability in this package.
+@derive(std.Json)
+pub struct RestRequest {
+    pub method: str
+    pub path: str
+}
+@derive(std.Json, Copy)
+pub struct RateLimitBody {
+    pub retry_after: f64
+    pub global: bool
+}
+@derive(std.Json)
+pub struct ApiError {
+    pub code: u64
+    pub message: str
+}
+@derive(std.Json)
+pub struct GatewayBot {
+    pub url: str
+    pub shards: u64
+}
+
+pub fn gateway_request() -> RestRequest {
+    RestRequest { method: "GET", path: "/api/v10/gateway/bot" }
+}
+pub fn parse_gateway(body: str) -> GatewayBot fails { std.json.Bad } {
+    std.json.decode<GatewayBot>(body)?
+}
+pub fn parse_error(body: str) -> ApiError fails { std.json.Bad } {
+    std.json.decode<ApiError>(body)?
+}
+pub fn parse_rate_limit(body: str) -> RateLimitBody fails { std.json.Bad } {
+    std.json.decode<RateLimitBody>(body)?
+}

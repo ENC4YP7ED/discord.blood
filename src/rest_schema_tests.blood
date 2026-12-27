@@ -1,0 +1,20 @@
+namespace discord
+
+test "typed REST fixture response" {
+    let req = gateway_request()
+    assert req.method == "GET"
+    assert req.path == "/api/v10/gateway/bot"
+    let r = parse_gateway("{\"url\":\"wss://gateway.example.invalid\",\"shards\":1}")?
+    assert r.url == "wss://gateway.example.invalid"
+    assert r.shards == 1
+}
+test "typed error fixture" {
+    let e = parse_error("{\"code\":50001,\"message\":\"Missing Access\"}")?
+    assert e.code == 50001
+    assert e.message == "Missing Access"
+}
+test "typed rate fixture" {
+    let rate = parse_rate_limit("{\"retry_after\":1.25,\"global\":false}")?
+    assert rate.retry_after == 1.25
+    assert rate.global == false
+}
