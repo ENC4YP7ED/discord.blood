@@ -1,0 +1,69 @@
+namespace discord
+
+test "canonical application emoji request paths" {
+    match application_emojis_request(ApplicationSnowflake { decimal: "42" }) {
+        .Some { value: req } => {
+            assert req.method == "GET"
+            assert req.path == "/api/v10/applications/42/emojis"
+        },
+        .None => { assert false },
+    }
+    match application_emoji_request(ApplicationSnowflake { decimal: "18446744073709551615" }, EmojiSnowflake { decimal: "43" }) {
+        .Some { value: req } => {
+            assert req.method == "GET"
+            assert req.path == "/api/v10/applications/18446744073709551615/emojis/43"
+        },
+        .None => { assert false },
+    }
+    assert application_emojis_request(ApplicationSnowflake { decimal: "01" }).is_none()
+    assert application_emoji_request(ApplicationSnowflake { decimal: "42" }, EmojiSnowflake { decimal: "43/4" }).is_none()
+}
+test "application emoji list uses required non-null items wrapper" {
+    match parse_application_emojis("{\"items\":[]}")? {
+        .Some { value: list } => {
+            assert list.items.len() == 0
+            assert list.user_presence.len() == 0
+        },
+        .None => { assert false },
+    }
+    match parse_application_emojis("{\"items\":[{\"id\":\"43\",\"name\":\"fixture\",\"roles\":[],\"require_colons\":true,\"managed\":false,\"animated\":false,\"available\":true}]}")? {
+        .Some { value: list } => {
+            assert list.items.len() == 1
+            assert list.items[0].id == "43"
+            assert list.user_presence.len() == 1
+            assert list.user_presence[0].is_none()
+        },
+        .None => { assert false },
+    }
+    assert parse_application_emojis("null")?.is_none()
+    assert parse_application_emojis("[]")?.is_none()
+    assert parse_application_emojis("{\"items\":null}")?.is_none()
+    assert parse_application_emojis("{\"items\":[{}]}")?.is_none()
+}
+test "application emoji facades fail closed on mismatched identity and malformed wrapper" {
+    provide { MockApplicationEmojis } {
+        let c = Client.new()
+        let list = c.application_emojis(ApplicationSnowflake { decimal: "42" })?
+        assert list.kind == "ok"
+        assert list.response.is_some()
+        let bad_list = c.application_emojis(ApplicationSnowflake { decimal: "43" })?
+        assert bad_list.kind == "malformed"
+        assert bad_list.response.is_none()
+        let ok = c.application_emoji(ApplicationSnowflake { decimal: "42" }, EmojiSnowflake { decimal: "43" })?
+        assert ok.kind == "ok"
+        assert ok.response.is_some()
+        let mismatched = c.application_emoji(ApplicationSnowflake { decimal: "42" }, EmojiSnowflake { decimal: "44" })?
+        assert mismatched.kind == "malformed"
+        assert mismatched.response.is_none()
+        let invalid = c.application_emojis(ApplicationSnowflake { decimal: "04" })?
+        assert invalid.kind == "invalid_id"
+        assert invalid.response.is_none()
+        let denied = c.application_emojis(ApplicationSnowflake { decimal: "45" })?
+        assert denied.kind == "stop"
+        assert denied.code == 50001
+        assert denied.response.is_none()
+        let rejected = Client { api_version: 9 }.application_emojis(ApplicationSnowflake { decimal: "42" })?
+        assert rejected.kind == "unsupported_version"
+        assert rejected.response.is_none()
+    }
+}

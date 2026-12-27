@@ -1,0 +1,21 @@
+namespace discord
+
+// Metadata-only fixtures. No emoji upload, download, account or real app.
+pub layer MockApplicationEmojis: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        let emoji = "{\"id\":\"43\",\"name\":\"fixture\",\"roles\":[],\"require_colons\":true,\"managed\":false,\"animated\":false,\"available\":true}"
+        if request.method == "GET" && request.path == "/api/v10/applications/42/emojis" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"items\":[${emoji}]}" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/emojis/43" || request.path == "/api/v10/applications/42/emojis/44") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: emoji.clone() }
+        }
+        if request.method == "GET" && request.path == "/api/v10/applications/43/emojis" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"items\":null}" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/applications/42/emojis/45" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{}" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

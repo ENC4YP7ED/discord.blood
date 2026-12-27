@@ -1,0 +1,10 @@
+Base: published v0.8.0 commit e3769f74c48591e18889508cdaee588aa752995e,
+source SHA256 45ab30363c6725659cb9b6043cf82d57574e23a8c5c48bb4dc2e21c7c09f0c1a.
+Blood 0.0.23, Debian Clang 19.1.7. Check OK, zero lint, 52/52 VM and native
+tests (49 retained +3 new). Separate native fixture consumer: 12/12 exact
+paths, 48/48 invalid requests; single 22/22 exact, 36/36 invalid responses;
+list wrapper 4/4 exact, 9/9 invalid; 7/7 malformed raw JSON or size controls;
+9/9 exact synthetic facade outcomes. No actual API call, media download,
+credential use, upload, or account/application mutation.
+Both candidate routes remain partial/mock, not fully schema/live qualified.
+Source patch includes originally tested CLI diagnostic group.
