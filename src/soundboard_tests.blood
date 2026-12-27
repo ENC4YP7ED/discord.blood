@@ -1,0 +1,82 @@
+namespace discord
+
+test "soundboard canonical typed metadata paths" {
+    let a = default_soundboard_sounds_request()
+    assert a.method == "GET"
+    assert a.path == "/api/v10/soundboard-default-sounds"
+    match guild_soundboard_sounds_request(GuildSnowflake { decimal: "42" }) {
+        .Some { value: x } => { assert x.path == "/api/v10/guilds/42/soundboard-sounds" },
+        .None => { assert false },
+    }
+    match guild_soundboard_sound_request(GuildSnowflake { decimal: "42" }, SoundSnowflake { decimal: "18446744073709551615" }) {
+        .Some { value: x } => { assert x.path == "/api/v10/guilds/42/soundboard-sounds/18446744073709551615" },
+        .None => { assert false },
+    }
+    assert SoundSnowflake.parse("01").is_none()
+    assert guild_soundboard_sound_request(GuildSnowflake { decimal: "1/2" },SoundSnowflake { decimal: "43" }).is_none()
+    assert guild_soundboard_sound_request(GuildSnowflake { decimal: "42" },SoundSnowflake { decimal: "18446744073709551616" }).is_none()
+}
+test "soundboard required nullable and bounded double fields" {
+    let row = "{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0.5,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}"
+    match parse_soundboard_sound(row)? {
+        .Some { value: x } => {
+            assert x.sound.name == "fixture"
+            assert x.sound.volume == 0.5
+            assert (x.sound.guild_id ?? "") == "42"
+            assert (x.sound.emoji_id ?? "") == "1"
+            assert x.sound.emoji_name.is_none()
+            assert x.sound.available
+            assert x.user_presence.is_none()
+        },
+        .None => { assert false },
+    }
+    assert parse_soundboard_sound("{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}")?.is_some()
+    assert parse_soundboard_sound("{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":1,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}")?.is_some()
+    assert parse_soundboard_sound("{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":-0.01,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}")?.is_none()
+    assert parse_soundboard_sound("{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":1.01,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}")?.is_none()
+    assert parse_soundboard_sound("{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":\"0.5\",\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}")?.is_none()
+    assert parse_soundboard_sound("{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0.5,\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}")?.is_none()
+    assert parse_soundboard_sound("{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0.5,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":null}")?.is_none()
+    assert parse_soundboard_sound("{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0.5,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\",\"user\":null}")?.is_none()
+}
+test "soundboard distinct non-null list envelopes" {
+    let d = "{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0.5,\"emoji_id\":null,\"emoji_name\":\"♪\",\"available\":true}"
+    let g = "{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0.5,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}"
+    match parse_default_soundboard_sounds("[${d}]")? {
+        .Some { value: x } => { assert x.items.len() == 1; assert x.items[0].guild_id.is_none() },
+        .None => { assert false },
+    }
+    let id = GuildSnowflake { decimal: "42" }
+    match parse_guild_soundboard_sounds("{\"items\":[${g}]}",id)? {
+        .Some { value: x } => { assert x.items.len() == 1; assert x.items[0].sound_id == "43" },
+        .None => { assert false },
+    }
+    assert parse_default_soundboard_sounds("[]")?.is_some()
+    assert parse_default_soundboard_sounds("null")?.is_none()
+    assert parse_default_soundboard_sounds("[${g}]")?.is_none()
+    assert parse_default_soundboard_sounds("[${d},${d}]")?.is_none()
+    assert parse_guild_soundboard_sounds("{\"items\":[]}",id)?.is_some()
+    assert parse_guild_soundboard_sounds("{\"items\":null}",id)?.is_none()
+    assert parse_guild_soundboard_sounds("{\"items\":[${g}]}",GuildSnowflake { decimal: "44" })?.is_none()
+    assert parse_guild_soundboard_sounds("{\"items\":[${g},${g}]}",id)?.is_none()
+}
+test "soundboard synthetic facades check identity not authority" {
+    provide { MockSoundboard } {
+        let c = Client.new()
+        assert c.default_soundboard_sounds()?.kind == "ok"
+        assert c.guild_soundboard_sounds(GuildSnowflake { decimal: "42" })?.kind == "ok"
+        assert c.guild_soundboard_sounds(GuildSnowflake { decimal: "43" })?.kind == "malformed"
+        assert c.guild_soundboard_sounds(GuildSnowflake { decimal: "44" })?.kind == "malformed"
+        assert c.guild_soundboard_sounds(GuildSnowflake { decimal: "04" })?.kind == "invalid_id"
+        assert c.guild_soundboard_sound(GuildSnowflake { decimal: "42" },SoundSnowflake { decimal: "43" })?.kind == "ok"
+        assert c.guild_soundboard_sound(GuildSnowflake { decimal: "42" },SoundSnowflake { decimal: "44" })?.kind == "malformed"
+        assert c.guild_soundboard_sound(GuildSnowflake { decimal: "44" },SoundSnowflake { decimal: "43" })?.kind == "malformed"
+        assert c.guild_soundboard_sound(GuildSnowflake { decimal: "42" },SoundSnowflake { decimal: "45" })?.kind == "ok"
+        assert c.guild_soundboard_sound(GuildSnowflake { decimal: "42" },SoundSnowflake { decimal: "46" })?.kind == "malformed"
+        let missing = c.guild_soundboard_sound(GuildSnowflake { decimal: "42" },SoundSnowflake { decimal: "47" })?
+        assert missing.kind == "stop"
+        assert missing.code == 50001
+        assert missing.response.is_none()
+        assert Client { api_version: 99 }.default_soundboard_sounds()?.kind == "unsupported_version"
+    }
+}

@@ -1,0 +1,170 @@
+namespace discord
+
+// Read-only sound metadata. No file retrieval or voice connection.
+pub struct SoundSnowflake {
+    pub decimal: str
+}
+pub fn SoundSnowflake.parse(s: str) -> Option<SoundSnowflake> {
+    if !valid_user_snowflake(s) { return .None }
+    .Some(SoundSnowflake { decimal: s.clone() })
+}
+
+@derive(std.Json)
+pub struct SoundboardSound {
+    pub name: str
+    pub sound_id: str
+    pub volume: f64
+    pub emoji_id: Option<str>
+    pub emoji_name: Option<str>
+    pub guild_id: Option<str>
+    pub available: bool
+    pub user: Option<PublicUser>
+}
+@derive(std.Json)
+pub struct SoundboardSoundResponse {
+    pub sound: SoundboardSound
+    pub user_presence: Option<PublicUserPresence>
+}
+@derive(std.Json)
+pub struct SoundboardSoundList {
+    pub items: Vec<SoundboardSound>
+    // Aligned with items, distinguishing absent creator metadata.
+    pub user_presence: Vec<Option<PublicUserPresence>>
+}
+@derive(std.Json)
+pub struct SoundboardSoundOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<SoundboardSoundResponse>
+}
+@derive(std.Json)
+pub struct SoundboardSoundListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<SoundboardSoundList>
+}
+
+pub fn default_soundboard_sounds_request() -> RestRequest {
+    RestRequest { method: "GET", path: "/api/v10/soundboard-default-sounds" }
+}
+pub fn guild_soundboard_sounds_request(guild: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/soundboard-sounds" })
+}
+pub fn guild_soundboard_sound_request(guild: GuildSnowflake, sound: SoundSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) || !valid_user_snowflake(sound.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/soundboard-sounds/${sound.decimal}" })
+}
+priv fn soundboard_fields_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() { return false }
+    if !role_required(n,"name","str",false) || !role_required(n,"sound_id","id",false) ||
+       !role_required(n,"emoji_id","id",true) || !role_required(n,"emoji_name","str",true) ||
+       !role_required(n,"available","bool",false) { return false }
+    let volume = n.get("volume") ?? return false
+    if !volume.is_number() { return false }
+    if !user_field_valid(n,"guild_id","id",false,false) { return false }
+    match n.get("user") {
+        .Some { value: u } => user_public_fields_valid(u) && user_primary_valid(u) &&
+            user_decoration_valid(u) && user_collectibles_valid(u),
+        .None => true,
+    }
+}
+pub fn parse_soundboard_sound(body: str) -> Option<SoundboardSoundResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) || !soundboard_fields_valid(n) { return .None }
+    let sound = doc.decode<SoundboardSound>()?
+    // Documented double volume; comparison rejects nonfinite represented values too.
+    if !(sound.volume >= 0.0 && sound.volume <= 1.0) { return .None }
+    .Some(SoundboardSoundResponse { sound: move sound, user_presence: emoji_user_presence(n) })
+}
+priv fn parse_soundboard_items(items: std.json.DocNode, guild: Option<str>) -> Option<SoundboardSoundList> fails { std.json.Bad } {
+    if !items.is_array() || items.len() > 128 { return .None }
+    let sounds = Vec.new<SoundboardSound>()
+    let presence = Vec.new<Option<PublicUserPresence>>()
+    for i in 0..items.len() {
+        let n = items.at(i) ?? return .None
+        let result = parse_soundboard_sound(n.encode())? ?? return .None
+        match result.sound.guild_id {
+            .Some { value: id } => {
+                if guild.is_none() || id != (guild ?? "") { return .None }
+            },
+            .None => {},
+        }
+        for j in 0..sounds.len() {
+            if result.sound.sound_id == sounds[j].sound_id { return .None }
+        }
+        sounds.push(move result.sound)
+        presence.push(move result.user_presence)
+    }
+    .Some(SoundboardSoundList { items: move sounds, user_presence: move presence })
+}
+pub fn parse_default_soundboard_sounds(body: str) -> Option<SoundboardSoundList> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    parse_soundboard_items(n,.None)?
+}
+pub fn parse_guild_soundboard_sounds(body: str, guild: GuildSnowflake) -> Option<SoundboardSoundList> fails { std.json.Bad } {
+    if body.len() > 65536 || !valid_user_snowflake(guild.decimal) { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) { return .None }
+    parse_soundboard_items(n.get("items") ?? return .None,.Some(guild.decimal.clone()))?
+}
+
+pub fn Client.guild_soundboard_sound(client: Client, guild: GuildSnowflake, sound: SoundSnowflake) -> SoundboardSoundOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return SoundboardSoundOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let req = guild_soundboard_sound_request(guild,sound) ?? return SoundboardSoundOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(req)
+    if r.status == 200 {
+        match parse_soundboard_sound(r.body)? {
+            .Some { value: res } => {
+                if res.sound.sound_id == sound.decimal && (res.sound.guild_id.is_none() || (res.sound.guild_id ?? "") == guild.decimal) {
+                    return SoundboardSoundOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move res) }
+                }
+            },
+            .None => {},
+        }
+        return SoundboardSoundOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    SoundboardSoundOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+priv fn soundboard_list_outcome(r: RestResponse, guild: Option<GuildSnowflake>) -> SoundboardSoundListOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        let result = match guild {
+            .Some { value: g } => parse_guild_soundboard_sounds(r.body,g)?,
+            .None => parse_default_soundboard_sounds(r.body)?,
+        }
+        if result.is_some() {
+            return SoundboardSoundListOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: move result }
+        }
+        return SoundboardSoundListOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    SoundboardSoundListOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+pub fn Client.default_soundboard_sounds(client: Client) -> SoundboardSoundListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return SoundboardSoundListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let r = RestTransport.exchange(default_soundboard_sounds_request())
+    soundboard_list_outcome(r,.None)?
+}
+pub fn Client.guild_soundboard_sounds(client: Client, guild: GuildSnowflake) -> SoundboardSoundListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return SoundboardSoundListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let req = guild_soundboard_sounds_request(guild) ?? return SoundboardSoundListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(req)
+    soundboard_list_outcome(r,.Some(GuildSnowflake { decimal: guild.decimal.clone() }))?
+}

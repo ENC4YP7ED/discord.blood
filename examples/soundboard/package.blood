@@ -1,0 +1,6 @@
+Package {
+    name: "soundboard"
+    src: "src"
+    entry: "soundboard.main"
+    deps: [Dep { name: "discord", source: .Path { path: "../discord" } }]
+}

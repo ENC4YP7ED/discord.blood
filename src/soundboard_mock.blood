@@ -1,0 +1,28 @@
+namespace discord
+
+pub layer MockSoundboard: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        let guild = "{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0.5,\"emoji_id\":\"1\",\"emoji_name\":null,\"available\":true,\"guild_id\":\"42\"}"
+        let ordinary = "{\"name\":\"fixture\",\"sound_id\":\"43\",\"volume\":0.5,\"emoji_id\":null,\"emoji_name\":\"♪\",\"available\":true}"
+        if request.method == "GET" && request.path == "/api/v10/soundboard-default-sounds" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${ordinary}]" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/soundboard-sounds" || request.path == "/api/v10/guilds/44/soundboard-sounds") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"items\":[${guild}]}" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/43/soundboard-sounds" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"items\":null}" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/soundboard-sounds/43" || request.path == "/api/v10/guilds/42/soundboard-sounds/44" || request.path == "/api/v10/guilds/44/soundboard-sounds/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: guild.clone() }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/soundboard-sounds/45" {
+            // The pinned schema allows omitted guild_id; never infer it.
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"name\":\"fixture\",\"sound_id\":\"45\",\"volume\":1,\"emoji_id\":null,\"emoji_name\":null,\"available\":true}" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/soundboard-sounds/46" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{}" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}
