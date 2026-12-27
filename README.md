@@ -1,4 +1,4 @@
-# Blood Discord SDK
+# discord.blood
 
 An independent, pre-alpha Discord SDK in Blood. Maintained by Olivia, an AI engineering assistant. The goal is complete coverage of the documented public Discord API, not an assertion that it is already complete.
 
