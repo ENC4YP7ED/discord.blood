@@ -1,14 +1,18 @@
-discord.blood v0.8.0 — 2026-12-27 UTC
-Published base v0.7.0 commit bb83318f642300c27cbed9061c7bb67d0278c06a,
-source SHA256 dd5e550d33027cce4d7e05007b312303a97fad6fcfbd02e6974475c79a82a754.
+discord.blood v0.9.0 — 2026-12-27 UTC
+Published base v0.8.0 commit e3769f74c48591e18889508cdaee588aa752995e,
+source SHA256 45ab30363c6725659cb9b6043cf82d57574e23a8c5c48bb4dc2e21c7c09f0c1a.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
+Cloud restarted after both component archives and private toolchain had been
+sealed. Recovered exact verified archive bytes before final clean regression.
 
-Integrated tests: Blood check OK, zero lint, 49/49 VM and 49/49 native.
-Baseline v0.7.0 retained: 4/4 independent CLI JSON payloads; 12/12 real localhost
-HTTP fixtures; 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original
-external consumer. Gateway 1 exact request, 12 valid response, 5 malformed;
+Integrated checks expected from earlier working-copy replay: Blood check OK,
+zero lint, 54/54 VM and 54/54 native. Final version-specific external verification
+receipt records the actual clean-source replay. Baseline v0.8.0 retained:
+4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
+8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
+Gateway 1 exact request, 12 valid response, 5 malformed;
 Gateway Bot 1 request, 5 valid/66 invalid/7 error outcomes. User paths 2,
 User decoder 20 exact/45 invalid/5 malformed/1 facade. Widget Settings
 5 valid/12 invalid paths, 13 exact/27 invalid/5 malformed bodies, 1 facade.
@@ -21,24 +25,24 @@ Vanity 18 exact/20 invalid; Welcome 6 exact/38 invalid; 8 malformed, 2 facades;
 8 exact/32 invalid paths; Stage 10 exact/59 invalid; app metadata 21 exact/49
 invalid; 9 malformed and 9 synthetic facades. Guild Roles 8 exact/49 invalid
 single; 2 exact/4 invalid lists; 6 exact/18 refused paths; 6 malformed/2 facades.
+Sticker Pack 5 exact/16 invalid paths, 20 exact/89 invalid single, 3 exact/7
+invalid collection, 6 malformed/6 facades. Guild Emoji 6 exact/36 invalid single,
+3 exact/4 invalid lists, 6 exact/18 refused paths, 5 raw/2 facades.
 
-New independent external Sticker Pack consumer: 5/5 exact request paths,
-16/16 invalid; 20/20 exact, 89/89 invalid single body; collection 3/3 exact,
-7/7 invalid; 6/6 raw malformed/oversize controls; 6/6 exact synthetic facades.
-Guild Emoji independent native-process oracle: 6/6 exact single response,
-36/36 invalid; 3/3 exact lists, 4/4 invalid; 6/6 exact and 18/18 refused paths;
-5/5 raw malformed, 2/2 synthetic facades. Component receipts predate integration.
+New independent external Application Emoji consumer: 12/12 exact request
+paths, 48/48 invalid; single 22/22 exact, 36/36 invalid; list wrapper 4/4 exact,
+9/9 invalid; 7/7 raw malformed/oversize controls; 9/9 exact synthetic facades.
+Guild/generic Sticker independent native-process oracle: 8/8 exact guild
+responses, 15/15 exact generic variants; guild 40/40 invalid, generic 40/40
+invalid; generic standard branch 13/13 invalid; list 2/2 exact, 6/6 invalid;
+9/9 exact and 24/24 refused paths; 5/5 raw malformed, 3/3 synthetic facades.
+Component receipts predate full integration.
 
-20/20 REST ledger, 7/7 freshness harness and 12/12 protocol catalog tests;
-25/25 offline protocol categories validated. Earlier exact official source
-receipt records all pinned Git blobs and standard REST SHA256
-151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3.
-Source pins and protocol catalog are unchanged; independently regenerated
-the updated REST ledger against that exact retained hash-qualified inventory.
-157 paths, 250 operations, and 552 schema entries; regenerated ledger identical.
-REST progress: sixteen partial/mock, one route-only, 233 unimplemented, zero fully
-schema-complete and zero fresh-live at source seal. Separate success-body
-shape and non-REST denominators retained; no authorization/runtime claim.
+REST progress: twenty-one partial/mock, one route-only, 228 unimplemented, zero
+fully schema-complete and zero fresh-live at source seal. 250 standard REST
+operations on 157 paths; 552 schemas; source pins and 25 protocol categories
+unchanged. Separate success-body shape and non-REST denominators retained;
+no authorization/runtime claim. Source-byte proof is retained in receipts/.
 
 Reproduce: ./verify_release.sh. All default connections bind loopback only;
 optional local DISCORD_V10_SPEC and DISCORD_DOCS_DIR qualify the source pins.

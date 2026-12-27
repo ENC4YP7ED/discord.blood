@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.9.0 — 2026-12-27
+
+- Added Application Emoji list and single-emoji typed requests and responses. The application-specific required non-null items wrapper is distinct from the nullable Guild Emoji array. Shared typed EmojiResponse and optional nested public User presence validation retained.
+- Added Guild Sticker list/get and generic Get Sticker typed projections including required nullable format and description, strict type 1 standard versus type 2 guild discriminator, optional nested public User and requested guild/sticker ID consistency.
+- Independent native Application Emoji consumer and Guild/generic Sticker oracle cover exact and invalid paths, response variants, bounds, malformed data and synthetic facades. No actual user or guild data, asset retrieval, upload, purchase or mutation.
+- Twenty-one partial/mock REST routes, one route-only, 228 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.8.0 — 2026-12-27
 
 - Added standard Sticker Pack list and get request/response projections, including canonical IDs, nullable description/format, required standard sticker type and signed sort value, embedded pack consistency, optional asset ID fields and duplicate refusal.

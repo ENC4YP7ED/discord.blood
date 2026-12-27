@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 16,
+    "basic_mock_routes": 21,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -284,10 +284,89 @@
           "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
           "metadata only; no asset/media download, upload, purchase or mutation"
         ]
+      },
+      {
+        "method": "GET",
+        "path": "/applications/{application_id}/emojis",
+        "operation_id": "list_application_emojis",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 9,
+        "success_body_contract": "Required non-null items wrapper plus eight top-level EmojiResponse fields; optional public User model and aligned presence metadata reused",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/applications/{application_id}/emojis/{emoji_id}",
+        "operation_id": "get_application_emoji",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 8,
+        "success_body_contract": "All eight top-level EmojiResponse fields; optional non-null PublicUser with presence metadata, requested emoji ID matched",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/stickers",
+        "operation_id": "list_guild_stickers",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 9,
+        "success_body_contract": "Required array of nine top-level GuildSticker fields, consistent guild ID, canonical IDs, nullable format and description, optional typed public User",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/stickers/{sticker_id}",
+        "operation_id": "get_guild_sticker",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 9,
+        "success_body_contract": "Nine top-level GuildSticker fields; exact discriminator 2, required fields and requested sticker/guild ID consistency",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/stickers/{sticker_id}",
+        "operation_id": "get_sticker",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 9,
+        "success_body_contract": "Type 1 StandardStickerResponse or type 2 GuildStickerResponse; mutually exclusive typed discriminator and requested sticker ID consistency",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ],
+        "variant_field_locations": {
+          "standard": 8,
+          "guild": 9
+        }
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 233
+    "not_implemented_routes": 228
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -317,7 +396,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.8.0",
+  "sdk_version": "0.9.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

@@ -3,7 +3,74 @@ namespace discord
 pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
         let args = std.os.args()
-        if args.len() == 1 && args[0] == "guild-emoji-response" {
+        if args.len() == 1 && args[0] == "guild-sticker-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_guild_sticker(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 3 && args[0] == "guild-sticker-request" {
+            let id = GuildSnowflake.parse(args[1]) ?? GuildSnowflake { decimal: "" }
+            let sticker = StickerSnowflake.parse(args[2]) ?? StickerSnowflake { decimal: "" }
+            let route = guild_sticker_request(id, sticker)
+            std.sys.Stdio.write_out("${std.json.encode(route)}\n")?
+        } else if args.len() == 1 && args[0] == "guild-sticker-demo" {
+            provide { MockGuildStickers } {
+                let found = Client.new().guild_sticker(GuildSnowflake { decimal: "42" }, StickerSnowflake { decimal: "43" })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "guild-stickers-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_guild_stickers(input, "42")?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 2 && args[0] == "guild-stickers-request" {
+            let id = GuildSnowflake.parse(args[1]) ?? GuildSnowflake { decimal: "" }
+            
+            let route = guild_stickers_request(id)
+            std.sys.Stdio.write_out("${std.json.encode(route)}\n")?
+        } else if args.len() == 1 && args[0] == "guild-stickers-demo" {
+            provide { MockGuildStickers } {
+                let found = Client.new().guild_stickers(GuildSnowflake { decimal: "42" })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "sticker-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_sticker(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 2 && args[0] == "sticker-request" {
+            
+            let sticker = StickerSnowflake.parse(args[1]) ?? StickerSnowflake { decimal: "" }
+            let route = sticker_request(sticker)
+            std.sys.Stdio.write_out("${std.json.encode(route)}\n")?
+        } else if args.len() == 1 && args[0] == "sticker-demo" {
+            provide { MockGuildStickers } {
+                let found = Client.new().sticker(StickerSnowflake { decimal: "44" })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "app-emoji-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_application_emoji(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 1 && args[0] == "app-emojis-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_application_emojis(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 3 && args[0] == "app-emoji-request" {
+            let id = ApplicationSnowflake { decimal: args[1].clone() }
+            let emoji = EmojiSnowflake { decimal: args[2].clone() }
+            std.sys.Stdio.write_out("${std.json.encode(application_emoji_request(id, emoji))}\n")?
+        } else if args.len() == 2 && args[0] == "app-emojis-request" {
+            let id = ApplicationSnowflake { decimal: args[1].clone() }
+            std.sys.Stdio.write_out("${std.json.encode(application_emojis_request(id))}\n")?
+        } else if args.len() == 3 && args[0] == "app-emoji-demo" {
+            provide { MockApplicationEmojis } {
+                let found = Client.new().application_emoji(ApplicationSnowflake { decimal: args[1].clone() }, EmojiSnowflake { decimal: args[2].clone() })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 2 && args[0] == "app-emojis-demo" {
+            provide { MockApplicationEmojis } {
+                let found = Client.new().application_emojis(ApplicationSnowflake { decimal: args[1].clone() })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "guild-emoji-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             let response = parse_guild_emoji(input)?
             std.sys.Stdio.write_out("${std.json.encode(response)}\n")?

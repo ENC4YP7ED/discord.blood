@@ -326,14 +326,14 @@
       "method": "GET",
       "path": "/applications/{application_id}/emojis",
       "operation_id": "list_application_emojis",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
       "method": "GET",
       "path": "/applications/{application_id}/emojis/{emoji_id}",
       "operation_id": "get_application_emoji",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -760,14 +760,14 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/stickers",
       "operation_id": "list_guild_stickers",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
       "method": "GET",
       "path": "/guilds/{guild_id}/stickers/{sticker_id}",
       "operation_id": "get_guild_sticker",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -949,7 +949,7 @@
       "method": "GET",
       "path": "/stickers/{sticker_id}",
       "operation_id": "get_sticker",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

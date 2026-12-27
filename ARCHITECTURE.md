@@ -39,3 +39,5 @@ The two Voice Region list facades preserve the distinction between null, an empt
 Guild Roles retain opaque permissions text and nested optional tags/nullable colors without evaluating permissions. Stage Instance and Application Role Connections Metadata retain documented numeric enums and optional localization presence. Each route is a typed read-only request and bounded response projection through an injected synthetic transport.
 
 The typed Sticker Pack collection and single-pack projections validate required nested standard stickers and pack identity. Emoji responses reuse public User shape validation for the optional nested user and preserve null versus empty lists. Both use the shared bounded duplicate-key gate and remain metadata-only read models.
+
+Application Emoji list validates its required non-null items wrapper before reusing the shared EmojiResponse projection. Guild Sticker lists require consistent guild identity; generic Sticker lookup returns mutually exclusive type 1 standard or type 2 guild projections and checks the requested ID. Metadata only; no media retrieval or production transport.

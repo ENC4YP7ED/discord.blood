@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.8.0 is a development preview, not a production client.**
+**v0.9.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -17,13 +17,15 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().stage_instance(id)`, `Client.new().application_role_metadata(id)` | Read-only stage and application metadata shapes; typed privacy/metadata enums and optional nullable localization maps. No stage creation, role assignment or condition evaluation. |
 | `Client.new().sticker_packs()`, `Client.new().sticker_pack(id)` | Standard sticker-pack metadata and nested sticker format enums, canonical pack/asset IDs and pack consistency. No media download, rendering, purchase or mutation. |
 | `Client.new().guild_emojis(id)`, `Client.new().guild_emoji(guild,emoji)` | Typed read-only emoji responses with canonical role IDs, flags and optional public-user metadata. Preserve null versus empty list; no actual guild lookup or asset access. |
+| `Client.new().application_emojis(id)`, `Client.new().application_emoji(id,emoji)` | Read-only application-specific required non-null items wrapper and shared typed EmojiResponse, optional public User and canonical app/emoji IDs. No upload or app/account access. |
+| `Client.new().guild_stickers(id)`, `Client.new().guild_sticker(guild,sticker)`, `Client.new().sticker(id)` | Read-only typed guild and generic sticker metadata with exact standard/guild type discrimination and identity consistency. No media retrieval, rendering, purchase or changes. |
 | Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
 The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).
 
 ## Measured coverage
 
-The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Sixteen** operations have partial request/response fixtures; **one more** has a typed request path only. The other **233** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
+The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Twenty-one** operations have partial request/response fixtures; **one more** has a typed request path only. The other **228** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
 
 ## Reproduce
 

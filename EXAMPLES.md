@@ -24,3 +24,5 @@ The executable provides this example as `./discord-blood client-demo`. The clien
 **Guild Roles:** `./discord-blood guild-roles-demo` or `./discord-blood guild-role-demo` uses synthetic read-only data; see [Guild Roles](coverage/GUILD-ROLES.md). **Stage / application metadata:** compile the [external fixture package](examples/read_metadata/README.md) with `./verify_read_metadata.sh`. No permission execution or session changes.
 
 **Standard Sticker Packs:** compile the [external fixture package](examples/sticker_packs/README.md) with `./verify_sticker_packs.sh`. **Guild Emojis:** run `./discord-blood guild-emoji-demo` or `./discord-blood guild-emojis-demo` for synthetic projections; see [Guild Emojis](coverage/GUILD-EMOJIS.md). No asset fetch or actual guild lookups.
+
+**Application Emoji:** compile the [external fixture package](examples/application_emojis/README.md) with `./verify_application_emojis.sh`. **Guild / generic Sticker:** use `./discord-blood guild-stickers-demo` or `./discord-blood sticker-demo` for synthetic projections; see [Guild Stickers](coverage/GUILD-STICKERS.md). No actual app/guild lookup or asset access.
