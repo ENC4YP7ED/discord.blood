@@ -1,0 +1,40 @@
+{
+  "coverage_version": 1,
+  "api_version": 10,
+  "date_utc": "2026-12-27",
+  "scope": "documented public Discord API; exclude undocumented/private client endpoints; separately mark platform-gated or experimental operations",
+  "openapi": {
+    "repository": "https://github.com/discord/discord-api-spec",
+    "commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+    "standard_spec": "specs/openapi.json",
+    "standard_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+    "standard_paths": 157,
+    "standard_operations": 250,
+    "standard_schemas": 552,
+    "methods": {"GET":107,"POST":45,"PATCH":33,"PUT":25,"DELETE":40},
+    "unique_operation_ids": 250,
+    "preview_spec": "specs/openapi_preview.json",
+    "preview_sha256": "d3938cef47ef63a4593999ebf181713acd4686936ea8c103a7c73d2e369f5ded",
+    "preview_operations":250,
+    "preview_only_method_path_operations":0,
+    "preview_schema_diff": "pending"
+  },
+  "official_docs": {
+    "repository":"https://github.com/discord/discord-api-docs",
+    "commit":"391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+    "note":"Official docs supersede the OpenAPI preview if they disagree."
+  },
+  "rest": {
+    "basic_mock_routes":1,
+    "fully_schema_verified_routes":0,
+    "live_verified_routes":0,
+    "records":[{"method":"GET","path":"/gateway/bot","operation_id":"get_bot_gateway","status":"partial_mock_verified","live_verified":false,"schema_complete":false,"limitations":["no actual authentication","incomplete gateway session-limit metadata","no real HTTPS","no full schema validation"]}]
+  },
+  "non_rest": {
+    "gateway_opcodes_and_events":{"inventory_status":"pending official docs extraction","fully_verified":0,"live_verified":0},
+    "interaction_types_and_callbacks":{"inventory_status":"pending official docs extraction","header_types_recognized":5,"fully_verified":0,"live_verified":0},
+    "voice_connection_protocol":{"inventory_status":"pending official docs extraction","fully_verified":0,"live_verified":0},
+    "oauth_flows_and_scopes":{"inventory_status":"pending official docs extraction","fully_verified":0,"live_verified":0},
+    "webhook_events_and_platform_gated_surfaces":{"inventory_status":"pending official docs extraction","fully_verified":0,"live_verified":0}
+  }
+}
