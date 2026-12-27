@@ -1,0 +1,11 @@
+namespace discord
+
+// Authored synthetic fixture, no real guild data.
+pub layer MockGuildWidgetSettings: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/widget" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"enabled\":true,\"channel_id\":\"43\"}" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

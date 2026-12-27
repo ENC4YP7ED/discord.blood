@@ -1,0 +1,55 @@
+namespace discord
+
+test "guild widget settings typed route and canonical id" {
+    let candidate = GuildSnowflake.parse("18446744073709551615") ?? GuildSnowflake { decimal: "" }
+    match guild_widget_settings_request(candidate) {
+        .Some { value: route } => {
+            assert route.method == "GET"
+            assert route.path == "/api/v10/guilds/18446744073709551615/widget"
+        },
+        .None => { assert false },
+    }
+    assert GuildSnowflake.parse("18446744073709551616").is_none()
+    assert GuildSnowflake.parse("0/2").is_none()
+    assert guild_widget_settings_request(GuildSnowflake { decimal: "42?x=3" }).is_none()
+}
+test "guild widget settings required nullable channel" {
+    match parse_guild_widget_settings("{\"enabled\":false,\"channel_id\":null}")? {
+        .Some { value: settings } => {
+            assert !settings.enabled
+            assert settings.channel_id.is_none()
+        },
+        .None => { assert false },
+    }
+    match parse_guild_widget_settings("{\"enabled\":true,\"channel_id\":\"43\"}")? {
+        .Some { value: settings } => {
+            assert settings.enabled
+            assert (settings.channel_id ?? "") == "43"
+        },
+        .None => { assert false },
+    }
+    assert parse_guild_widget_settings("{\"enabled\":false}")?.is_none()
+    assert parse_guild_widget_settings("{\"channel_id\":null}")?.is_none()
+    assert parse_guild_widget_settings("{\"enabled\":0,\"channel_id\":null}")?.is_none()
+    assert parse_guild_widget_settings("{\"enabled\":true,\"channel_id\":43}")?.is_none()
+    assert parse_guild_widget_settings("{\"enabled\":true,\"channel_id\":\"01\"}")?.is_none()
+}
+test "guild widget facade scope and response classification" {
+    provide { MockGuildWidgetSettings } {
+        let ok = Client.new().guild_widget_settings(GuildSnowflake { decimal: "42" })?
+        assert ok.kind == "ok"
+        assert ok.settings.is_some()
+        let invalid = Client.new().guild_widget_settings(GuildSnowflake { decimal: "42/3" })?
+        assert invalid.kind == "invalid_id"
+        assert invalid.settings.is_none()
+        let version = Client { api_version: 9 }.guild_widget_settings(GuildSnowflake { decimal: "42" })?
+        assert version.kind == "unsupported_version"
+        let denied = Client.new().guild_widget_settings(GuildSnowflake { decimal: "44" })?
+        assert denied.kind == "stop"
+        assert denied.code == 50001
+        assert denied.settings.is_none()
+    }
+    let malformed = classify_guild_widget_settings(RestResponse { status: 200, retry_after_ms: 0, body: "{\"enabled\":false}" })?
+    assert malformed.kind == "malformed"
+    assert malformed.settings.is_none()
+}
