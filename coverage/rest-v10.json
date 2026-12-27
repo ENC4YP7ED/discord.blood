@@ -578,14 +578,14 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/emojis",
       "operation_id": "list_guild_emojis",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
       "method": "GET",
       "path": "/guilds/{guild_id}/emojis/{emoji_id}",
       "operation_id": "get_guild_emoji",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -935,14 +935,14 @@
       "method": "GET",
       "path": "/sticker-packs",
       "operation_id": "list_sticker_packs",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
       "method": "GET",
       "path": "/sticker-packs/{pack_id}",
       "operation_id": "get_sticker_pack",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

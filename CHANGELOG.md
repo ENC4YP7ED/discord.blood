@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.8.0 — 2026-12-27
+
+- Added standard Sticker Pack list and get request/response projections, including canonical IDs, nullable description/format, required standard sticker type and signed sort value, embedded pack consistency, optional asset ID fields and duplicate refusal.
+- Added read-only Guild Emoji list and single-emoji models, with required flags and canonical role IDs, optional non-null typed public User metadata, explicit null/empty distinction and requested-ID checks. No actual user or guild data.
+- Independent native Sticker Pack consumer and Guild Emoji oracle exercise positive/negative paths, shapes, bounds and synthetic facades. No media download, image rendering, purchase or mutation.
+- Sixteen partial/mock REST routes, one route-only, 233 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.7.0 — 2026-12-27
 
 - Added read-only Guild Role list and single-role typed requests and projections, including required colors, optional tags, nullable fields, uniqueness and requested-ID checks. Permission strings remain opaque decimal metadata; no calculation, grant, evaluation or mutation.

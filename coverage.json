@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 12,
+    "basic_mock_routes": 16,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -224,10 +224,70 @@
           "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
           "read-only opaque metadata; no role calculation, role grant, stage instance or settings mutation"
         ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/emojis",
+        "operation_id": "list_guild_emojis",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 8,
+        "success_body_contract": "Nullable array of all eight top-level EmojiResponse fields; optional non-null nested PublicUser shape with presence metadata reused",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/emojis/{emoji_id}",
+        "operation_id": "get_guild_emoji",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 8,
+        "success_body_contract": "All eight top-level EmojiResponse fields; optional non-null nested PublicUser shape with presence metadata, requested emoji ID matched",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/sticker-packs",
+        "operation_id": "list_sticker_packs",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 16,
+        "success_body_contract": "Collection envelope, seven pack fields and eight nested standard sticker fields, canonical pack consistency and duplicate checks",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/sticker-packs/{pack_id}",
+        "operation_id": "get_sticker_pack",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 15,
+        "success_body_contract": "Seven pack fields and eight nested standard sticker fields, required nullable format and description, requested pack ID matched",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/account data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "metadata only; no asset/media download, upload, purchase or mutation"
+        ]
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 237
+    "not_implemented_routes": 233
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -257,7 +317,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.7.0",
+  "sdk_version": "0.8.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

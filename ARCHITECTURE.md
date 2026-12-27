@@ -37,3 +37,5 @@ The typed Gateway Bot metadata facade `gateway_bot_details()` returns optional `
 The two Voice Region list facades preserve the distinction between null, an empty array and a malformed response. Guild Vanity URL and Welcome Screen models keep optional/nullable structure and canonical snowflake validation separate from authority. Each is a read-only request description plus response projection through an injected transport.
 
 Guild Roles retain opaque permissions text and nested optional tags/nullable colors without evaluating permissions. Stage Instance and Application Role Connections Metadata retain documented numeric enums and optional localization presence. Each route is a typed read-only request and bounded response projection through an injected synthetic transport.
+
+The typed Sticker Pack collection and single-pack projections validate required nested standard stickers and pack identity. Emoji responses reuse public User shape validation for the optional nested user and preserve null versus empty lists. Both use the shared bounded duplicate-key gate and remain metadata-only read models.

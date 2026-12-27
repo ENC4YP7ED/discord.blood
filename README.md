@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.7.0 is a development preview, not a production client.**
+**v0.8.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -15,13 +15,15 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().guild_vanity_url(id)`, `Client.new().guild_welcome_screen(id)` | Read-only typed settings projections, including optional nullable vanity error and nested channel/emoji fields. No actual guild lookup or mutation. |
 | `Client.new().guild_roles(id)`, `Client.new().guild_role(guild,role)` | Read-only typed role and role-list projections with nested colors and tags; permissions remain opaque decimal metadata. No permission decisions or changes. |
 | `Client.new().stage_instance(id)`, `Client.new().application_role_metadata(id)` | Read-only stage and application metadata shapes; typed privacy/metadata enums and optional nullable localization maps. No stage creation, role assignment or condition evaluation. |
+| `Client.new().sticker_packs()`, `Client.new().sticker_pack(id)` | Standard sticker-pack metadata and nested sticker format enums, canonical pack/asset IDs and pack consistency. No media download, rendering, purchase or mutation. |
+| `Client.new().guild_emojis(id)`, `Client.new().guild_emoji(guild,emoji)` | Typed read-only emoji responses with canonical role IDs, flags and optional public-user metadata. Preserve null versus empty list; no actual guild lookup or asset access. |
 | Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
 The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).
 
 ## Measured coverage
 
-The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Twelve** operations have partial request/response fixtures; **one more** has a typed request path only. The other **237** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
+The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Sixteen** operations have partial request/response fixtures; **one more** has a typed request path only. The other **233** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
 
 ## Reproduce
 
