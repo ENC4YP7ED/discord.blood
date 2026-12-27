@@ -1,38 +1,42 @@
-discord.blood v0.6.0 — 2026-12-27 UTC
-Published base v0.5.0 commit f1dae77c646b341afd9476f9d657bba1660f4c85,
-source SHA256 c6a3456c0c9ba684046579a7ad28938a86ed4f33c2413d615f2f66db375afafa.
+discord.blood v0.7.0 — 2026-12-27 UTC
+Published base v0.6.0 commit 65384b40689ae54518be49b7149a543e1b37f113,
+source SHA256 f9ba013810142857a78547af2e9d1ba2e4b7120a244ae0838c0d4aef3ae65895.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated tests: Blood check OK, zero lint, 38/38 VM and 38/38 native.
-Baseline v0.5.0 retained: 4/4 independent CLI JSON payloads; 12/12 real localhost
+Integrated tests: Blood check OK, zero lint, 43/43 VM and 43/43 native.
+Baseline v0.6.0 retained: 4/4 independent CLI JSON payloads; 12/12 real localhost
 HTTP fixtures; 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original
-external consumer. Public Gateway 1 exact request, 12 valid response, 5 malformed;
+external consumer. Gateway 1 exact request, 12 valid response, 5 malformed;
 Gateway Bot 1 request, 5 valid/66 invalid/7 error outcomes. User paths 2,
 User decoder 20 exact/45 invalid/5 malformed/1 facade. Widget Settings
 5 valid/12 invalid paths, 13 exact/27 invalid/5 malformed bodies, 1 facade.
-Shared RestContract 10 exact envelopes, 128 decimal millisecond cases, 65
-malformed controls; real loopback TLS 47/47 and 14/14 retry decision cases.
+RestContract 10 exact envelopes, 128 decimal millisecond cases, 65 malformed;
+real loopback TLS 47/47 and 14/14 retry decision cases.
+Voice Regions: 6 exact/16 invalid paths, 14 exact/49 invalid/6 malformed,
+6 synthetic facades. Guild read settings: 6 exact/20 invalid paths;
+Vanity 18 exact/20 invalid; Welcome 6 exact/38 invalid; 8 malformed, 2 facades;
+3 additional duplicate-key/width controls.
 
-New independent external Voice Region consumer: 6/6 exact requests,
-16/16 invalid requests; 14/14 exact response projections, 49/49 invalid schema
-or policy shapes, 6/6 raw malformed/oversize controls; 6/6 synthetic facades.
-Guild read settings: independent paths 6/6 exact, 20/20 invalid;
-Vanity URL 18/18 exact, 20/20 invalid; Welcome Screen 6/6 exact,
-38/38 invalid; 8/8 raw malformed, 2/2 facades; integration adds
-3/3 duplicate-key/width controls. Component receipts predate full integration.
+New independent external read-metadata consumer: 8/8 exact paths, 32/32
+invalid; Stage Instance 10/10 exact, 59/59 invalid; Role Connections Metadata
+21/21 exact, 49/49 invalid; 9/9 raw malformed/oversize controls; 9/9 exact
+synthetic facades. Guild Role independent native-process oracle: 8/8 exact,
+49/49 invalid single-role responses; 2/2 exact, 4/4 invalid lists; 6/6 exact,
+18/18 refused requests; 6/6 raw malformed; 2/2 synthetic facades. Component
+receipts predate full integration. Permissions are opaque metadata only.
 
 20/20 REST ledger, 7/7 freshness harness and 12/12 protocol catalog tests;
-25/25 offline protocol categories validated. The earlier exact official
-source-byte receipt records all pinned Git blobs and standard REST SHA256
+25/25 offline protocol categories validated. Earlier exact official source
+receipt records all pinned Git blobs and standard REST SHA256
 151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3.
 Source pins and protocol catalog are unchanged; independently regenerated
-the updated REST ledger against that exact pinned operation inventory.
+the updated REST ledger against that exact retained hash-qualified inventory.
 157 paths, 250 operations, and 552 schema entries; regenerated ledger identical.
-REST progress: eight partial/mock, one route-only, 241 unimplemented, zero fully
+REST progress: twelve partial/mock, one route-only, 237 unimplemented, zero fully
 schema-complete and zero fresh-live at source seal. Separate success-body
-shape and non-REST denominators retained; no Voice Gateway implementation implied.
+shape and non-REST denominators retained; no authorization/runtime claim.
 
 Reproduce: ./verify_release.sh. All default connections bind loopback only;
 optional local DISCORD_V10_SPEC and DISCORD_DOCS_DIR qualify the source pins.

@@ -3,7 +3,59 @@ namespace discord
 pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
         let args = std.os.args()
-        if args.len() == 1 && args[0] == "guild-vanity-response" {
+        if args.len() == 1 && args[0] == "guild-role-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_guild_role(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 3 && args[0] == "guild-role-request" {
+            let id = GuildSnowflake.parse(args[1]) ?? GuildSnowflake { decimal: "" }
+            let role = RoleSnowflake.parse(args[2]) ?? RoleSnowflake { decimal: "" }
+            let route = guild_role_request(id, role)
+            std.sys.Stdio.write_out("${std.json.encode(route)}\n")?
+        } else if args.len() == 1 && args[0] == "guild-role-demo" {
+            provide { MockGuildRoles } {
+                let found = Client.new().guild_role(GuildSnowflake { decimal: "42" }, RoleSnowflake { decimal: "43" })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "guild-roles-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_guild_roles(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 2 && args[0] == "guild-roles-request" {
+            let id = GuildSnowflake.parse(args[1]) ?? GuildSnowflake { decimal: "" }
+            
+            let route = guild_roles_request(id)
+            std.sys.Stdio.write_out("${std.json.encode(route)}\n")?
+        } else if args.len() == 1 && args[0] == "guild-roles-demo" {
+            provide { MockGuildRoles } {
+                let found = Client.new().guild_roles(GuildSnowflake { decimal: "42" })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "stage-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_stage_instance(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 2 && args[0] == "stage-request" {
+            let id = ChannelSnowflake { decimal: args[1].clone() }
+            std.sys.Stdio.write_out("${std.json.encode(stage_instance_request(id))}\n")?
+        } else if args.len() == 2 && args[0] == "stage-demo" {
+            provide { MockReadMetadata } {
+                let found = Client.new().stage_instance(ChannelSnowflake { decimal: args[1].clone() })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "role-metadata-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_application_role_metadata(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 2 && args[0] == "role-metadata-request" {
+            let id = ApplicationSnowflake { decimal: args[1].clone() }
+            std.sys.Stdio.write_out("${std.json.encode(application_role_metadata_request(id))}\n")?
+        } else if args.len() == 2 && args[0] == "role-metadata-demo" {
+            provide { MockReadMetadata } {
+                let found = Client.new().application_role_metadata(ApplicationSnowflake { decimal: args[1].clone() })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "guild-vanity-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             let response = parse_guild_vanity_url(input)?
             std.sys.Stdio.write_out("${std.json.encode(response)}\n")?

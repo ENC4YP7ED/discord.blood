@@ -382,7 +382,7 @@
       "method": "GET",
       "path": "/applications/{application_id}/role-connections/metadata",
       "operation_id": "get_application_role_connections_metadata",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -690,7 +690,7 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/roles",
       "operation_id": "list_guild_roles",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -704,7 +704,7 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/roles/{role_id}",
       "operation_id": "get_guild_role",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -928,7 +928,7 @@
       "method": "GET",
       "path": "/stage-instances/{channel_id}",
       "operation_id": "get_stage_instance",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

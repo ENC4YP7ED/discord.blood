@@ -63,3 +63,5 @@ In v0.4.0, three routes now have partial native request/response mock verificati
 In v0.5.0 the standard pin is unchanged: four partial/mock, one route-only, 245 unimplemented, zero full-schema and zero fresh-live. Shared header/error contracts add no extra count of implemented REST operations.
 
 In v0.6.0 the standard pin is unchanged: eight partial/mock, one route-only, 241 unimplemented, zero full-schema and zero fresh-live. Newly typed read-only response shape families do not count as fully implemented operation contracts or non-REST runtime features.
+
+In v0.7.0 the standard pin is unchanged: twelve partial/mock, one route-only, 237 unimplemented, zero full-schema and zero fresh-live. New role, stage and role-connection metadata projections do not add authorization/session/runtime coverage.

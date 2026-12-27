@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.7.0 — 2026-12-27
+
+- Added read-only Guild Role list and single-role typed requests and projections, including required colors, optional tags, nullable fields, uniqueness and requested-ID checks. Permission strings remain opaque decimal metadata; no calculation, grant, evaluation or mutation.
+- Added read-only Stage Instance and Application Role Connections Metadata typed contracts, including documented numeric enums, nullable array, optional nullable localization-map presence and canonical/requested ID consistency. No stage/voice session or authorization operation.
+- Independent read-metadata consumer covers exact request paths, typed response projections, malformed cases and synthetic facade outcomes. Independent Guild Role oracle verifies both models and synthetic facades. Shared bounded duplicate-member validation retained.
+- Twelve partial/mock REST routes, one route-only, 237 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.6.0 — 2026-12-27
 
 - Added `Client.voice_regions()` and `Client.guild_voice_regions(id)`, distinct typed GET paths with the same nullable array response. Required strings/Boolean flags, unique bounded region IDs and exact null/empty distinction are verified without opening any connection.

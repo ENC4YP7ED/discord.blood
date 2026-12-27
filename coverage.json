@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 8,
+    "basic_mock_routes": 12,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -164,10 +164,70 @@
           "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
           "Voice discovery metadata does not grant a connection or voice session"
         ]
+      },
+      {
+        "method": "GET",
+        "path": "/applications/{application_id}/role-connections/metadata",
+        "operation_id": "get_application_role_connections_metadata",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 6,
+        "success_body_contract": "Nullable array of four required metadata fields and two optional nullable maps; integer enum, presence flags, unique keys",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "read-only opaque metadata; no role calculation, role grant, stage instance or settings mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/roles",
+        "operation_id": "list_guild_roles",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 22,
+        "success_body_contract": "Array of GuildRole projections with 13 top-level and 9 nested color/tag field locations; duplicate roles refused; opaque decimal permissions",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "read-only opaque metadata; no role calculation, role grant, stage instance or settings mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/roles/{role_id}",
+        "operation_id": "get_guild_role",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 22,
+        "success_body_contract": "GuildRole projection with 13 top-level and 9 nested color/tag field locations, requested role ID matched; opaque decimal permissions",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "read-only opaque metadata; no role calculation, role grant, stage instance or settings mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/stage-instances/{channel_id}",
+        "operation_id": "get_stage_instance",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 7,
+        "success_body_contract": "All seven required Stage Instance fields; canonical IDs, nullable scheduled event, privacy enum and requested channel consistency",
+        "limitations": [
+          "synthetic injected transport; no actual authorization or guild/application data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "read-only opaque metadata; no role calculation, role grant, stage instance or settings mutation"
+        ]
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 241
+    "not_implemented_routes": 237
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -197,7 +257,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.6.0",
+  "sdk_version": "0.7.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
