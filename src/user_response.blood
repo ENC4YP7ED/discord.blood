@@ -1,0 +1,149 @@
+namespace discord
+
+@derive(std.Json)
+pub struct UserPrimaryGuild {
+    pub identity_guild_id: Option<str>
+    pub identity_enabled: Option<bool>
+    pub tag: Option<str>
+    pub badge: Option<str>
+}
+@derive(std.Json)
+pub struct UserAvatarDecoration {
+    pub asset: str
+    pub sku_id: Option<str>
+}
+@derive(std.Json)
+pub struct UserNameplate {
+    pub sku_id: Option<str>
+    pub asset: str
+    pub label: str
+    pub palette: str
+}
+@derive(std.Json)
+pub struct UserCollectibles {
+    pub nameplate: Option<UserNameplate>
+}
+@derive(std.Json)
+pub struct PublicUser {
+    pub id: str
+    pub username: str
+    pub avatar: Option<str>
+    pub discriminator: str
+    pub public_flags: i64
+    pub flags: i64
+    pub bot: Option<bool>
+    pub system: Option<bool>
+    pub banner: Option<str>
+    pub accent_color: Option<i64>
+    pub global_name: Option<str>
+    pub avatar_decoration_data: Option<UserAvatarDecoration>
+    pub collectibles: Option<UserCollectibles>
+    pub primary_guild: Option<UserPrimaryGuild>
+}
+// A nullable optional field can be absent, explicitly null, or populated;
+// the companion presence record distinguishes the first two states.
+@derive(std.Json, Copy)
+pub struct PublicUserPresence {
+    pub banner: bool
+    pub accent_color: bool
+    pub avatar_decoration_data: bool
+    pub collectibles: bool
+}
+@derive(std.Json)
+pub struct PublicUserResponse {
+    pub user: PublicUser
+    pub present: PublicUserPresence
+}
+
+priv fn valid_nameplate_palette(s: str) -> bool {
+    s == "crimson" || s == "berry" || s == "sky" || s == "teal" || s == "forest" || s == "bubble_gum" || s == "violet" || s == "cobalt" || s == "clover" || s == "lemon" || s == "white" || s == "black"
+}
+
+priv fn user_value_valid(n: std.json.DocNode, shape: str) -> bool {
+    if shape == "str" { return n.is_str() }
+    if shape == "bool" { return n.is_bool() }
+    if shape == "id" {
+        return n.is_str() && valid_user_snowflake(n.as_str() ?? "")
+    }
+    if shape == "i32" || shape == "i53" {
+        if !n.is_number() { return false }
+        let v = n.as_i64() ?? -9223372036854775807i64
+        if shape == "i32" { return v >= -2147483648i64 && v <= 2147483647i64 }
+        return v >= -9007199254740991i64 && v <= 9007199254740991i64
+    }
+    if shape == "palette" { return valid_nameplate_palette(n.as_str() ?? "") }
+    false
+}
+
+priv fn user_field_valid(n: std.json.DocNode, key: str, shape: str, required: bool, nullable: bool) -> bool {
+    match n.get(key) {
+        .None => !required,
+        .Some { value: child } => if child.is_null() { nullable } else { user_value_valid(child, shape) },
+    }
+}
+
+priv fn user_public_fields_valid(n: std.json.DocNode) -> bool {
+    n.is_object() &&
+    user_field_valid(n, "id", "id", true, false) &&
+    user_field_valid(n, "username", "str", true, false) &&
+    user_field_valid(n, "avatar", "str", true, true) &&
+    user_field_valid(n, "discriminator", "str", true, false) &&
+    user_field_valid(n, "public_flags", "i32", true, false) &&
+    user_field_valid(n, "flags", "i53", true, false) &&
+    user_field_valid(n, "bot", "bool", false, false) &&
+    user_field_valid(n, "system", "bool", false, false) &&
+    user_field_valid(n, "banner", "str", false, true) &&
+    user_field_valid(n, "accent_color", "i32", false, true) &&
+    user_field_valid(n, "global_name", "str", true, true)
+}
+priv fn user_primary_valid(n: std.json.DocNode) -> bool {
+    match n.get("primary_guild") {
+        .None => false,
+        .Some { value: child } => child.is_null() || (child.is_object() &&
+            user_field_valid(child,"identity_guild_id","id",true,true) &&
+            user_field_valid(child,"identity_enabled","bool",true,true) &&
+            user_field_valid(child,"tag","str",true,true) &&
+            user_field_valid(child,"badge","str",true,true)),
+    }
+}
+priv fn user_decoration_valid(n: std.json.DocNode) -> bool {
+    match n.get("avatar_decoration_data") {
+        .None => true,
+        .Some { value: child } => child.is_null() || (child.is_object() &&
+            user_field_valid(child,"asset","str",true,false) &&
+            user_field_valid(child,"sku_id","id",true,true)),
+    }
+}
+priv fn user_nameplate_valid(n: std.json.DocNode) -> bool {
+    match n.get("nameplate") {
+        .None => false,
+        .Some { value: child } => child.is_null() || (child.is_object() &&
+            user_field_valid(child,"sku_id","id",true,true) &&
+            user_field_valid(child,"asset","str",true,false) &&
+            user_field_valid(child,"label","str",true,false) &&
+            user_field_valid(child,"palette","palette",true,false)),
+    }
+}
+priv fn user_collectibles_valid(n: std.json.DocNode) -> bool {
+    match n.get("collectibles") {
+        .None => true,
+        .Some { value: child } => child.is_null() || (child.is_object() && user_nameplate_valid(child)),
+    }
+}
+
+// Bounded typed decoder for the pinned public UserResponse schema only.
+// No request, credential or account-state access.
+pub fn parse_public_user(body: str) -> Option<PublicUserResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if !user_public_fields_valid(root) || !user_primary_valid(root) || !user_decoration_valid(root) || !user_collectibles_valid(root) { return .None }
+    let present = PublicUserPresence {
+        banner: root.get("banner").is_some(),
+        accent_color: root.get("accent_color").is_some(),
+        avatar_decoration_data: root.get("avatar_decoration_data").is_some(),
+        collectibles: root.get("collectibles").is_some(),
+    }
+    let user = doc.decode<PublicUser>()?
+    .Some(PublicUserResponse { user, present })
+}

@@ -1,0 +1,13 @@
+# Public UserResponse model (v0.4.0 tranche)
+
+Pinned schema: [discord-api-spec 860a270](https://github.com/discord/discord-api-spec/blob/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json), SHA256 151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3. This independent implementation models the 14 top-level fields of UserResponse, used by get_user's 200 response. It validates required keys even if nullable; optional nullable banner, accent_color, avatar_decoration_data and collectibles have explicit presence flags. Optional nonnullable bot/system may be absent but not null. The nested primary guild, avatar decoration, collectibles/nameplate and 12 palette values are typed. Canonical decimal snowflakes are bounded to unsigned 64-bit, signed public flags/accent color to int32 and flags to the documented Int53 interval. The parser bounds payloads at 64KiB and JSON depth 16, rejecting unpaired surrogates. Unknown fields are allowed and omitted from the typed projection. Integer fields require integer wire representation, rather than a mathematically integral floating representation. The independent transport remains responsible for complete wire validation; this is not a general JSON hardening library.
+
+The public decoder models the pinned standard schema, not every semantic constraint described in prose (e.g. guild tag length or color interpretation). It does not open a socket, query a user, authenticate or assert that an ID exists. The separately specified UserPIIResponse for get_my_user is deliberately not implemented. This tranche alone does not qualify either route as fully schema- or live-verified.
+
+## Integration and replay
+
+The decoder is integrated into the `public-user-response` diagnostic mode and the `Client.get_user_details(id)` facade. The latter builds the typed route, uses an explicit caller-provided transport, requires the decoded ID to match the requested ID, and retains no response metadata on non-success. The example `./discord-blood user-details-demo` is synthetic. Run `./verify_release.sh` or compile and invoke `python3 tools/verify_user_response.py --binary ./discord-blood`.
+
+Evidence relative to public v0.3.0 source archive (notice-complete): compiler Blood 0.0.23, Debian Clang 19.1.7; check and 0 lint findings; 22/22 VM and 22/22 native suites (19 retained + 3 added). Independent synthetic response oracle 20/20 exact typed projections, 45/45 invalid shapes rejected, 5/5 raw input controls including duplicate ID, unpaired surrogate, truncated JSON and oversize. No runtime network.
+
+These component results predate Gateway Bot and shared facade integration; see the integrated verification receipt for exact combined counts.

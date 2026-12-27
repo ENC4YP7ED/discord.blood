@@ -64,9 +64,19 @@ def strict_json(raw):
 def _u64(n):
     return type(n) is int and 0 <= n < 2**64
 
+def _count32(n):
+    return type(n) is int and 0 <= n <= 2147483647
+
 def validate_schema(status, obj):
     if status == 200:
-        if type(obj.get("url")) is not str or not _u64(obj.get("shards")):
+        limit = obj.get("session_start_limit")
+        if (type(obj.get("url")) is not str or not _count32(obj.get("shards"))
+                or type(limit) is not dict
+                or any(not _count32(limit.get(k))
+                       for k in ("total", "remaining", "reset_after", "max_concurrency"))):
+            raise BoundaryError("invalid-schema")
+        if (obj["shards"] == 0 or limit["max_concurrency"] == 0
+                or limit["remaining"] > limit["total"]):
             raise BoundaryError("invalid-schema")
     elif status in (401, 403, 404):
         if not _u64(obj.get("code")) or type(obj.get("message")) is not str:

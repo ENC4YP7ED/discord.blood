@@ -26,3 +26,5 @@ A separate checkout of the public SDK commit `5113f1d2372185ee8032a72b69054c5ae9
 No live or credential-bearing Discord connections were made. In that pre-integration snapshot there was one partial/mock route and zero full-schema/live routes; typed User response contracts, transport integration and authorization-specific staging verification remain separate steps.
 
 The demonstration is integrated in v0.3.0. See [the integrated receipt](../VERIFICATION.txt).
+
+In v0.4.0 the separate public User response decoder and explicit transport facade add synthetic request/response tests for the by-ID route only. Current-user /@me remains route-only. See [the UserResponse documentation](USER-RESPONSE.md).

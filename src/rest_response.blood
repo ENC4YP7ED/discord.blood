@@ -20,7 +20,7 @@ pub struct RestOutcome {
 pub fn classify_response(r: RestResponse) -> RestOutcome fails { std.json.Bad } {
     if r.status == 200 {
         let g = parse_gateway(r.body)?
-        if g.shards == 0 || !g.url.starts_with("wss://") {
+        if !valid_gateway_bot(g) {
             return RestOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, gateway_url: "", shards: 0 }
         }
         return RestOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, gateway_url: g.url.clone(), shards: g.shards }

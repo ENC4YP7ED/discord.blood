@@ -1,26 +1,32 @@
-discord.blood v0.3.0 source integration verification — 2026-12-27 UTC
-Public baseline: v0.2.0, Git commit 5113f1d2372185ee8032a72b69054c5ae9dba52d.
+discord.blood v0.4.0 source integration verification — 2026-12-27 UTC
+Public baseline: v0.3.0 commit 34c62b555d102f50c2894fc5d92d84674c584eaa,
+source SHA256 7c4cdc53b7292e0cd8c21be2ad44893c257ae0569003258447a074420a860fdc.
 Toolchain: Blood 0.0.23 (#304e45c1, store vintage #ce5d0f30), Clang 19.1.7.
-No vendored compiler, binaries, TLS keys/certs or private project inputs in source package.
+No vendored compiler, binaries, TLS keys/certs or private project inputs.
 
-Integrated native/VM/consumer checks:
-  Blood check OK, 0 lint findings; 19/19 VM suites and 19/19 native suites.
+Integrated checks:
+  Blood check OK, 0 lint findings; 26/26 VM suites and 26/26 native suites.
   4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures.
   8/8 interaction fixtures; 1/1 existing facade test; 1/1 v0.2.0 external consumer.
   Independent public Gateway consumer: exact request 1/1; native facade responses
-  12/12; malformed shapes rejected 5/5. Final consumer uses Client.get_gateway().
-  Two separate User route constructors: 2/2 exact request paths; no authentication
-  or User response implementation. No real account data used in any fixture.
-  Local certificate-verified HTTPS: 36/36 cases; 14/14 bounded retry decisions
-  inside its decision suite. No automatic replay, production networking or write.
+  12/12; malformed shapes rejected 5/5.
+  Independent Gateway Bot consumer: exact request 1/1; all required metadata,
+  5/5 valid bodies, 66/66 invalid shapes and count boundaries, 7/7 errors with no
+  metadata. Gateway Bot success-body coverage is not a full route contract.
+  Two independent User route outputs exactly match pinned ledger 2/2.
+  Native Public User decoder: 20/20 exact synthetic projections, 45/45 invalid
+  schema shapes, 5/5 raw input controls; native route/response facade fixture 1/1.
+  The public facade verifies requested ID equals response ID; /@me remains route-only.
+  Local certificate-verified HTTPS: 42/42 cases; 14/14 bounded retry decisions
+  inside its decision suite. No automated retry, production networking or write.
   Offline release-receipt harness: 7/7 suites.
 
 Pinned REST inventory: official spec 860a27080be053cf05dc1a7f810eec5e0631ef43,
   SHA256 151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3.
   20/20 ledger fixture suites; 250 unique operations on 157 paths and 552 schemas.
   Regenerated coverage/rest-v10.json exactly matches the committed bytes.
-  2 partial mocks; 2 route-only; 246 unimplemented; 0 full-schema, 0 fresh-live
-  at source seal. Counts do not include preview or private endpoints.
+  3 partial mocks; 1 route-only; 246 unimplemented; 0 full-schema, 0 fresh-live
+  at source seal. Success-body shape progress is separately recorded in coverage.json.
 Non-REST: 25 separate categories matched pinned documentation; 12/12 inventory
   fixture suites. The 323 catalog memberships overlap; not a coverage percentage
   and not native implementations. Docs pin 391bea74b9b5850901ccc1c61443f7adf31ce5d1.
@@ -29,7 +35,6 @@ Reproduce: ./verify_release.sh; set DISCORD_V10_SPEC and DISCORD_DOCS_DIR to exa
 official pinned local sources for full byte and source replay. The ordinary suite
 binds HTTP fixtures only on loopback. Older receipts in receipts/ and component
 VERIFICATION files describe individual tranches, not integrated totals.
-For actual network observations use the release-specific external receipt as
-described in docs/LIVE_TESTS.md. An older component returned a valid remote body
-but freshness was unverified, so that is not counted for this release. No login,
+For actual network observations use the version-specific external receipt as
+described in docs/LIVE_TESTS.md. Earlier receipts are not inherited. No login,
 guild mutation, messages, live WebSocket, voice or real account operations.

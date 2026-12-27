@@ -2,6 +2,14 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.4.0 — 2026-12-27
+
+- Complete the documented Gateway Bot success shape with strongly typed session-start metadata: total, remaining, reset-after milliseconds, max-concurrency. Validate nonnegative signed-int32 counts, positive shard/concurrency, remaining no larger than total, and the existing discovery URL policy.
+- Add a dedicated optional typed metadata facade `gateway_bot_details()`. The existing flat facade retains its output shape but deliberately rejects old successful responses that omit required session-start fields. Update handcrafted fixtures and consumers accordingly.
+- A separate package checks exact request, 5 positive response fixtures, 66 invalid shapes/range cases, and 7 error outcomes. Expand the local TLS fixture coverage with six nested-session negative cases; 42 total cases. No authentication or externally scheduled actions.
+- Add the public UserResponse model, 14 fields plus nested optional and nullable data and an explicit `get_user_details(id)` facade rejecting mismatched IDs. Independent tests cover required/nullable fields, integer and ID bounds, nested types, 12 palette values and malformed inputs. No private current-user response implementation.
+- Fresh external evidence is reported separately for the public Gateway endpoint, not carried forward from v0.3.0. No fresh-live or fully schema-complete claim at source seal.
+
 ## v0.3.0 — 2026-12-27
 
 - Added `Client.get_gateway()` and a separate typed model for unauthenticated gateway discovery; retained the existing `gateway_bot()` facade. Added typed current-user and user-by-ID route constructors, not User response handling.

@@ -4,7 +4,7 @@ test "typed REST fixture response" {
     let req = gateway_request()
     assert req.method == "GET"
     assert req.path == "/api/v10/gateway/bot"
-    let r = parse_gateway("{\"url\":\"wss://gateway.example.invalid\",\"shards\":1}")?
+    let r = parse_gateway("{\"url\":\"wss://gateway.example.invalid\",\"shards\":1,\"session_start_limit\":{\"total\":1000,\"remaining\":999,\"reset_after\":60000,\"max_concurrency\":1}}")?
     assert r.url == "wss://gateway.example.invalid"
     assert r.shards == 1
 }

@@ -9,6 +9,6 @@
   {"id":"missing-header","status":429,"body":{"retry_after":1.25,"global":false},"expect":{"kind":"malformed","code":429,"retry_after_ms":0}},
   {"id":"server-error","status":503,"retry_after":"0","body":{"message":"Unavailable"},"expect":{"kind":"transient","code":503,"retry_after_ms":0}},
   {"id":"unexpected","status":418,"retry_after":"0","body":{"message":"Unexpected"},"expect":{"kind":"unexpected","code":418}},
-  {"id":"bad-gateway","status":200,"retry_after":"0","body":{"url":"http://gateway.example.invalid","shards":1},"expect":{"kind":"malformed","code":0}},
-  {"id":"zero-shards","status":200,"retry_after":"0","body":{"url":"wss://gateway.example.invalid","shards":0},"expect":{"kind":"malformed","code":0}}
+  {"id":"bad-gateway","status":200,"retry_after":"0","body":{"url":"http://gateway.example.invalid","shards":1,"session_start_limit":{"total":1000,"remaining":999,"reset_after":86400000,"max_concurrency":1}},"expect":{"kind":"malformed","code":0}},
+  {"id":"zero-shards","status":200,"retry_after":"0","body":{"url":"wss://gateway.example.invalid","shards":0,"session_start_limit":{"total":1000,"remaining":999,"reset_after":86400000,"max_concurrency":1}},"expect":{"kind":"malformed","code":0}}
 ]

@@ -998,7 +998,7 @@
       "method": "GET",
       "path": "/users/{user_id}",
       "operation_id": "get_user",
-      "state": "route_constructed",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

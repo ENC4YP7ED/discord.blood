@@ -1,0 +1,45 @@
+namespace discord
+
+test "public user absent and null distinctions" {
+    let absent = parse_public_user("{\"id\":\"42\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":null}")?
+    match absent {
+        .Some { value: r } => {
+            assert r.user.id == "42"
+            assert r.user.avatar.is_none()
+            assert r.user.primary_guild.is_none()
+            assert !r.present.banner
+        },
+        .None => { assert false },
+    }
+    let explicit = parse_public_user("{\"id\":\"42\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":null,\"banner\":null,\"accent_color\":null,\"avatar_decoration_data\":null,\"collectibles\":null}")?
+    match explicit {
+        .Some { value: r } => {
+            assert r.present.banner
+            assert r.present.accent_color
+            assert r.present.avatar_decoration_data
+            assert r.present.collectibles
+            assert r.user.banner.is_none()
+        },
+        .None => { assert false },
+    }
+}
+test "public user rejects required missing and scalar type or range violations" {
+    assert parse_public_user("{}")?.is_none()
+    assert parse_public_user("{\"id\":\"18446744073709551616\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":null}")?.is_none()
+    assert parse_public_user("{\"id\":\"42\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":2147483648,\"flags\":0,\"global_name\":null,\"primary_guild\":null}")?.is_none()
+    assert parse_public_user("{\"id\":\"42\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":9007199254740992,\"global_name\":null,\"primary_guild\":null}")?.is_none()
+    assert parse_public_user("{\"id\":\"42\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":null,\"bot\":null}")?.is_none()
+}
+test "public user nested decoration and collectibles" {
+    let decoded = parse_public_user("{\"id\":\"18446744073709551615\",\"username\":\"fixture\",\"avatar\":\"hash\",\"discriminator\":\"0\",\"public_flags\":2147483647,\"flags\":9007199254740991,\"global_name\":\"display\",\"primary_guild\":{\"identity_guild_id\":\"43\",\"identity_enabled\":true,\"tag\":\"ABCD\",\"badge\":null},\"avatar_decoration_data\":{\"asset\":\"asset\",\"sku_id\":null},\"collectibles\":{\"nameplate\":{\"sku_id\":\"44\",\"asset\":\"asset\",\"label\":\"label\",\"palette\":\"sky\"}}}")?
+    match decoded {
+        .Some { value: r } => {
+            assert r.user.flags == 9007199254740991i64
+            assert r.user.primary_guild.is_some()
+            assert r.user.avatar_decoration_data.is_some()
+            assert r.user.collectibles.is_some()
+        },
+        .None => { assert false },
+    }
+    assert parse_public_user("{\"id\":\"42\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":{}}")?.is_none()
+}

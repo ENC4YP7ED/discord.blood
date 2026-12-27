@@ -4,7 +4,7 @@ namespace discord
 pub layer MockRest: RestTransport {
     fn exchange(request: RestRequest) -> RestResponse {
         if request.method == "GET" && request.path == "/api/v10/gateway/bot" {
-            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"url\":\"wss://gateway.example.invalid\",\"shards\":1}" }
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"url\":\"wss://gateway.example.invalid\",\"shards\":1,\"session_start_limit\":{\"total\":1000,\"remaining\":999,\"reset_after\":60000,\"max_concurrency\":1}}" }
         }
         RestResponse { status: 404, retry_after_ms: 0, body: "{\"code\":10003,\"message\":\"Unknown route\"}" }
     }

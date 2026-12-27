@@ -12,3 +12,7 @@ provide { discord.MockRest } {
 The executable provides this example as `./discord-blood client-demo`. The client does not own real networking or credentials. The fixture layer is explicit. Future users can provide an appropriately reviewed transport layer without modifying the SDK client or models.
 
 **Unauthenticated gateway discovery:** the [external consumer](examples/public_gateway/README.md) provides a response via an explicit transport and invokes `Client.new().get_gateway()`. No WebSocket is opened. For typed path-only examples, run `./discord-blood user-routes-demo` and see [User read routes](coverage/USER-READ-ROUTES.md).
+
+**Gateway Bot metadata:** `./discord-blood gateway-bot-details-demo` demonstrates the new optional typed result without connecting. The [separate native example](examples/gateway_bot/README.md) tests required field shapes, limits, and error outcomes.
+
+**Typed public User response:** `./discord-blood user-details-demo` returns the synthetic public UserResponse from an explicitly provided mock transport. Direct callers may use `Client.get_user_details(id)` with a validated `UserSnowflake` and their own authorized, reviewed transport.

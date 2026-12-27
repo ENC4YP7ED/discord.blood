@@ -1,0 +1,30 @@
+namespace gateway_bot
+
+// This provider forwards a single host-transport response to only the synthetic
+// authenticated-route discovery request; it never receives networking authority.
+layer Envelope(move reply: discord.RestResponse): discord.RestTransport {
+    fn exchange(request: discord.RestRequest) -> discord.RestResponse {
+        if request.method == "GET" && request.path == "/api/v10/gateway/bot" {
+            return discord.RestResponse { status: reply.status, retry_after_ms: reply.retry_after_ms, body: reply.body.clone() }
+        }
+        discord.RestResponse { status: 404, retry_after_ms: 0, body: "{\"code\":10003,\"message\":\"Unexpected route\"}" }
+    }
+}
+
+// Separate external SDK consumer. The parent transport receives the exact
+// request and supplies its bounded HTTP response envelope on stdin.
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 1 && args[0] == "request" {
+            std.sys.Stdio.write_out("${std.json.encode(discord.gateway_request())}\n")?
+        } else {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = std.json.decode<discord.RestResponse>(input)?
+            provide { Envelope(move response) } {
+                let result = discord.Client.new().gateway_bot_details()?
+                std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+            }
+        }
+    }
+}

@@ -16,10 +16,20 @@ pub struct ApiError {
     pub code: u64
     pub message: str
 }
+// Signed int32 wire values have semantic nonnegative lower bounds; retain
+// unsigned counts but validate their upper bound before using any metadata.
+@derive(std.Json, Copy)
+pub struct GatewayBotSessionStartLimit {
+    pub total: u64
+    pub remaining: u64
+    pub reset_after: u64
+    pub max_concurrency: u64
+}
 @derive(std.Json)
 pub struct GatewayBot {
     pub url: str
     pub shards: u64
+    pub session_start_limit: GatewayBotSessionStartLimit
 }
 
 pub fn gateway_request() -> RestRequest {

@@ -1,0 +1,6 @@
+Package {
+    name: "gateway_bot"
+    src: "src"
+    entry: "gateway_bot.main"
+    deps: [Dep { name: "discord", source: .Path { path: "../discord" } }]
+}

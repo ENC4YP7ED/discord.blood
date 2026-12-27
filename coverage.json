@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 2,
+    "basic_mock_routes": 3,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -43,11 +43,13 @@
         "live_verified": false,
         "schema_complete": false,
         "limitations": [
-          "synthetic auth marker only",
-          "incomplete Gateway Bot session-limit metadata",
-          "localhost HTTPS fixture; no authenticated staging",
-          "not full schema validation"
-        ]
+          "synthetic auth marker only; no real authentication",
+          "localhost HTTPS fixture; no authorized staging",
+          "success body covered; complete 4XX, response-header and URL semantic contracts remain open",
+          "no real Gateway session"
+        ],
+        "success_body_fields_verified": 7,
+        "success_body_contract": "Required URL, shards, session_start_limit object and all four documented nested integers; signed int32 maximum; semantic checks"
       },
       {
         "method": "GET",
@@ -77,16 +79,19 @@
         "method": "GET",
         "path": "/users/{user_id}",
         "operation_id": "get_user",
-        "status": "route_constructed",
+        "status": "partial_mock_verified",
         "live_verified": false,
         "schema_complete": false,
         "limitations": [
-          "typed request path only",
-          "no User response contract, authentication or staging"
-        ]
+          "no real authentication or staging",
+          "semantic constraints and complete 4XX/header contracts remain open",
+          "public projection only; not UserPIIResponse for /users/@me"
+        ],
+        "success_body_fields_verified": 14,
+        "success_body_contract": "Typed pinned public UserResponse; required/nullable/nested shapes, presence flags and requested identity checked"
       }
     ],
-    "route_only_routes": 2,
+    "route_only_routes": 1,
     "not_implemented_routes": 246
   },
   "non_rest": {
@@ -117,7 +122,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.3.0",
+  "sdk_version": "0.4.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

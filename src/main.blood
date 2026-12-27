@@ -3,7 +3,21 @@ namespace discord
 pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
         let args = std.os.args()
-        if args.len() == 1 && args[0] == "public-gateway-demo" {
+        if args.len() == 1 && args[0] == "public-user-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_public_user(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 1 && args[0] == "user-details-demo" {
+            provide { MockUserDetails } {
+                let found = Client.new().get_user_details(UserSnowflake { decimal: "42" })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "gateway-bot-details-demo" {
+            provide { MockRest } {
+                let result = Client.new().gateway_bot_details()?
+                std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "public-gateway-demo" {
             provide { MockPublicGateway } {
                 let result = Client.new().get_gateway()?
                 std.sys.Stdio.write_out("${std.json.encode(result)}\n")?

@@ -1,0 +1,42 @@
+namespace discord
+
+// Authored synthetic identities, no network capability.
+pub layer MockUserDetails: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && (request.path == "/api/v10/users/42" || request.path == "/api/v10/users/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"id\":\"42\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":null}" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/users/44" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{}" }
+        }
+        RestResponse { status: 404, retry_after_ms: 0, body: "{\"code\":10013,\"message\":\"Unknown User\"}" }
+    }
+}
+
+test "public user facade preserves the requested identity and rejects malformed success" {
+    provide { MockUserDetails } {
+        let client = Client.new()
+        let found = client.get_user_details(UserSnowflake { decimal: "42" })?
+        assert found.kind == "ok"
+        match found.response {
+            .Some { value: r } => { assert r.user.id == "42" },
+            .None => { assert false },
+        }
+        let wrong_id = client.get_user_details(UserSnowflake { decimal: "43" })?
+        assert wrong_id.kind == "malformed"
+        assert wrong_id.response.is_none()
+        let invalid_shape = client.get_user_details(UserSnowflake { decimal: "44" })?
+        assert invalid_shape.kind == "malformed"
+        assert invalid_shape.response.is_none()
+        let absent = client.get_user_details(UserSnowflake { decimal: "45" })?
+        assert absent.kind == "stop"
+        assert absent.code == 10013
+        assert absent.response.is_none()
+        let invalid_id = client.get_user_details(UserSnowflake { decimal: "04" })?
+        assert invalid_id.kind == "invalid_id"
+        assert invalid_id.response.is_none()
+        let unsupported = Client { api_version: 9 }.get_user_details(UserSnowflake { decimal: "42" })?
+        assert unsupported.kind == "unsupported_version"
+        assert unsupported.response.is_none()
+    }
+}

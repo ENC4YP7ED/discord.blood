@@ -1,0 +1,38 @@
+namespace discord
+
+// Typed metadata from the bot route; not a new network client or login.
+@derive(std.Json)
+pub struct GatewayBotOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub gateway: Option<GatewayBot>
+}
+
+pub fn valid_gateway_bot(g: GatewayBot) -> bool {
+    let lim = g.session_start_limit
+    let max = 2147483647u64
+    valid_gateway_url(g.url) && g.shards > 0 && g.shards <= max &&
+        lim.total <= max && lim.remaining <= lim.total &&
+        lim.reset_after <= max && lim.max_concurrency > 0 && lim.max_concurrency <= max
+}
+
+pub fn classify_gateway_bot_response(r: RestResponse) -> GatewayBotOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        let gateway = parse_gateway(r.body)?
+        if valid_gateway_bot(gateway) {
+            return GatewayBotOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, gateway: .Some(move gateway) }
+        }
+        return GatewayBotOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, gateway: .None }
+    }
+    let status = classify_response(r)?
+    GatewayBotOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, gateway: .None }
+}
+
+pub fn Client.gateway_bot_details(client: Client) -> GatewayBotOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GatewayBotOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, gateway: .None }
+    }
+    classify_gateway_bot_response(RestTransport.exchange(gateway_request()))?
+}
