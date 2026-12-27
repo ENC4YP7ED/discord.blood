@@ -1,0 +1,84 @@
+namespace discord
+
+test "read metadata canonical channel/application paths" {
+    let bad = ChannelSnowflake { decimal: "01" }
+    assert stage_instance_request(bad).is_none()
+    assert application_role_metadata_request(ApplicationSnowflake { decimal: "1/2" }).is_none()
+    match stage_instance_request(ChannelSnowflake { decimal: "18446744073709551615" }) {
+        .Some { value: req } => {
+            assert req.method == "GET"
+            assert req.path == "/api/v10/stage-instances/18446744073709551615"
+        },
+        .None => { assert false },
+    }
+    match application_role_metadata_request(ApplicationSnowflake { decimal: "42" }) {
+        .Some { value: req } => {
+            assert req.method == "GET"
+            assert req.path == "/api/v10/applications/42/role-connections/metadata"
+        },
+        .None => { assert false },
+    }
+}
+
+test "read metadata body required nulls enums and locale maps" {
+    match parse_stage_instance("{\"guild_id\":\"1\",\"channel_id\":\"42\",\"topic\":\"Fixture\",\"privacy_level\":1,\"id\":\"99\",\"discoverable_disabled\":true,\"guild_scheduled_event_id\":null}")? {
+        .Some { value: stage } => {
+            assert stage.privacy_level == 1
+            assert stage.guild_scheduled_event_id.is_none()
+        },
+        .None => { assert false },
+    }
+    assert parse_stage_instance("{\"guild_id\":\"1\",\"channel_id\":\"42\",\"topic\":\"Fixture\",\"privacy_level\":0,\"id\":\"99\",\"discoverable_disabled\":true,\"guild_scheduled_event_id\":null}")?.is_none()
+    match parse_application_role_metadata("[{\"type\":3,\"key\":\"fixture\",\"name\":\"Example\",\"name_localizations\":{\"de\":\"Beispiel\"},\"description\":\"Synthetic\",\"description_localizations\":null}]")? {
+        .Some { value: result } => {
+            match result.items {
+                .Some { value: items } => {
+                    assert items.len() == 1
+                    assert items[0].name_localizations_present
+                    assert items[0].description_localizations_present
+                    assert items[0].value.description_localizations.is_none()
+                    assert items[0].value.name_localizations.is_some()
+                },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    match parse_application_role_metadata("null")? {
+        .Some { value: result } => { assert result.items.is_none() },
+        .None => { assert false },
+    }
+    assert parse_application_role_metadata("[{\"type\":9,\"key\":\"fixture\",\"name\":\"Example\",\"description\":\"Synthetic\"}]")?.is_none()
+    assert parse_application_role_metadata("[{\"type\":3,\"key\":\"fixture\",\"name\":\"Example\",\"name_localizations\":{\"de\":null},\"description\":\"Synthetic\"}]")?.is_none()
+}
+
+test "read metadata facades require exact requested stage ID and valid responses" {
+    provide { MockReadMetadata } {
+        let c = Client.new()
+        let stage = c.stage_instance(ChannelSnowflake { decimal: "42" })?
+        assert stage.kind == "ok"
+        assert stage.result.is_some()
+        let wrong = c.stage_instance(ChannelSnowflake { decimal: "43" })?
+        assert wrong.kind == "malformed"
+        assert wrong.result.is_none()
+        let missing = c.stage_instance(ChannelSnowflake { decimal: "44" })?
+        assert missing.kind == "stop"
+        assert missing.code == 50001
+        assert missing.result.is_none()
+        let meta = c.application_role_metadata(ApplicationSnowflake { decimal: "42" })?
+        assert meta.kind == "ok"
+        assert meta.result.is_some()
+        let null = c.application_role_metadata(ApplicationSnowflake { decimal: "43" })?
+        assert null.kind == "ok"
+        assert null.result.is_some()
+        let bad = c.application_role_metadata(ApplicationSnowflake { decimal: "44" })?
+        assert bad.kind == "malformed"
+        assert bad.result.is_none()
+        let invalid = c.application_role_metadata(ApplicationSnowflake { decimal: "04" })?
+        assert invalid.kind == "invalid_id"
+        assert invalid.result.is_none()
+        let rejected = Client { api_version: 9 }.stage_instance(ChannelSnowflake { decimal: "42" })?
+        assert rejected.kind == "unsupported_version"
+        assert rejected.result.is_none()
+    }
+}

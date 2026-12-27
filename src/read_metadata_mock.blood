@@ -1,0 +1,19 @@
+namespace discord
+
+pub layer MockReadMetadata: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && (request.path == "/api/v10/stage-instances/42" || request.path == "/api/v10/stage-instances/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"guild_id\":\"1\",\"channel_id\":\"42\",\"topic\":\"Synthetic stage\",\"privacy_level\":2,\"id\":\"99\",\"discoverable_disabled\":true,\"guild_scheduled_event_id\":null}" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/applications/42/role-connections/metadata" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[{\"type\":3,\"key\":\"fixture\",\"name\":\"Example\",\"name_localizations\":{\"de\":\"Beispiel\"},\"description\":\"Synthetic metadata\",\"description_localizations\":null}]" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/applications/43/role-connections/metadata" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "null" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/applications/44/role-connections/metadata" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[{}]" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

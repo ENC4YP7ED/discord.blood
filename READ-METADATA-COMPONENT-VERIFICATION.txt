@@ -1,0 +1,10 @@
+Base: published v0.6.0 commit 65384b40689ae54518be49b7149a543e1b37f113,
+source SHA256 f9ba013810142857a78547af2e9d1ba2e4b7120a244ae0838c0d4aef3ae65895.
+Blood 0.0.23, Debian Clang 19.1.7. Check OK, zero lint, 41/41 VM and native
+tests (38 retained +3 new). Separate native fixture consumer: 8/8 exact
+paths, 32/32 invalid paths; stage 10/10 exact and 59/59 invalid; role metadata
+21/21 exact and 49/49 invalid; 9/9 raw malformed/oversize controls, 9/9
+synthetic facade outcomes. No real API call, role assignment, session,
+metadata modification or authentication.
+Both new candidate routes are partial/mock only. Scope of this component is
+independent from Guild Role model integration.

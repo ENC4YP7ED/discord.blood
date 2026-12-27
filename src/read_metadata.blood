@@ -1,0 +1,176 @@
+namespace discord
+
+pub struct ChannelSnowflake {
+    pub decimal: str
+}
+pub struct ApplicationSnowflake {
+    pub decimal: str
+}
+
+pub fn stage_instance_request(id: ChannelSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(id.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/stage-instances/${id.decimal}" })
+}
+pub fn application_role_metadata_request(id: ApplicationSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(id.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/applications/${id.decimal}/role-connections/metadata" })
+}
+
+@derive(std.Json)
+pub struct StageInstance {
+    pub guild_id: str
+    pub channel_id: str
+    pub topic: str
+    pub privacy_level: u64
+    pub id: str
+    pub discoverable_disabled: bool
+    pub guild_scheduled_event_id: Option<str>
+}
+
+priv fn metadata_id_field(n: std.json.DocNode, key: str, nullable: bool) -> bool {
+    match n.get(key) {
+        .Some { value: child } => (nullable && child.is_null()) ||
+            (child.is_str() && valid_user_snowflake(child.as_str() ?? "")),
+        .None => false,
+    }
+}
+
+pub fn parse_stage_instance(body: str) -> Option<StageInstance> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if !root.is_object() || !unique_contract_json(root, 0) { return .None }
+    if !metadata_id_field(root,"guild_id",false) || !metadata_id_field(root,"channel_id",false) ||
+       !metadata_id_field(root,"id",false) || !metadata_id_field(root,"guild_scheduled_event_id",true) { return .None }
+    if !(root.get("topic") ?? return .None).is_str() || !(root.get("discoverable_disabled") ?? return .None).is_bool() { return .None }
+    let privacy = (root.get("privacy_level") ?? return .None).as_u64() ?? return .None
+    // Preserve the explicitly documented deprecated PUBLIC value as metadata.
+    if privacy != 1 && privacy != 2 { return .None }
+    .Some(doc.decode<StageInstance>()?)
+}
+
+@derive(std.Json)
+pub struct RoleConnectionMetadataItem {
+    pub type: u64
+    pub key: str
+    pub name: str
+    pub name_localizations: Option<std.Map<str, str>>
+    pub description: str
+    pub description_localizations: Option<std.Map<str, str>>
+}
+@derive(std.Json)
+pub struct RoleConnectionMetadataProjection {
+    pub value: RoleConnectionMetadataItem
+    pub name_localizations_present: bool
+    pub description_localizations_present: bool
+}
+@derive(std.Json)
+pub struct ApplicationRoleMetadata {
+    pub items: Option<Vec<RoleConnectionMetadataProjection>>
+}
+priv fn localization_map_valid(n: std.json.DocNode, key: str) -> bool {
+    match n.get(key) {
+        .None => true,
+        .Some { value: map } => {
+            if map.is_null() { return true }
+            if !map.is_object() { return false }
+            let iter = map.fields()
+            loop {
+                match iter.next(map) {
+                    .Some { value: field } => {
+                        let child = map.get(field.key_str()) ?? return false
+                        if !child.is_str() { return false }
+                    },
+                    .None => { break },
+                }
+            }
+            true
+        },
+    }
+}
+priv fn metadata_item_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() { return false }
+    let t = (n.get("type") ?? return false).as_u64() ?? return false
+    t >= 1 && t <= 8 && (n.get("key") ?? return false).is_str() &&
+        (n.get("name") ?? return false).is_str() && (n.get("description") ?? return false).is_str() &&
+        localization_map_valid(n,"name_localizations") && localization_map_valid(n,"description_localizations")
+}
+
+pub fn parse_application_role_metadata(body: str) -> Option<ApplicationRoleMetadata> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if root.is_null() { return .Some(ApplicationRoleMetadata { items: .None }) }
+    if !root.is_array() || !unique_contract_json(root, 0) { return .None }
+    let items = Vec.new<RoleConnectionMetadataProjection>()
+    for i in 0..root.len() {
+        let n = root.at(i) ?? return .None
+        if !metadata_item_valid(n) { return .None }
+        let key = (n.get("key") ?? return .None).as_str() ?? return .None
+        for j in 0..i {
+            let prev = root.at(j) ?? return .None
+            let other = (prev.get("key") ?? return .None).as_str() ?? return .None
+            if key == other { return .None }
+        }
+        let name_present = n.get("name_localizations").is_some()
+        let desc_present = n.get("description_localizations").is_some()
+        let value = std.json.decode<RoleConnectionMetadataItem>(n.encode())?
+        items.push(RoleConnectionMetadataProjection { value: move value, name_localizations_present: name_present, description_localizations_present: desc_present })
+    }
+    .Some(ApplicationRoleMetadata { items: .Some(move items) })
+}
+
+@derive(std.Json)
+pub struct StageInstanceOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub result: Option<StageInstance>
+}
+@derive(std.Json)
+pub struct ApplicationRoleMetadataOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub result: Option<ApplicationRoleMetadata>
+}
+
+pub fn Client.stage_instance(client: Client, id: ChannelSnowflake) -> StageInstanceOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return StageInstanceOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, result: .None }
+    }
+    let request = stage_instance_request(id) ?? return StageInstanceOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, result: .None }
+    let reply = RestTransport.exchange(request)
+    if reply.status == 200 {
+        match parse_stage_instance(reply.body)? {
+            .Some { value: result } => {
+                if result.channel_id == id.decimal {
+                    return StageInstanceOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, result: .Some(move result) }
+                }
+            },
+            .None => {},
+        }
+        return StageInstanceOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, result: .None }
+    }
+    let e = classify_response(reply)?
+    StageInstanceOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, result: .None }
+}
+
+pub fn Client.application_role_metadata(client: Client, id: ApplicationSnowflake) -> ApplicationRoleMetadataOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationRoleMetadataOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, result: .None }
+    }
+    let request = application_role_metadata_request(id) ?? return ApplicationRoleMetadataOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, result: .None }
+    let reply = RestTransport.exchange(request)
+    if reply.status == 200 {
+        let result = parse_application_role_metadata(reply.body)?
+        if result.is_some() {
+            return ApplicationRoleMetadataOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, result: move result }
+        }
+        return ApplicationRoleMetadataOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, result: .None }
+    }
+    let e = classify_response(reply)?
+    ApplicationRoleMetadataOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, result: .None }
+}
