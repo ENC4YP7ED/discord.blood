@@ -1,0 +1,40 @@
+namespace discord
+
+test "public gateway request and independent shape" {
+    let request = public_gateway_request()
+    assert request.method == "GET"
+    assert request.path == "/api/v10/gateway"
+    let info = parse_public_gateway("{\"url\":\"wss://gateway.example.invalid/\"}")?
+    assert info.url == "wss://gateway.example.invalid/"
+}
+
+test "public gateway facade" {
+    provide { MockPublicGateway } {
+        let out = Client.new().get_gateway()?
+        assert out.kind == "ok"
+        assert out.gateway_url == "wss://gateway.example.invalid/"
+        let rejected = Client { api_version: 9 }.get_gateway()?
+        assert rejected.kind == "unsupported_version"
+        assert rejected.code == 9
+    }
+}
+
+test "public gateway URL policy" {
+    assert valid_gateway_url("wss://gateway.example.invalid/")
+    assert valid_gateway_url("wss://gateway.example.invalid/?v=10&encoding=json")
+    assert !valid_gateway_url("wss://")
+    assert !valid_gateway_url("wss:///path")
+    assert !valid_gateway_url("http://gateway.example.invalid")
+    assert !valid_gateway_url("wss://user@gateway.example.invalid/")
+    assert !valid_gateway_url("wss:// gateway.example.invalid/")
+}
+
+test "public gateway shared error policy" {
+    let out = classify_public_gateway_response(RestResponse { status: 429, retry_after_ms: 1250, body: "{\"retry_after\":1.25,\"global\":true}" })?
+    assert out.kind == "defer"
+    assert out.retry_after_ms == 1250
+    assert out.global
+    let malformed = classify_public_gateway_response(RestResponse { status: 200, retry_after_ms: 0, body: "{\"url\":\"https://gateway.example.invalid\"}" })?
+    assert malformed.kind == "malformed"
+    assert malformed.gateway_url == ""
+}

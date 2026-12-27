@@ -3,7 +3,18 @@ namespace discord
 pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
         let args = std.os.args()
-        if args.len() == 1 && args[0] == "client-demo" {
+        if args.len() == 1 && args[0] == "public-gateway-demo" {
+            provide { MockPublicGateway } {
+                let result = Client.new().get_gateway()?
+                std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "user-routes-demo" {
+            let current = current_user_route()
+            let fallback = UserSnowflake { decimal: "invalid" }
+            let id = UserSnowflake.parse("42") ?? fallback
+            let candidate = user_by_id_route(id) ?? current
+            std.sys.Stdio.write_out("${current.operation_id} ${current.method} ${current.path}\n${candidate.operation_id} ${candidate.method} ${candidate.path}\n")?
+        } else if args.len() == 1 && args[0] == "client-demo" {
             provide { MockRest } {
                 let client = Client.new()
                 let result = client.gateway_bot()?
@@ -15,6 +26,10 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             let response = std.json.decode<RestResponse>(input)?
             std.sys.Stdio.write_out("${std.json.encode(classify_response(response)?)}\n")?
+        } else if args.len() == 1 && args[0] == "retry" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let state = std.json.decode<RetryInput>(input)?
+            std.sys.Stdio.write_out("${std.json.encode(retry_delay(state))}\n")?
         } else if args.len() == 1 && args[0] == "interaction" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             let interaction = parse_interaction(input)?

@@ -1,0 +1,48 @@
+namespace discord
+
+test "canonical snowflake decimal bounds" {
+    assert valid_user_snowflake("0")
+    assert valid_user_snowflake("1")
+    assert valid_user_snowflake("1234567890123456789")
+    assert valid_user_snowflake("10000000000000000000")
+    assert valid_user_snowflake("18446744073709551614")
+    assert valid_user_snowflake("18446744073709551615")
+    assert !valid_user_snowflake("18446744073709551616")
+    assert !valid_user_snowflake("184467440737095516150")
+    assert !valid_user_snowflake("20000000000000000000")
+    assert !valid_user_snowflake("18446745000000000000")
+    assert !valid_user_snowflake("00000000000000000000")
+    assert !valid_user_snowflake("01")
+}
+
+test "snowflake rejects path or query delimiters and non-ASCII numbers" {
+    assert !valid_user_snowflake("")
+    assert !valid_user_snowflake(" ")
+    assert !valid_user_snowflake("-1")
+    assert !valid_user_snowflake("+1")
+    assert !valid_user_snowflake("1/2")
+    assert !valid_user_snowflake("1?with_counts=true")
+    assert !valid_user_snowflake("%31")
+    assert !valid_user_snowflake("1#2")
+    assert !valid_user_snowflake("1\n2")
+    assert !valid_user_snowflake("１２３")
+    assert !valid_user_snowflake("١٢٣")
+    assert !valid_user_snowflake("@me")
+}
+
+test "typed user route fixtures and direct-construction validation" {
+    let current = current_user_route()
+    assert current.method == "GET"
+    assert current.path == "/api/v10/users/@me"
+    assert current.operation_id == "get_my_user"
+    let fallback = UserSnowflake { decimal: "invalid" }
+    let id = UserSnowflake.parse("42") ?? fallback
+    assert id.decimal == "42"
+    let candidate = user_by_id_route(id) ?? current
+    assert candidate.method == "GET"
+    assert candidate.path == "/api/v10/users/42"
+    assert candidate.operation_id == "get_user"
+    assert UserSnowflake.parse("1/2").is_none()
+    assert user_by_id_route(UserSnowflake { decimal: "1/2" }).is_none()
+    assert user_by_id_route(UserSnowflake { decimal: "18446744073709551616" }).is_none()
+}

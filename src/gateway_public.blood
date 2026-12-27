@@ -1,0 +1,67 @@
+namespace discord
+
+// Public, unauthenticated GET /gateway response. Bot-specific metadata belongs
+// to the separate GatewayBot model. The URI is discovery data, never a socket.
+@derive(std.Json)
+pub struct GatewayInfo {
+    pub url: str
+}
+
+@derive(std.Json)
+pub struct GatewayInfoOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub gateway_url: str
+}
+
+pub fn public_gateway_request() -> RestRequest {
+    RestRequest { method: "GET", path: "/api/v10/gateway" }
+}
+
+// Validate the transport scheme and nonempty authority before exposing discovery
+// data. This does not open a socket or replace a WebSocket client's URI parser.
+pub fn valid_gateway_url(url: str) -> bool {
+    if !url.starts_with("wss://") || url.len() <= 6 { return false }
+    let authority_length = 0u64
+    let authority = true
+    for i in 6..url.len() {
+        let c = url.byte(i)
+        if c <= 32u8 || c >= 127u8 || c == 92u8 { return false }
+        if authority {
+            if c == 47u8 || c == 63u8 || c == 35u8 {
+                authority = false
+            } else {
+                if c == 64u8 { return false }
+                authority_length = authority_length + 1
+            }
+        }
+    }
+    authority_length > 0
+}
+
+pub fn parse_public_gateway(body: str) -> GatewayInfo fails { std.json.Bad } {
+    std.json.decode<GatewayInfo>(body)?
+}
+
+pub fn classify_public_gateway_response(r: RestResponse) -> GatewayInfoOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        let info = parse_public_gateway(r.body)?
+        if !valid_gateway_url(info.url) {
+            return GatewayInfoOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, gateway_url: "" }
+        }
+        return GatewayInfoOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, gateway_url: info.url.clone() }
+    }
+    // Shared REST error/rate disposition logic; do not decode a 200 response
+    // with the bot schema, which has extra required fields.
+    let status = classify_response(r)?
+    GatewayInfoOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, gateway_url: "" }
+}
+
+pub fn Client.get_gateway(client: Client) -> GatewayInfoOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GatewayInfoOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, gateway_url: "" }
+    }
+    classify_public_gateway_response(RestTransport.exchange(public_gateway_request()))?
+}

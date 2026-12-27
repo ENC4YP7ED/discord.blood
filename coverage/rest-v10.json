@@ -508,7 +508,7 @@
       "method": "GET",
       "path": "/gateway",
       "operation_id": "get_gateway",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -956,7 +956,7 @@
       "method": "GET",
       "path": "/users/@me",
       "operation_id": "get_my_user",
-      "state": "not_implemented",
+      "state": "route_constructed",
       "live_tested": false
     },
     {
@@ -998,7 +998,7 @@
       "method": "GET",
       "path": "/users/{user_id}",
       "operation_id": "get_user",
-      "state": "not_implemented",
+      "state": "route_constructed",
       "live_tested": false
     },
     {

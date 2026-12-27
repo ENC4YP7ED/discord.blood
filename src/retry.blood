@@ -1,0 +1,26 @@
+namespace discord
+
+@derive(std.Json)
+pub struct RetryInput {
+    pub method: str
+    pub kind: str
+    pub retry_after_ms: u64
+    pub attempt: u64
+    pub elapsed_ms: u64
+}
+
+// Delay proposal only, never dispatch or sleep. At most two additional
+// read-only attempts within a 10-second budget.
+pub fn retry_delay(r: RetryInput) -> Option<u64> {
+    if r.method != "GET" || r.attempt == 0 || r.attempt >= 3 || r.elapsed_ms >= 10000 { return .None }
+    let delay = if r.kind == "defer" { r.retry_after_ms } else if r.kind == "transient" { r.attempt * 250 } else { return .None }
+    if delay == 0 || delay > 10000 - r.elapsed_ms { return .None }
+    .Some(delay)
+}
+test "retry budget and method policy" {
+    assert retry_delay(RetryInput { method: "GET", kind: "defer", retry_after_ms: 1250, attempt: 1, elapsed_ms: 0 }) == .Some(1250)
+    assert retry_delay(RetryInput { method: "GET", kind: "transient", retry_after_ms: 0, attempt: 2, elapsed_ms: 9000 }) == .Some(500)
+    assert retry_delay(RetryInput { method: "GET", kind: "transient", retry_after_ms: 0, attempt: 3, elapsed_ms: 0 }).is_none()
+    assert retry_delay(RetryInput { method: "GET", kind: "defer", retry_after_ms: 1250, attempt: 1, elapsed_ms: 9000 }).is_none()
+    assert retry_delay(RetryInput { method: "POST", kind: "defer", retry_after_ms: 1250, attempt: 1, elapsed_ms: 0 }).is_none()
+}

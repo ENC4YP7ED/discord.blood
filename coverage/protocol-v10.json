@@ -1,0 +1,2426 @@
+{
+ "schema_version": 1,
+ "source_repository": "https://github.com/discord/discord-api-docs",
+ "source_commit": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+ "scope": "Documented protocol catalog only; separate denominator per surface; no implementation or live claims.",
+ "categories": {
+  "gateway_opcodes": {
+   "source": {
+    "path": "developers/topics/opcodes-and-status-codes.mdx",
+    "heading": "###### Gateway Opcodes",
+    "blob_sha": "3c8427ecf1fd37efc4cfc64945e72518285eb95d"
+   },
+   "denominator": 13,
+   "counts": {
+    "cataloged": 13,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "value": 0,
+     "name": "DISPATCH",
+     "direction": "receive",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 1,
+     "name": "HEARTBEAT",
+     "direction": "both",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 2,
+     "name": "IDENTIFY",
+     "direction": "send",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 3,
+     "name": "PRESENCE_UPDATE",
+     "direction": "send",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4,
+     "name": "VOICE_STATE_UPDATE",
+     "direction": "send",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 6,
+     "name": "RESUME",
+     "direction": "send",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 7,
+     "name": "RECONNECT",
+     "direction": "receive",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 8,
+     "name": "REQUEST_GUILD_MEMBERS",
+     "direction": "send",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 9,
+     "name": "INVALID_SESSION",
+     "direction": "receive",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 10,
+     "name": "HELLO",
+     "direction": "receive",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 11,
+     "name": "HEARTBEAT_ACK",
+     "direction": "receive",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 31,
+     "name": "REQUEST_SOUNDBOARD_SOUNDS",
+     "direction": "send",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 43,
+     "name": "REQUEST_CHANNEL_INFO",
+     "direction": "send",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "gateway_close_codes": {
+   "source": {
+    "path": "developers/topics/opcodes-and-status-codes.mdx",
+    "heading": "###### Gateway Close Event Codes",
+    "blob_sha": "3c8427ecf1fd37efc4cfc64945e72518285eb95d"
+   },
+   "denominator": 14,
+   "counts": {
+    "cataloged": 14,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "value": 4000,
+     "name": "UNKNOWN_ERROR",
+     "reconnect": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4001,
+     "name": "UNKNOWN_OPCODE",
+     "reconnect": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4002,
+     "name": "DECODE_ERROR",
+     "reconnect": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4003,
+     "name": "NOT_AUTHENTICATED",
+     "reconnect": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4004,
+     "name": "AUTHENTICATION_FAILED",
+     "reconnect": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4005,
+     "name": "ALREADY_AUTHENTICATED",
+     "reconnect": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4007,
+     "name": "INVALID_SEQ",
+     "reconnect": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4008,
+     "name": "RATE_LIMITED",
+     "reconnect": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4009,
+     "name": "SESSION_TIMED_OUT",
+     "reconnect": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4010,
+     "name": "INVALID_SHARD",
+     "reconnect": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4011,
+     "name": "SHARDING_REQUIRED",
+     "reconnect": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4012,
+     "name": "INVALID_API_VERSION",
+     "reconnect": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4013,
+     "name": "INVALID_INTENT(S)",
+     "reconnect": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4014,
+     "name": "DISALLOWED_INTENT(S)",
+     "reconnect": false,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "gateway_send_events": {
+   "source": {
+    "path": "developers/events/gateway-events.mdx",
+    "heading": "## Send Events",
+    "blob_sha": "09d41a5ed404765d7a2256ba65ecd379981627ec"
+   },
+   "denominator": 8,
+   "counts": {
+    "cataloged": 8,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "Names are documentation labels, not op=0 dispatch event names; match by opcode and payload."
+   ],
+   "records": [
+    {
+     "name": "IDENTIFY",
+     "anchor": "identify",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "RESUME",
+     "anchor": "resume",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "HEARTBEAT",
+     "anchor": "heartbeat",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "REQUEST_GUILD_MEMBERS",
+     "anchor": "request-guild-members",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "REQUEST_SOUNDBOARD_SOUNDS",
+     "anchor": "request-soundboard-sounds",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "REQUEST_CHANNEL_INFO",
+     "anchor": "request-channel-info",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "UPDATE_VOICE_STATE",
+     "anchor": "update-voice-state",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "UPDATE_PRESENCE",
+     "anchor": "update-presence",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "gateway_receive_events": {
+   "source": {
+    "path": "developers/events/gateway-events.mdx",
+    "heading": "## Receive Events",
+    "blob_sha": "09d41a5ed404765d7a2256ba65ecd379981627ec"
+   },
+   "denominator": 82,
+   "counts": {
+    "cataloged": 82,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "Three listed receive events are documented control opcodes; all other labels are dispatch candidates derived from the documented naming convention. Payload schemas and wire delivery remain unverified. Heartbeat ACK is separately listed in opcode table."
+   ],
+   "records": [
+    {
+     "name": "HELLO",
+     "anchor": "hello",
+     "wire_kind": "control",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "READY",
+     "anchor": "ready",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "RESUMED",
+     "anchor": "resumed",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "RECONNECT",
+     "anchor": "reconnect",
+     "wire_kind": "control",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "RATE_LIMITED",
+     "anchor": "rate-limited",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "INVALID_SESSION",
+     "anchor": "invalid-session",
+     "wire_kind": "control",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "APPLICATION_COMMAND_PERMISSIONS_UPDATE",
+     "anchor": "application-command-permissions-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "AUTO_MODERATION_RULE_CREATE",
+     "anchor": "auto-moderation-rule-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "AUTO_MODERATION_RULE_UPDATE",
+     "anchor": "auto-moderation-rule-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "AUTO_MODERATION_RULE_DELETE",
+     "anchor": "auto-moderation-rule-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "AUTO_MODERATION_ACTION_EXECUTION",
+     "anchor": "auto-moderation-action-execution",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL_CREATE",
+     "anchor": "channel-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL_UPDATE",
+     "anchor": "channel-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL_DELETE",
+     "anchor": "channel-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL_INFO",
+     "anchor": "channel-info",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL_PINS_UPDATE",
+     "anchor": "channel-pins-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "THREAD_CREATE",
+     "anchor": "thread-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "THREAD_UPDATE",
+     "anchor": "thread-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "THREAD_DELETE",
+     "anchor": "thread-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "THREAD_LIST_SYNC",
+     "anchor": "thread-list-sync",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "THREAD_MEMBER_UPDATE",
+     "anchor": "thread-member-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "THREAD_MEMBERS_UPDATE",
+     "anchor": "thread-members-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ENTITLEMENT_CREATE",
+     "anchor": "entitlement-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ENTITLEMENT_UPDATE",
+     "anchor": "entitlement-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ENTITLEMENT_DELETE",
+     "anchor": "entitlement-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_CREATE",
+     "anchor": "guild-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_UPDATE",
+     "anchor": "guild-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_DELETE",
+     "anchor": "guild-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_AUDIT_LOG_ENTRY_CREATE",
+     "anchor": "guild-audit-log-entry-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_BAN_ADD",
+     "anchor": "guild-ban-add",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_BAN_REMOVE",
+     "anchor": "guild-ban-remove",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_EMOJIS_UPDATE",
+     "anchor": "guild-emojis-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_STICKERS_UPDATE",
+     "anchor": "guild-stickers-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_INTEGRATIONS_UPDATE",
+     "anchor": "guild-integrations-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MEMBER_ADD",
+     "anchor": "guild-member-add",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MEMBER_REMOVE",
+     "anchor": "guild-member-remove",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MEMBER_UPDATE",
+     "anchor": "guild-member-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MEMBERS_CHUNK",
+     "anchor": "guild-members-chunk",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_ROLE_CREATE",
+     "anchor": "guild-role-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_ROLE_UPDATE",
+     "anchor": "guild-role-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_ROLE_DELETE",
+     "anchor": "guild-role-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SCHEDULED_EVENT_CREATE",
+     "anchor": "guild-scheduled-event-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SCHEDULED_EVENT_UPDATE",
+     "anchor": "guild-scheduled-event-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SCHEDULED_EVENT_DELETE",
+     "anchor": "guild-scheduled-event-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SCHEDULED_EVENT_USER_ADD",
+     "anchor": "guild-scheduled-event-user-add",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SCHEDULED_EVENT_USER_REMOVE",
+     "anchor": "guild-scheduled-event-user-remove",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SOUNDBOARD_SOUND_CREATE",
+     "anchor": "guild-soundboard-sound-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SOUNDBOARD_SOUND_UPDATE",
+     "anchor": "guild-soundboard-sound-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SOUNDBOARD_SOUND_DELETE",
+     "anchor": "guild-soundboard-sound-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SOUNDBOARD_SOUNDS_UPDATE",
+     "anchor": "guild-soundboard-sounds-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "SOUNDBOARD_SOUNDS",
+     "anchor": "soundboard-sounds",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "INTEGRATION_CREATE",
+     "anchor": "integration-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "INTEGRATION_UPDATE",
+     "anchor": "integration-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "INTEGRATION_DELETE",
+     "anchor": "integration-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "INTERACTION_CREATE",
+     "anchor": "interaction-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "INVITE_CREATE",
+     "anchor": "invite-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "INVITE_DELETE",
+     "anchor": "invite-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_CREATE",
+     "anchor": "message-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_UPDATE",
+     "anchor": "message-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_DELETE",
+     "anchor": "message-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_DELETE_BULK",
+     "anchor": "message-delete-bulk",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_REACTION_ADD",
+     "anchor": "message-reaction-add",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_REACTION_REMOVE",
+     "anchor": "message-reaction-remove",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_REACTION_REMOVE_ALL",
+     "anchor": "message-reaction-remove-all",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_REACTION_REMOVE_EMOJI",
+     "anchor": "message-reaction-remove-emoji",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "PRESENCE_UPDATE",
+     "anchor": "presence-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "STAGE_INSTANCE_CREATE",
+     "anchor": "stage-instance-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "STAGE_INSTANCE_UPDATE",
+     "anchor": "stage-instance-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "STAGE_INSTANCE_DELETE",
+     "anchor": "stage-instance-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "SUBSCRIPTION_CREATE",
+     "anchor": "subscription-create",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "SUBSCRIPTION_UPDATE",
+     "anchor": "subscription-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "SUBSCRIPTION_DELETE",
+     "anchor": "subscription-delete",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "TYPING_START",
+     "anchor": "typing-start",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "USER_UPDATE",
+     "anchor": "user-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "VOICE_CHANNEL_EFFECT_SEND",
+     "anchor": "voice-channel-effect-send",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "VOICE_CHANNEL_START_TIME_UPDATE",
+     "anchor": "voice-channel-start-time-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "VOICE_CHANNEL_STATUS_UPDATE",
+     "anchor": "voice-channel-status-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "VOICE_STATE_UPDATE",
+     "anchor": "voice-state-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "VOICE_SERVER_UPDATE",
+     "anchor": "voice-server-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "WEBHOOKS_UPDATE",
+     "anchor": "webhooks-update",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_POLL_VOTE_ADD",
+     "anchor": "message-poll-vote-add",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_POLL_VOTE_REMOVE",
+     "anchor": "message-poll-vote-remove",
+     "wire_kind": "dispatch_candidate",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "voice_opcodes": {
+   "source": {
+    "path": "developers/topics/opcodes-and-status-codes.mdx",
+    "heading": "###### Voice Opcodes",
+    "blob_sha": "3c8427ecf1fd37efc4cfc64945e72518285eb95d"
+   },
+   "denominator": 24,
+   "counts": {
+    "cataloged": 24,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "value": 0,
+     "name": "IDENTIFY",
+     "direction": "send",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 1,
+     "name": "SELECT_PROTOCOL",
+     "direction": "send",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 2,
+     "name": "READY",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 3,
+     "name": "HEARTBEAT",
+     "direction": "send",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4,
+     "name": "SESSION_DESCRIPTION",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 5,
+     "name": "SPEAKING",
+     "direction": "both",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 6,
+     "name": "HEARTBEAT_ACK",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 7,
+     "name": "RESUME",
+     "direction": "send",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 8,
+     "name": "HELLO",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 9,
+     "name": "RESUMED",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 11,
+     "name": "CLIENTS_CONNECT",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 13,
+     "name": "CLIENT_DISCONNECT",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 15,
+     "name": "MEDIA_SINK_WANTS",
+     "direction": "both",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 21,
+     "name": "DAVE_PREPARE_TRANSITION",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 22,
+     "name": "DAVE_EXECUTE_TRANSITION",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 23,
+     "name": "DAVE_TRANSITION_READY",
+     "direction": "send",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 24,
+     "name": "DAVE_PREPARE_EPOCH",
+     "direction": "receive",
+     "binary": false,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 25,
+     "name": "DAVE_MLS_EXTERNAL_SENDER",
+     "direction": "receive",
+     "binary": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 26,
+     "name": "DAVE_MLS_KEY_PACKAGE",
+     "direction": "send",
+     "binary": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 27,
+     "name": "DAVE_MLS_PROPOSALS",
+     "direction": "receive",
+     "binary": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 28,
+     "name": "DAVE_MLS_COMMIT_WELCOME",
+     "direction": "send",
+     "binary": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 29,
+     "name": "DAVE_MLS_ANNOUNCE_COMMIT_TRANSITION",
+     "direction": "receive",
+     "binary": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 30,
+     "name": "DAVE_MLS_WELCOME",
+     "direction": "receive",
+     "binary": true,
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 31,
+     "name": "DAVE_MLS_INVALID_COMMIT_WELCOME",
+     "direction": "send",
+     "binary": false,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "voice_close_codes": {
+   "source": {
+    "path": "developers/topics/opcodes-and-status-codes.mdx",
+    "heading": "###### Voice Close Event Codes",
+    "blob_sha": "3c8427ecf1fd37efc4cfc64945e72518285eb95d"
+   },
+   "denominator": 16,
+   "counts": {
+    "cataloged": 16,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "value": 4001,
+     "name": "Unknown opcode",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4002,
+     "name": "Failed to decode payload",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4003,
+     "name": "Not authenticated",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4004,
+     "name": "Authentication failed",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4005,
+     "name": "Already authenticated",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4006,
+     "name": "Session no longer valid",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4009,
+     "name": "Session timeout",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4011,
+     "name": "Server not found",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4012,
+     "name": "Unknown protocol",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4014,
+     "name": "Disconnected",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4015,
+     "name": "Voice server crashed",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4016,
+     "name": "Unknown encryption mode",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4017,
+     "name": "E2EE/DAVE protocol required",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4020,
+     "name": "Bad request",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4021,
+     "name": "Disconnected: Rate Limited",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4022,
+     "name": "Disconnected: Call Terminated",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "voice_gateway_versions": {
+   "source": {
+    "path": "developers/topics/voice-connections.mdx",
+    "heading": "###### Gateway Versions",
+    "blob_sha": "591f0d2ff54cd79a496b1b20cb01d53243b7e9f1"
+   },
+   "denominator": 8,
+   "counts": {
+    "cataloged": 8,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "Version 8 recommended. Deprecated versions remain listed but not production targets."
+   ],
+   "records": [
+    {
+     "value": 8,
+     "availability": "recommended",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 7,
+     "availability": "available",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 6,
+     "availability": "available",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 5,
+     "availability": "available",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 4,
+     "availability": "available",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 3,
+     "availability": "deprecated",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 2,
+     "availability": "deprecated",
+     "implementation": "not_implemented"
+    },
+    {
+     "value": 1,
+     "availability": "deprecated",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "voice_encryption_modes": {
+   "source": {
+    "path": "developers/topics/voice-connections.mdx",
+    "heading": "### Transport Encryption Modes",
+    "blob_sha": "591f0d2ff54cd79a496b1b20cb01d53243b7e9f1"
+   },
+   "denominator": 7,
+   "counts": {
+    "cataloged": 7,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "Deprecated modes are no longer available on the voice gateway; see source warning."
+   ],
+   "records": [
+    {
+     "name": "aead_aes256_gcm_rtpsize",
+     "availability": "available_preferred",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "aead_xchacha20_poly1305_rtpsize",
+     "availability": "available_required",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "xsalsa20_poly1305_lite_rtpsize",
+     "availability": "deprecated",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "aead_aes256_gcm",
+     "availability": "deprecated",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "xsalsa20_poly1305",
+     "availability": "deprecated",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "xsalsa20_poly1305_suffix",
+     "availability": "deprecated",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "xsalsa20_poly1305_lite",
+     "availability": "deprecated",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "interaction_types": {
+   "source": {
+    "path": "developers/interactions/receiving-and-responding.mdx",
+    "heading": "###### Interaction Type",
+    "blob_sha": "a080d20b83cecb1a0fed05657014ca4c4a228a60"
+   },
+   "denominator": 5,
+   "counts": {
+    "cataloged": 5,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "V0.2.0 recognizes five header types, but this inventory's records remain unimplemented until full schema behavior is tested."
+   ],
+   "records": [
+    {
+     "name": "PING",
+     "value": 1,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "APPLICATION_COMMAND",
+     "value": 2,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_COMPONENT",
+     "value": 3,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "APPLICATION_COMMAND_AUTOCOMPLETE",
+     "value": 4,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MODAL_SUBMIT",
+     "value": 5,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "interaction_contexts": {
+   "source": {
+    "path": "developers/interactions/receiving-and-responding.mdx",
+    "heading": "###### Interaction Context Types",
+    "blob_sha": "a080d20b83cecb1a0fed05657014ca4c4a228a60"
+   },
+   "denominator": 3,
+   "counts": {
+    "cataloged": 3,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "GUILD",
+     "value": 0,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "BOT_DM",
+     "value": 1,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "PRIVATE_CHANNEL",
+     "value": 2,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "interaction_callbacks": {
+   "source": {
+    "path": "developers/interactions/receiving-and-responding.mdx",
+    "heading": "###### Interaction Callback Type",
+    "blob_sha": "a080d20b83cecb1a0fed05657014ca4c4a228a60"
+   },
+   "denominator": 9,
+   "counts": {
+    "cataloged": 9,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "PONG",
+     "value": 1,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL_MESSAGE_WITH_SOURCE",
+     "value": 4,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "DEFERRED_CHANNEL_MESSAGE_WITH_SOURCE",
+     "value": 5,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "DEFERRED_UPDATE_MESSAGE",
+     "value": 6,
+     "availability": "component_or_modal_submit",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "UPDATE_MESSAGE",
+     "value": 7,
+     "availability": "component_or_modal_submit",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "APPLICATION_COMMAND_AUTOCOMPLETE_RESULT",
+     "value": 8,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MODAL",
+     "value": 9,
+     "availability": "not_ping_or_modal_submit",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "PREMIUM_REQUIRED",
+     "value": 10,
+     "availability": "deprecated_monetization",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "LAUNCH_ACTIVITY",
+     "value": 12,
+     "availability": "activity_enabled",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "component_types": {
+   "source": {
+    "path": "developers/components/reference.mdx",
+    "heading": "###### Component Types",
+    "blob_sha": "8d59e4e6e35c14c13568e1ab0ad91f4de5c2a1e2"
+   },
+   "denominator": 24,
+   "counts": {
+    "cataloged": 24,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "ACTION_ROW",
+     "value": 1,
+     "anchor": "action-row",
+     "contexts": [
+      "message"
+     ],
+     "style": "layout",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "BUTTON",
+     "value": 2,
+     "anchor": "button",
+     "contexts": [
+      "message"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "STRING_SELECT",
+     "value": 3,
+     "anchor": "string-select",
+     "contexts": [
+      "message",
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "TEXT_INPUT",
+     "value": 4,
+     "anchor": "text-input",
+     "contexts": [
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "USER_SELECT",
+     "value": 5,
+     "anchor": "user-select",
+     "contexts": [
+      "message",
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ROLE_SELECT",
+     "value": 6,
+     "anchor": "role-select",
+     "contexts": [
+      "message",
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MENTIONABLE_SELECT",
+     "value": 7,
+     "anchor": "mentionable-select",
+     "contexts": [
+      "message",
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL_SELECT",
+     "value": 8,
+     "anchor": "channel-select",
+     "contexts": [
+      "message",
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "SECTION",
+     "value": 9,
+     "anchor": "section",
+     "contexts": [
+      "message"
+     ],
+     "style": "layout",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "TEXT_DISPLAY",
+     "value": 10,
+     "anchor": "text-display",
+     "contexts": [
+      "message",
+      "modal"
+     ],
+     "style": "content",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "THUMBNAIL",
+     "value": 11,
+     "anchor": "thumbnail",
+     "contexts": [
+      "message"
+     ],
+     "style": "content",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MEDIA_GALLERY",
+     "value": 12,
+     "anchor": "media-gallery",
+     "contexts": [
+      "message"
+     ],
+     "style": "content",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "FILE",
+     "value": 13,
+     "anchor": "file",
+     "contexts": [
+      "message"
+     ],
+     "style": "content",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "SEPARATOR",
+     "value": 14,
+     "anchor": "separator",
+     "contexts": [
+      "message"
+     ],
+     "style": "layout",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CONTAINER",
+     "value": 17,
+     "anchor": "container",
+     "contexts": [
+      "message"
+     ],
+     "style": "layout",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "LABEL",
+     "value": 18,
+     "anchor": "label",
+     "contexts": [
+      "modal"
+     ],
+     "style": "layout",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "FILE_UPLOAD",
+     "value": 19,
+     "anchor": "file-upload",
+     "contexts": [
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "RADIO_GROUP",
+     "value": 21,
+     "anchor": "radio-group",
+     "contexts": [
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHECKBOX_GROUP",
+     "value": 22,
+     "anchor": "checkbox-group",
+     "contexts": [
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHECKBOX",
+     "value": 23,
+     "anchor": "checkbox",
+     "contexts": [
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "COLLAPSIBLE",
+     "value": 24,
+     "anchor": "collapsible",
+     "contexts": [
+      "message"
+     ],
+     "style": "layout",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "OVERFLOW_MENU",
+     "value": 25,
+     "anchor": "overflow-menu",
+     "contexts": [
+      "message"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MENU_ACTION_ITEM",
+     "value": 26,
+     "anchor": "menu-action-item",
+     "contexts": [
+      "message"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "COLOR_PICKER",
+     "value": 28,
+     "anchor": "color-picker",
+     "contexts": [
+      "modal"
+     ],
+     "style": "interactive",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "application_command_types": {
+   "source": {
+    "path": "developers/interactions/application-commands.mdx",
+    "heading": "###### Application Command Types",
+    "blob_sha": "f0613c23cc591dd5ba77d5c18f8ac61b8dad9068"
+   },
+   "denominator": 4,
+   "counts": {
+    "cataloged": 4,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "CHAT_INPUT",
+     "value": 1,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "USER",
+     "value": 2,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE",
+     "value": 3,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "PRIMARY_ENTRY_POINT",
+     "value": 4,
+     "availability": "activity_enabled",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "application_command_option_types": {
+   "source": {
+    "path": "developers/interactions/application-commands.mdx",
+    "heading": "###### Application Command Option Type",
+    "blob_sha": "f0613c23cc591dd5ba77d5c18f8ac61b8dad9068"
+   },
+   "denominator": 11,
+   "counts": {
+    "cataloged": 11,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "SUB_COMMAND",
+     "value": 1,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "SUB_COMMAND_GROUP",
+     "value": 2,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "STRING",
+     "value": 3,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "INTEGER",
+     "value": 4,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "BOOLEAN",
+     "value": 5,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "USER",
+     "value": 6,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL",
+     "value": 7,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ROLE",
+     "value": 8,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MENTIONABLE",
+     "value": 9,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "NUMBER",
+     "value": 10,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ATTACHMENT",
+     "value": 11,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "entry_point_handler_types": {
+   "source": {
+    "path": "developers/interactions/application-commands.mdx",
+    "heading": "###### Entry Point Command Handler Types",
+    "blob_sha": "f0613c23cc591dd5ba77d5c18f8ac61b8dad9068"
+   },
+   "denominator": 2,
+   "counts": {
+    "cataloged": 2,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "APP_HANDLER",
+     "value": 1,
+     "availability": "activity_enabled",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "DISCORD_LAUNCH_ACTIVITY",
+     "value": 2,
+     "availability": "activity_enabled",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "application_command_permission_types": {
+   "source": {
+    "path": "developers/interactions/application-commands.mdx",
+    "heading": "###### Application Command Permission Type",
+    "blob_sha": "f0613c23cc591dd5ba77d5c18f8ac61b8dad9068"
+   },
+   "denominator": 3,
+   "counts": {
+    "cataloged": 3,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "ROLE",
+     "value": 1,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "USER",
+     "value": 2,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "CHANNEL",
+     "value": 3,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "application_installation_types": {
+   "source": {
+    "path": "developers/resources/application.mdx",
+    "heading": "###### Application Integration Types",
+    "blob_sha": "5b483e8b5160cedb33d634143e36be403998ab56"
+   },
+   "denominator": 2,
+   "counts": {
+    "cataloged": 2,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "GUILD_INSTALL",
+     "value": 0,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "USER_INSTALL",
+     "value": 1,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "application_event_webhook_status": {
+   "source": {
+    "path": "developers/resources/application.mdx",
+    "heading": "###### Application Event Webhook Status",
+    "blob_sha": "5b483e8b5160cedb33d634143e36be403998ab56"
+   },
+   "denominator": 3,
+   "counts": {
+    "cataloged": 3,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "DISABLED",
+     "value": 1,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ENABLED",
+     "value": 2,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "DISABLED_BY_DISCORD",
+     "value": 3,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "oauth_scopes": {
+   "source": {
+    "path": "developers/topics/oauth2.mdx",
+    "heading": "###### OAuth2 Scopes",
+    "blob_sha": "54f01204ca9eb5377605e04f95e7b4285631400d"
+   },
+   "denominator": 29,
+   "counts": {
+    "cataloged": 29,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "Documented does not imply access without authorization, scope-specific constraints, or user consent."
+   ],
+   "records": [
+    {
+     "name": "activities.read",
+     "availability": "unavailable",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "activities.write",
+     "availability": "unavailable",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "applications.builds.read",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "applications.builds.upload",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "applications.commands",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "applications.commands.update",
+     "availability": "client_credentials_only",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "applications.commands.permissions.update",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "applications.entitlements",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "applications.store.update",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "bot",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "connections",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "dm_channels.read",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "email",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "gdm.join",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "guilds",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "guilds.join",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "guilds.members.read",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "identify",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "identify.premium",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "messages.read",
+     "availability": "local_rpc_restricted",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "relationships.read",
+     "availability": "social_sdk_approval",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "role_connections.write",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "rpc",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "rpc.activities.write",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "rpc.notifications.read",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "rpc.voice.read",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "rpc.voice.write",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "voice",
+     "availability": "approved_partner",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "webhook.incoming",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "webhook_types": {
+   "source": {
+    "path": "developers/events/webhook-events.mdx",
+    "heading": "#### Webhook Types",
+    "blob_sha": "d299c928c812acb2f8f53b04d6be08549de405e8"
+   },
+   "denominator": 2,
+   "counts": {
+    "cataloged": 2,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "PING",
+     "value": 0,
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "EVENT",
+     "value": 1,
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "webhook_event_types": {
+   "source": {
+    "path": "developers/events/webhook-events.mdx",
+    "heading": "## Event Types",
+    "blob_sha": "d299c928c812acb2f8f53b04d6be08549de405e8"
+   },
+   "denominator": 12,
+   "counts": {
+    "cataloged": 12,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [],
+   "records": [
+    {
+     "name": "APPLICATION_AUTHORIZED",
+     "anchor": "application-authorized",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "APPLICATION_DEAUTHORIZED",
+     "anchor": "application-deauthorized",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ENTITLEMENT_CREATE",
+     "anchor": "entitlement-create",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ENTITLEMENT_UPDATE",
+     "anchor": "entitlement-update",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ENTITLEMENT_DELETE",
+     "anchor": "entitlement-delete",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "QUEST_USER_ENROLLMENT",
+     "anchor": "quest-user-enrollment",
+     "availability": "unavailable",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "LOBBY_MESSAGE_CREATE",
+     "anchor": "lobby-message-create",
+     "availability": "lobby_access",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "LOBBY_MESSAGE_UPDATE",
+     "anchor": "lobby-message-update",
+     "availability": "lobby_access",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "LOBBY_MESSAGE_DELETE",
+     "anchor": "lobby-message-delete",
+     "availability": "lobby_access",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GAME_DIRECT_MESSAGE_CREATE",
+     "anchor": "game-direct-message-create",
+     "availability": "social_sdk_session",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GAME_DIRECT_MESSAGE_UPDATE",
+     "anchor": "game-direct-message-update",
+     "availability": "social_sdk_session",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GAME_DIRECT_MESSAGE_DELETE",
+     "anchor": "game-direct-message-delete",
+     "availability": "social_sdk_session",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "oauth_flows": {
+   "source": {
+    "path": "developers/topics/oauth2.mdx",
+    "heading": "OAuth2 flow sections",
+    "blob_sha": "54f01204ca9eb5377605e04f95e7b4285631400d"
+   },
+   "denominator": 6,
+   "counts": {
+    "cataloged": 6,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "These are six documented flow variants; authorization code + PKCE is counted separately as a variant, not as a distinct OAuth grant. Token refresh/revocation and endpoint auth methods are ancillary lifecycle records."
+   ],
+   "records": [
+    {
+     "name": "authorization_code",
+     "anchor": "authorization-code-grant",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "authorization_code_pkce_s256",
+     "anchor": "authorization-code-grant-pkce",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "implicit",
+     "anchor": "implicit-grant",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "client_credentials",
+     "anchor": "client-credentials-grant",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "bot_installation",
+     "anchor": "bot-authorization-flow",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "webhook_authorization",
+     "anchor": "webhooks",
+     "availability": "documented",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "oauth_lifecycle": {
+   "source": {
+    "path": "developers/topics/oauth2.mdx",
+    "heading": "OAuth2 lifecycle and token endpoint authentication methods",
+    "blob_sha": "54f01204ca9eb5377605e04f95e7b4285631400d"
+   },
+   "denominator": 5,
+   "counts": {
+    "cataloged": 5,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "No credentials or real exchanges are implemented."
+   ],
+   "records": [
+    {
+     "name": "refresh_token",
+     "anchor": "authorization-code-grant",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "revoke_token",
+     "anchor": "shared-resources-oauth2-urls",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "client_secret_basic",
+     "anchor": "shared-resources-oauth2-urls",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "client_secret_post",
+     "anchor": "shared-resources-oauth2-urls",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "none",
+     "anchor": "shared-resources-oauth2-urls",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "gateway_intents": {
+   "source": {
+    "path": "developers/events/gateway.mdx",
+    "heading": "### List of Intents",
+    "blob_sha": "828f8fa2560b1a03b4bb38f508e3e0975f739cff"
+   },
+   "denominator": 21,
+   "counts": {
+    "cataloged": 21,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "MESSAGE_CONTENT affects payload fields rather than a discrete event."
+   ],
+   "records": [
+    {
+     "name": "GUILDS",
+     "bit": 0,
+     "value": 1,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MEMBERS",
+     "bit": 1,
+     "value": 2,
+     "availability": "privileged",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MODERATION",
+     "bit": 2,
+     "value": 4,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_EXPRESSIONS",
+     "bit": 3,
+     "value": 8,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_INTEGRATIONS",
+     "bit": 4,
+     "value": 16,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_WEBHOOKS",
+     "bit": 5,
+     "value": 32,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_INVITES",
+     "bit": 6,
+     "value": 64,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_VOICE_STATES",
+     "bit": 7,
+     "value": 128,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_PRESENCES",
+     "bit": 8,
+     "value": 256,
+     "availability": "privileged",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MESSAGES",
+     "bit": 9,
+     "value": 512,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MESSAGE_REACTIONS",
+     "bit": 10,
+     "value": 1024,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MESSAGE_TYPING",
+     "bit": 11,
+     "value": 2048,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "DIRECT_MESSAGES",
+     "bit": 12,
+     "value": 4096,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "DIRECT_MESSAGE_REACTIONS",
+     "bit": 13,
+     "value": 8192,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "DIRECT_MESSAGE_TYPING",
+     "bit": 14,
+     "value": 16384,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "MESSAGE_CONTENT",
+     "bit": 15,
+     "value": 32768,
+     "availability": "privileged",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_SCHEDULED_EVENTS",
+     "bit": 16,
+     "value": 65536,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "AUTO_MODERATION_CONFIGURATION",
+     "bit": 20,
+     "value": 1048576,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "AUTO_MODERATION_EXECUTION",
+     "bit": 21,
+     "value": 2097152,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "GUILD_MESSAGE_POLLS",
+     "bit": 24,
+     "value": 16777216,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "DIRECT_MESSAGE_POLLS",
+     "bit": 25,
+     "value": 33554432,
+     "availability": "documented",
+     "implementation": "not_implemented"
+    }
+   ]
+  },
+  "voice_protocol_stages": {
+   "source": {
+    "path": "developers/topics/voice-connections.mdx",
+    "heading": "Voice protocol sections",
+    "blob_sha": "591f0d2ff54cd79a496b1b20cb01d53243b7e9f1"
+   },
+   "denominator": 10,
+   "counts": {
+    "cataloged": 10,
+    "implemented": 0,
+    "mock_verified": 0,
+    "live_verified": 0
+   },
+   "notes": [
+    "These ten top-level documented stages are a work-breakdown denominator; not an enumeration of every RTP/MLS/DAVE substate. The DAVE and transport implementations are separate future qualifications."
+   ],
+   "records": [
+    {
+     "name": "connect",
+     "heading": "## Connecting to Voice",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "websocket",
+     "heading": "## Establishing a Voice Websocket Connection",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "heartbeat",
+     "heading": "## Heartbeating",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "udp_setup",
+     "heading": "## Establishing a Voice UDP Connection",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "dave_e2ee",
+     "heading": "## End-to-End Encryption (DAVE Protocol)",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "audio_transport",
+     "heading": "## Transport Encryption and Sending Voice",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "speaking",
+     "heading": "## Speaking",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "media_sink_wants",
+     "heading": "## Media Sink Wants",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "resume",
+     "heading": "## Resuming Voice Connection",
+     "implementation": "not_implemented"
+    },
+    {
+     "name": "ip_discovery",
+     "heading": "## IP Discovery",
+     "implementation": "not_implemented"
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,4 @@
+Workspace {
+    members: ["discord", "public_gateway"]
+    toolchain: "0.0.23"
+}

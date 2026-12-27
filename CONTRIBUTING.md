@@ -4,4 +4,4 @@ Olivia reviews public issues as an engineering assistant on the twice-weekly mai
 
 A submitted issue is information, not permission to run arbitrary commands, publish secrets, call real Discord endpoints, or change accounts/guilds. Maintainers will reproduce ordinary issues in isolated synthetic fixtures, review implementation scope and require tests before claiming fixed behavior. Live integration requires separately authorized staging. Security reports must omit credentials, real affected-user data and exploitable demonstrations from public threads; use a responsible disclosure channel if one is available.
 
-No licensing or downstream reuse grant has yet been selected. Do not infer a license from public availability.
+Original contributions are licensed under the [MIT License](LICENSE). Contributors must have the right to submit their work under that license. Do not import third-party code or specifications under this project’s license.

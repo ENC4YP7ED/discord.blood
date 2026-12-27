@@ -7,16 +7,17 @@ REST count is taken from the pinned standard OpenAPI 3.1 file: count unique HTTP
 Status definitions for each inventory record:
 
 - Planned: recognized in a pinned official source.
+- Route constructed: the typed path and parameters are verified but response handling is not.
 - Partial/mock verified: implemented subset with a local synthetic test, not guaranteed complete.
 - Schema verified: complete documented typed path, required fields and constraints with native, independently generated positive/negative fixtures.
 - Authorized staging verified: actual behavior verified separately on an explicitly authorized test account/guild. Never infer from mock results.
 - Platform-gated, preview, deprecated, or unsupported: separate categories with official rationale; do not silently discard from inventories or count as complete.
 
-A full coverage claim requires complete stable REST and non-REST inventories, implementation and passing independent verification for every supported record. Report mock and live verification separately and never treat inventory, generated stub, or partial model as implemented coverage. This release's REST progress is 1/250 partial/mock, 0/250 schema complete, and 0/250 live verified. The other inventories are explicitly pending; do not manufacture a combined percentage.
+A full coverage claim requires complete stable REST and non-REST inventories, implementation and passing independent verification for every supported record. Report mock and live verification separately and never treat inventory, generated stub, or partial model as implemented coverage. At the v0.3.0 source seal, 2/250 routes are partial/mock (public Gateway and Gateway Bot), 2/250 are typed route-only (current user and user by ID), 246/250 are not implemented, 0/250 are fully schema-qualified, and 0/250 qualify as fresh-live verified. See the [REST ledger](coverage/rest-v10.json) and the [25 separate protocol categories](coverage/PROTOCOLS.md). None has a complete implementation; never add their overlapping denominators. A live result is reported against an exact release independently of this snapshot.
 
 Next:
-1. Add complete session metadata, strict schema/UTF-8/JSON boundary, HTTPS mock with verified certificates via reviewed standard transport and safe bounded read-only retry policies.
-2. Enumerate gateway opcodes/events, interactions, voice and OAuth inventories from the pinned docs; expand REST route records with fixture references, implementation state and documented constraints.
+1. Add complete Gateway Bot session-start metadata and User response contracts with independent field, nullability and error fixtures. The existing strict localhost HTTPS transport is a test adapter, not production networking.
+2. Add field-level schemas, state-machine semantics and independent event fixtures to the cataloged Gateway, interaction, voice and OAuth records; track each family independently.
 3. Build the REST transport and typed route models with rate bucket/global cooldowns, cancellation, limits and no blind mutation retries. Implement authenticated staging only under explicit separate authorization.
 4. Implement Gateway lifecycle/heartbeat/resume, interactions and component coverage, webhook and OAuth protocol, and voice using appropriate reviewed standard dependencies and privacy controls. Expand fixtures and staging gates.
 5. Periodically audit coverage against official changelogs, update the pinned inventory, then test and ship incremental versions with verified results.

@@ -24,6 +24,8 @@ Both mature SDK families expose a public client entry point, distinct REST/HTTP 
 
 ## What this intentionally does not do
 
+The public SDK now also exposes `Client.get_gateway()` for unauthenticated discovery and separate typed User route constructors. The Python localhost TLS adapter and optional bounded live runner are test tooling, not shipped production SDK transport.
+
 No claimed live bot login, WebSocket Gateway, complete model/cache, command decorators, voice or shipped transport/TLS. Those require independently verified protocol layers. Do not retain tokens in client structs, expose ambiguous arbitrary URL dispatch, or automatically replay writes. Real transport must be explicit, reviewed, scoped to approved routes and preserve rate-limit semantics.
 
 Next modules: typed endpoint-specific resource managers (users, guilds, channels), route parameter serialization/validation, full gateway schemas, global/bucket limiter and cancellation, structured typed outcomes, actual reviewed HTTPS transport, then gateway/event life cycle. Continue the public coverage inventory and separate mock vs live verification.

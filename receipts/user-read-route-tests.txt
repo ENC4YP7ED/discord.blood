@@ -1,0 +1,27 @@
+blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)
+ok: check
+ok: 0 lint findings
+ok listed=0 picked=14 executed=14 passed=14 failed=0 skipped=0 refused=0
+ok listed=0 picked=14 executed=14 passed=14 failed=0 skipped=0 refused=0
+ok: built discord.main -> discord-blood
+independent JSON payload oracle: 4/4
+gateway-ok PASS
+unauthorized PASS
+missing-access PASS
+not-found PASS
+per-route-429 PASS
+global-429 PASS
+short-header PASS
+missing-header PASS
+server-error PASS
+unexpected PASS
+bad-gateway PASS
+zero-shards PASS
+actual localhost HTTP fixtures: 12/12; no retry or remote network
+independently tagged interaction fixtures: 8/8
+{"kind":"ok","code":0,"retry_after_ms":0,"global":false,"gateway_url":"wss://gateway.example.invalid","shards":1}
+independent client facade fixture: 1/1
+independent typed user route demonstration: 2/2 exact REST request routes; no remote transport
+ok: check
+ok: built consumer.main -> consumer
+external Blood package consumer: 1/1

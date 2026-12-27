@@ -1,23 +1,35 @@
-blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)
-ok: check
-ok: 0 lint findings
-ok listed=0 picked=11 executed=11 passed=11 failed=0 skipped=0 refused=0
-ok listed=0 picked=11 executed=11 passed=11 failed=0 skipped=0 refused=0
-ok: built discord.main -> discord-blood
-independent JSON payload oracle: 4/4
-gateway-ok PASS
-unauthorized PASS
-missing-access PASS
-not-found PASS
-per-route-429 PASS
-global-429 PASS
-short-header PASS
-missing-header PASS
-server-error PASS
-unexpected PASS
-bad-gateway PASS
-zero-shards PASS
-actual localhost HTTP fixtures: 12/12; no retry or remote network
-independently tagged interaction fixtures: 8/8
-{"kind":"ok","code":0,"retry_after_ms":0,"global":false,"gateway_url":"wss://gateway.example.invalid","shards":1}
-independent client facade fixture: 1/1
+discord.blood v0.3.0 source integration verification — 2026-12-27 UTC
+Public baseline: v0.2.0, Git commit 5113f1d2372185ee8032a72b69054c5ae9dba52d.
+Toolchain: Blood 0.0.23 (#304e45c1, store vintage #ce5d0f30), Clang 19.1.7.
+No vendored compiler, binaries, TLS keys/certs or private project inputs in source package.
+
+Integrated native/VM/consumer checks:
+  Blood check OK, 0 lint findings; 19/19 VM suites and 19/19 native suites.
+  4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures.
+  8/8 interaction fixtures; 1/1 existing facade test; 1/1 v0.2.0 external consumer.
+  Independent public Gateway consumer: exact request 1/1; native facade responses
+  12/12; malformed shapes rejected 5/5. Final consumer uses Client.get_gateway().
+  Two separate User route constructors: 2/2 exact request paths; no authentication
+  or User response implementation. No real account data used in any fixture.
+  Local certificate-verified HTTPS: 36/36 cases; 14/14 bounded retry decisions
+  inside its decision suite. No automatic replay, production networking or write.
+  Offline release-receipt harness: 7/7 suites.
+
+Pinned REST inventory: official spec 860a27080be053cf05dc1a7f810eec5e0631ef43,
+  SHA256 151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3.
+  20/20 ledger fixture suites; 250 unique operations on 157 paths and 552 schemas.
+  Regenerated coverage/rest-v10.json exactly matches the committed bytes.
+  2 partial mocks; 2 route-only; 246 unimplemented; 0 full-schema, 0 fresh-live
+  at source seal. Counts do not include preview or private endpoints.
+Non-REST: 25 separate categories matched pinned documentation; 12/12 inventory
+  fixture suites. The 323 catalog memberships overlap; not a coverage percentage
+  and not native implementations. Docs pin 391bea74b9b5850901ccc1c61443f7adf31ce5d1.
+
+Reproduce: ./verify_release.sh; set DISCORD_V10_SPEC and DISCORD_DOCS_DIR to exact
+official pinned local sources for full byte and source replay. The ordinary suite
+binds HTTP fixtures only on loopback. Older receipts in receipts/ and component
+VERIFICATION files describe individual tranches, not integrated totals.
+For actual network observations use the release-specific external receipt as
+described in docs/LIVE_TESTS.md. An older component returned a valid remote body
+but freshness was unverified, so that is not counted for this release. No login,
+guild mutation, messages, live WebSocket, voice or real account operations.

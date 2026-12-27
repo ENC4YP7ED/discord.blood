@@ -1,0 +1,67 @@
+{
+  "coverage_interpretation": "HTTP response and native SDK schema subset agree. Cache indicator means this is not a fresh-live verification. No authenticated operations, mutations, login or WebSocket tested.",
+  "credential_free_public_requests": 1,
+  "independent_consumer_sha256": "1a61c7a5834299240dbe9983d9ba2af6ae8298e14fb7c616e741761d6274ca73",
+  "network_transport": "Python standard library with normal certificate verification; native Blood consumer generates request and classifies response; no native HTTPS transport claim",
+  "notice_only_amendment": {
+    "added": [
+      "LICENSES/discord-api-docs-CC-BY-SA-4.0.txt",
+      "LICENSES/discord-api-spec-MIT.txt",
+      "NOTICE.md"
+    ],
+    "byte_identical_original_files": 72,
+    "changed": [
+      "CHANGELOG.md",
+      "README.md",
+      "SHA256SUMS.txt"
+    ],
+    "compiled_code_and_test_inputs_identical": true,
+    "public_https_repeated": false,
+    "removed": [],
+    "upstream_verified_git_blobs": {
+      "discord-api-docs LICENSE": "3b7b82d0da2db857eda1a798dbd908ea136f07b5",
+      "discord-api-spec LICENSE": "10530698ea5a41ceb5e53c6720ff677450e260c2"
+    }
+  },
+  "observation": {
+    "auth_used": false,
+    "fresh_live_pass": false,
+    "freshness_note": "cache-indicator",
+    "gateway_connection_opened": false,
+    "method": "GET",
+    "native_result_matches_oracle": true,
+    "observed_utc": "2026-12-27T21:36:54.870756+00:00",
+    "operation": "get_gateway",
+    "response_bytes": 35,
+    "route": "/api/v10/gateway",
+    "sha256": "615f4c4797965e109891cfc5c1c8f717693e6f51f07d26a9dfbfd99ec54bb491",
+    "source": "freshness unverified",
+    "status": 200
+  },
+  "offline_clean_replay": {
+    "canonical_rest_manifest_byte_identical": true,
+    "external_existing_consumer_pass": true,
+    "freshness_harness_fixtures": 7,
+    "https_loopback_cases": 36,
+    "lint_findings": 0,
+    "native_suites": 19,
+    "pass": true,
+    "pinned_protocol_categories": 25,
+    "protocol_catalog_fixtures": 12,
+    "public_gateway_invalid_shapes": 5,
+    "public_gateway_request": 1,
+    "public_gateway_response": 12,
+    "rest_inventory_fixtures": 20,
+    "retry_decisions": 14,
+    "typed_user_route_outputs": 2,
+    "vm_suites": 19
+  },
+  "runner_exit": 3,
+  "sdk_version": "0.3.0",
+  "source_files": 78,
+  "source_package": "discord.blood-v0.3.0-source.tar.gz",
+  "source_package_sha256": "7c4cdc53b7292e0cd8c21be2ad44893c257ae0569003258447a074420a860fdc",
+  "tested_source_files": 75,
+  "tested_source_package_sha256": "fd62c3c41b01c7047d9f7617fcecc835e8e3f455c518dd88c31409b83d364950",
+  "toolchain": "Blood 0.0.23; Clang 19.1.7"
+}

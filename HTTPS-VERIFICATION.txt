@@ -1,0 +1,57 @@
+blood 0.0.23 (#304e45c1, store vintage #ce5d0f30)
+ok: check
+ok: 0 lint findings
+ok listed=0 picked=12 executed=12 passed=12 failed=0 skipped=0 refused=0
+ok listed=0 picked=12 executed=12 passed=12 failed=0 skipped=0 refused=0
+ok: built discord.main -> discord-blood
+independent JSON payload oracle: 4/4
+gateway-ok PASS
+unauthorized PASS
+missing-access PASS
+not-found PASS
+per-route-429 PASS
+global-429 PASS
+short-header PASS
+missing-header PASS
+server-error PASS
+unexpected PASS
+bad-gateway PASS
+zero-shards PASS
+actual localhost HTTP fixtures: 12/12; no retry or remote network
+independently tagged interaction fixtures: 8/8
+{"kind":"ok","code":0,"retry_after_ms":0,"global":false,"gateway_url":"wss://gateway.example.invalid","shards":1}
+independent client facade fixture: 1/1
+https-auth-ok PASS
+fixture-auth-missing PASS
+wrong-ca PASS
+wrong-ip-san PASS
+redirect-no-follow PASS
+read-timeout PASS
+oversized-length PASS
+oversized-stream PASS
+truncated-body PASS
+duplicate-length PASS
+ambiguous-framing PASS
+nonjson-content-type PASS
+invalid-utf8 PASS
+escaped-surrogate PASS
+duplicate-json PASS
+bogus-json PASS
+nonfinite-json PASS
+numeric-overflow-json PASS
+excess-json-depth PASS
+wrong-schema-boolean PASS
+missing-schema-field PASS
+403-stop PASS
+429-local PASS
+429-global PASS
+429-insufficient-header PASS
+429-duplicate-header PASS
+429-invalid-body-type PASS
+503-transient PASS
+connect-refused PASS
+connect-handshake-timeout PASS
+invalid-timeout-refused 4/4
+wrong-method-and-absolute-url-refused 2/2
+bounded retry policy 14/14; no automatic retries
+HTTPS transport cases 36/36

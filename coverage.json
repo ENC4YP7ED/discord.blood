@@ -1,5 +1,5 @@
 {
-  "coverage_version": 1,
+  "coverage_version": 2,
   "api_version": 10,
   "date_utc": "2026-12-27",
   "scope": "documented public Discord API; exclude undocumented/private client endpoints; separately mark platform-gated or experimental operations",
@@ -11,30 +11,117 @@
     "standard_paths": 157,
     "standard_operations": 250,
     "standard_schemas": 552,
-    "methods": {"GET":107,"POST":45,"PATCH":33,"PUT":25,"DELETE":40},
+    "methods": {
+      "GET": 107,
+      "POST": 45,
+      "PATCH": 33,
+      "PUT": 25,
+      "DELETE": 40
+    },
     "unique_operation_ids": 250,
     "preview_spec": "specs/openapi_preview.json",
     "preview_sha256": "d3938cef47ef63a4593999ebf181713acd4686936ea8c103a7c73d2e369f5ded",
-    "preview_operations":250,
-    "preview_only_method_path_operations":0,
+    "preview_operations": 250,
+    "preview_only_method_path_operations": 0,
     "preview_schema_diff": "pending"
   },
   "official_docs": {
-    "repository":"https://github.com/discord/discord-api-docs",
-    "commit":"391bea74b9b5850901ccc1c61443f7adf31ce5d1",
-    "note":"Official docs supersede the OpenAPI preview if they disagree."
+    "repository": "https://github.com/discord/discord-api-docs",
+    "commit": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+    "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes":1,
-    "fully_schema_verified_routes":0,
-    "live_verified_routes":0,
-    "records":[{"method":"GET","path":"/gateway/bot","operation_id":"get_bot_gateway","status":"partial_mock_verified","live_verified":false,"schema_complete":false,"limitations":["no actual authentication","incomplete gateway session-limit metadata","no real HTTPS","no full schema validation"]}]
+    "basic_mock_routes": 2,
+    "fully_schema_verified_routes": 0,
+    "live_verified_routes": 0,
+    "records": [
+      {
+        "method": "GET",
+        "path": "/gateway/bot",
+        "operation_id": "get_bot_gateway",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "limitations": [
+          "synthetic auth marker only",
+          "incomplete Gateway Bot session-limit metadata",
+          "localhost HTTPS fixture; no authenticated staging",
+          "not full schema validation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/gateway",
+        "operation_id": "get_gateway",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "limitations": [
+          "native request and response fixtures; secure URL subset is not a full URI validator",
+          "no production network transport; fresh remote success not established at source seal"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/users/@me",
+        "operation_id": "get_my_user",
+        "status": "route_constructed",
+        "live_verified": false,
+        "schema_complete": false,
+        "limitations": [
+          "typed request path only",
+          "no User response contract, authentication or staging"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/users/{user_id}",
+        "operation_id": "get_user",
+        "status": "route_constructed",
+        "live_verified": false,
+        "schema_complete": false,
+        "limitations": [
+          "typed request path only",
+          "no User response contract, authentication or staging"
+        ]
+      }
+    ],
+    "route_only_routes": 2,
+    "not_implemented_routes": 246
   },
   "non_rest": {
-    "gateway_opcodes_and_events":{"inventory_status":"pending official docs extraction","fully_verified":0,"live_verified":0},
-    "interaction_types_and_callbacks":{"inventory_status":"pending official docs extraction","header_types_recognized":5,"fully_verified":0,"live_verified":0},
-    "voice_connection_protocol":{"inventory_status":"pending official docs extraction","fully_verified":0,"live_verified":0},
-    "oauth_flows_and_scopes":{"inventory_status":"pending official docs extraction","fully_verified":0,"live_verified":0},
-    "webhook_events_and_platform_gated_surfaces":{"inventory_status":"pending official docs extraction","fully_verified":0,"live_verified":0}
+    "gateway_opcodes_and_events": {
+      "inventory_status": "cataloged; full schemas and runtime not verified",
+      "fully_verified": 0,
+      "live_verified": 0
+    },
+    "interaction_types_and_callbacks": {
+      "inventory_status": "cataloged; full schemas and runtime not verified",
+      "header_types_recognized": 5,
+      "fully_verified": 0,
+      "live_verified": 0
+    },
+    "voice_connection_protocol": {
+      "inventory_status": "cataloged; full schemas and runtime not verified",
+      "fully_verified": 0,
+      "live_verified": 0
+    },
+    "oauth_flows_and_scopes": {
+      "inventory_status": "cataloged; full schemas and runtime not verified",
+      "fully_verified": 0,
+      "live_verified": 0
+    },
+    "webhook_events_and_platform_gated_surfaces": {
+      "inventory_status": "cataloged; full schemas and runtime not verified",
+      "fully_verified": 0,
+      "live_verified": 0
+    }
+  },
+  "sdk_version": "0.3.0",
+  "non_rest_inventory": {
+    "manifest": "coverage/protocol-v10.json",
+    "categories": 25,
+    "combined_percentage": null,
+    "note": "Counts overlap; a catalog record is not an implemented protocol feature."
   }
 }

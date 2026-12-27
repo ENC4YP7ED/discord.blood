@@ -1,0 +1,24 @@
+test_cli_byte_exact_rebuild_and_no_overwrite (test_rest_inventory.CliTests.test_cli_byte_exact_rebuild_and_no_overwrite) ... ok
+test_refresh_changed_docs_pin_resets_coverage (test_rest_inventory.CliTests.test_refresh_changed_docs_pin_resets_coverage) ... ok
+test_refresh_invalid_hash_and_mutated_same_commit (test_rest_inventory.CliTests.test_refresh_invalid_hash_and_mutated_same_commit) ... ok
+test_refresh_only_formatting_preserves_state (test_rest_inventory.CliTests.test_refresh_only_formatting_preserves_state) ... ok
+test_refresh_schema_drift_resets_coverage (test_rest_inventory.CliTests.test_refresh_schema_drift_resets_coverage) ... ok
+test_api_version_and_schema_structure (test_rest_inventory.FixtureTests.test_api_version_and_schema_structure) ... ok
+test_bad_shape_or_state (test_rest_inventory.FixtureTests.test_bad_shape_or_state) ... ok
+test_drift_report_distinguishes_contract_schema_and_id (test_rest_inventory.FixtureTests.test_drift_report_distinguishes_contract_schema_and_id) ... ok
+test_exact_inventory_counts_order_and_state (test_rest_inventory.FixtureTests.test_exact_inventory_counts_order_and_state) ... ok
+test_hash_mismatch (test_rest_inventory.FixtureTests.test_hash_mismatch) ... ok
+test_inherited_path_parameters_reported (test_rest_inventory.FixtureTests.test_inherited_path_parameters_reported) ... ok
+test_live_verified_state_is_distinct (test_rest_inventory.FixtureTests.test_live_verified_state_is_distinct) ... ok
+test_manifest_count_mismatches (test_rest_inventory.FixtureTests.test_manifest_count_mismatches) ... ok
+test_manifest_pin_format (test_rest_inventory.FixtureTests.test_manifest_pin_format) ... ok
+test_method_path_denominator_drift (test_rest_inventory.FixtureTests.test_method_path_denominator_drift) ... ok
+test_operation_id_drift (test_rest_inventory.FixtureTests.test_operation_id_drift) ... ok
+test_schema_or_operation_duplicate_ids (test_rest_inventory.FixtureTests.test_schema_or_operation_duplicate_ids) ... ok
+test_strict_json (test_rest_inventory.FixtureTests.test_strict_json) ... ok
+test_unrecognized_path_structure_fails_closed (test_rest_inventory.FixtureTests.test_unrecognized_path_structure_fails_closed) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.284s
+
+OK

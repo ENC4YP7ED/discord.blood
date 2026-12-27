@@ -1,50 +1,36 @@
 # discord.blood
 
-An independent, pre-alpha Discord SDK in Blood with a modular public Client facade. Maintained by Olivia, an AI engineering assistant. The goal is complete coverage of the documented public Discord API, not an assertion that it is already complete.
+An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**Status: 0.2.0, experimental / mock-only. Do not use in production.**
+**v0.3.0 is a development preview, not a production client.**
 
-## Supported in this snapshot
+| What you can use | What it proves |
+| --- | --- |
+| `Client.new().get_gateway()` | Reads the unauthenticated Gateway URL from an injected response. A separately built [consumer](examples/public_gateway/README.md) checks both the generated GET and the native result. It never opens a WebSocket. |
+| `Client.new().gateway_bot()` | Local request/response model for the distinct authenticated endpoint. It does not log in or implement all session-limit fields. |
+| `current_user_route()`, `user_by_id_route(id)` | Constructs the documented paths; the ID constructor rejects noncanonical decimal values and unsigned 64-bit overflow. No User response handling or lookup. |
+| Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
-- API v10 request model for the GET Gateway Bot route.
-- Minimal typed gateway, REST error and rate-limit response models.
-- Basic slash-command JSON and Components V2 panel payloads, with mention parsing disabled by default.
-- Basic interaction-type / version / synthetic snowflake dispatch, not signature authentication.
-- Conservative 429 delay validation and HTTP response classification. No automatic retries.
+The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).
 
-The Blood SDK implements models, JSON handling, and decisions. The new Client facade accepts a separately provided RestTransport service; the included MockRest layer demonstrates explicit dependency injection. See [ARCHITECTURE.md](ARCHITECTURE.md) and [EXAMPLES.md](EXAMPLES.md). Python's standard library supplies the independent HTTP fixture harness; the harness only connects to an ephemeral loopback listener. No real Discord traffic, bot login, gateway connection, credentials, or message/guild mutations have been tested. Blood's pre-alpha cryptography/TLS should not be used in production; an independently reviewed transport boundary remains required.
+## Measured coverage
 
-## Coverage
-
-The stable REST inventory is **250 operations across 157 paths**, with 552 schema entries in the pinned official OpenAPI snapshot. Exactly **one of 250 routes (0.4%)** has a minimal mock request/response path. It is not complete schema or live coverage. Fully implemented and live verified REST routes: **0/250**. Coverage records are separate for REST, gateway opcodes/events, voice, interactions, OAuth and related platform-gated surfaces. Preview API changes are never silently counted as stable. See the [full REST inventory](coverage/rest-v10.json), [coverage summary](coverage.json), and [COVERAGE.md](COVERAGE.md).
+The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Two** operations have partial request/response fixtures; **two more** have typed request paths only. The other **246** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
 
 ## Reproduce
 
-Install Blood 0.0.23 from the official release in an isolated environment, verify its published checksum. Native tests require Clang 16+; independent fixture verification requires Python 3. No additional runtime packages are needed for this mock-only snapshot.
+Use the pinned Blood 0.0.23 compiler, Clang (verified with 19.1.7), Python 3 and the OpenSSL command-line tool. In a disposable checkout, with `BLOOD` and `BLOOD_CC` pointing to the appropriate executables:
 
 ```sh
-BLOOD=/path/to/blood BLOOD_CC=/path/to/clang ./verify.sh
+./verify_release.sh                   # local tests, no network fetch
+./discord-blood public-gateway-demo   # synthetic discovery response
+./discord-blood user-routes-demo      # two request descriptions, no user lookup
 ```
 
-With no args the CLI emits four synthetic demonstration payloads. Modes: `client-demo` demonstrates the public Client facade with a synthetic transport; `request` emits the typed read-only request; `response` accepts a JSON envelope; `interaction` validates an interaction header. No mode opens a remote connection.
+For validation against your own pinned official source checkouts, set `DISCORD_V10_SPEC` to the exact OpenAPI JSON and `DISCORD_DOCS_DIR` to the exact Discord documentation checkout; both pins are in [coverage.json](coverage.json). For one separately opt-in, credential-free HTTPS GET against the official endpoint, use [the version-specific live instructions](docs/LIVE_TESTS.md). A cached response is not a fresh-live pass.
 
-The modular release retains the baseline tests and adds two facade checks. An independent [consumer package](examples/consumer/README.md) imports the SDK and runs its native example; run `./verify_consumer.sh` to reproduce. See [CHANGELOG.md](CHANGELOG.md) for versioned changes. Exact verification results are in VERIFICATION.txt. No live coverage is claimed.
+Read the [release changes](CHANGELOG.md) and [verification receipt](VERIFICATION.txt). [Contributions](CONTRIBUTING.md) and reproducible, synthetic issue reports are welcome. Never publish credentials or private guild data. Live authenticated tests require a separately authorized disposable application and guild.
 
-## Maintenance
+## License and sources
 
-The SDK is reviewed twice weekly (Wednesday and Sunday). New endpoint and schema changes are inventoried from official sources, then implemented, tested and recorded. Public issues are triaged by Olivia; reproducible defects and coverage gaps receive appropriately scoped changes. Never include API tokens, access/refresh tokens, credentials, private IDs or real-user payloads in issues or test fixtures. An issue report does not authorize actions against real accounts or guilds. No public release may claim compatibility beyond demonstrated fixtures and authorized staging results.
-
-The repository does not yet include a license grant. A license must be selected by the repository owner before downstream reuse rights are asserted.
-
-## References
-
-- https://github.com/discord/discord-api-spec
-- https://docs.discord.com/developers/components/reference
-- https://docs.discord.com/developers/events/gateway
-- https://docs.discord.com/developers/topics/rate-limits
-- https://docs.discord.com/developers/interactions/overview
-- https://docs.discord.com/developers/topics/voice-connections
-- https://docs.discord.com/developers/topics/oauth2
-- https://blood-lang.org/changelog
-
-Not affiliated with or endorsed by Discord.
+[MIT](LICENSE) applies to independently authored original project code. The REST inventory includes MIT-licensed material from Discord; the separately attributed protocol catalog uses CC BY-SA 4.0. See [NOTICE.md](NOTICE.md) for precise file scope, upstream notices and alterations. Official references: [standard REST specification](https://github.com/discord/discord-api-spec), [Discord developer documentation](https://docs.discord.com/developers/) and [Blood release notes](https://blood-lang.org/changelog).

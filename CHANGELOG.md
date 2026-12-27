@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.3.0 — 2026-12-27
+
+- Added `Client.get_gateway()` and a separate typed model for unauthenticated gateway discovery; retained the existing `gateway_bot()` facade. Added typed current-user and user-by-ID route constructors, not User response handling.
+- Added a certificate-verifying localhost HTTPS fixture, bounded response validation and read-only retry decisions (no automatic retries). No production transport or bot login.
+- Added a self-checking, pinned 250-operation REST ledger and a 25-category non-REST catalog; both distinguish inventory from implementation. Adopted MIT for original work; [NOTICE.md](NOTICE.md) preserves Discord’s MIT REST-spec and CC BY-SA 4.0 protocol-documentation terms.
+- Added a reproducible offline release check and an opt-in single-request live check for the public Gateway URL. At source seal: 2 partial mock routes, 2 route-only, 0 schema-complete and 0 fresh-live. Consult the release-specific live receipt separately.
+
 ## v0.2.0 — 2026-12-27
 
 - Renamed the repository to `discord.blood`; package and namespace `discord`.

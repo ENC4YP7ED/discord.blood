@@ -1,0 +1,65 @@
+namespace discord
+
+// Decimal unsigned 64-bit Discord snowflake, canonical string representation.
+// Zero is permitted by SnowflakeType; this is syntactic validation only.
+// Caller-supplied values are revalidated before constructing any route.
+pub struct UserSnowflake {
+    pub decimal: str
+}
+
+pub struct UserReadRoute {
+    pub method: str
+    pub path: str
+    pub operation_id: str
+}
+
+pub fn valid_user_snowflake(value: str) -> bool {
+    let count = value.len()
+    if count == 0 || count > 20 {
+        return false
+    }
+    if count > 1 && value.byte(0) == 48u8 {
+        return false
+    }
+    for i in 0..count {
+        let c = value.byte(i)
+        if c < 48u8 || c > 57u8 {
+            return false
+        }
+    }
+    if count == 20 {
+        let max = "18446744073709551615"
+        for i in 0..count {
+            let c = value.byte(i)
+            let limit = max.byte(i)
+            if c > limit {
+                return false
+            }
+            if c < limit {
+                return true
+            }
+        }
+    }
+    true
+}
+
+pub fn UserSnowflake.parse(value: str) -> Option<UserSnowflake> {
+    if !valid_user_snowflake(value) {
+        return .None
+    }
+    .Some(UserSnowflake { decimal: value.clone() })
+}
+
+// GET /users/@me is a documented read-only route. No actual request is made.
+pub fn current_user_route() -> UserReadRoute {
+    UserReadRoute { method: "GET", path: "/api/v10/users/@me", operation_id: "get_my_user" }
+}
+
+// GET /users/{user_id}: reject path/query interpolation and integer overflow.
+// The server, not this model, decides whether the user exists or access is permitted.
+pub fn user_by_id_route(id: UserSnowflake) -> Option<UserReadRoute> {
+    if !valid_user_snowflake(id.decimal) {
+        return .None
+    }
+    .Some(UserReadRoute { method: "GET", path: "/api/v10/users/${id.decimal}", operation_id: "get_user" })
+}

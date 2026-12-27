@@ -1,0 +1,19 @@
+{
+  "api_version": "10",
+  "paths": 157,
+  "schemas": 552,
+  "operations": 250,
+  "unique_operation_ids": 250,
+  "methods": {
+    "DELETE": 40,
+    "GET": 107,
+    "PATCH": 33,
+    "POST": 45,
+    "PUT": 25
+  },
+  "states": {
+    "mock_candidate": 1,
+    "not_implemented": 249
+  },
+  "live_tested": 0
+}

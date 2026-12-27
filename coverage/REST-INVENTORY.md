@@ -1,0 +1,59 @@
+# REST inventory regeneration and verification
+
+The checked-in `coverage/rest-v10.json` is a coverage ledger for the standard OpenAPI REST v10 document, not a claim that every route is implemented. The source spec calls itself a preview; public official documentation takes precedence on disagreements, and permission-gated routes must be reviewed separately. Non-REST surfaces (Gateway events, voice, interactions, OAuth) remain separate inventories.
+
+## Verify the current pin
+
+Use a previously fetched, independently SHA-256 verified official spec file, pinned to the commit in the manifest. For the 2026-12-27 baseline:
+
+- Source: [Discord standard OpenAPI](https://raw.githubusercontent.com/discord/discord-api-spec/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json).
+- Spec commit: `860a27080be053cf05dc1a7f810eec5e0631ef43`.
+- Spec SHA-256: `151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3`.
+- [Discord API documentation](https://github.com/discord/discord-api-docs/tree/391bea74b9b5850901ccc1c61443f7adf31ce5d1), commit `391bea74b9b5850901ccc1c61443f7adf31ce5d1`.
+
+From the repository root, with Python 3 (standard library only):
+
+```sh
+python3 tools/rest_inventory.py check --spec /path/to/openapi.json --manifest coverage/rest-v10.json
+python3 tools/rest_inventory.py check --spec /path/to/openapi.json --manifest coverage/rest-v10.json \
+  --rebuild /path/to/new-rebuilt.json
+cmp coverage/rest-v10.json /path/to/new-rebuilt.json
+python3 -m unittest discover -s tests -p test_rest_inventory.py -v
+```
+
+The check reports the exact unique method/path and operation-ID counts, number of paths, schema definitions, method counts, coverage states and live-test count. It rejects duplicate keys or IDs, missing/extra routes, mistyped counts, invalid states, noncanonical ordering, the wrong spec hash or API version, and unsupported path-item fields rather than silently skipping potentially new routes. `--rebuild` writes a new file without overwriting an existing file.
+
+## Review and refresh an upstream pin
+
+Fetch both the previous and candidate official spec files separately. Verify where they came from and their SHA-256 values; the tool checks the bytes, but does not independently authenticate the git commit or perform a network request. Then:
+
+```sh
+python3 tools/rest_inventory.py refresh \
+  --old-spec /path/to/old-openapi.json \
+  --new-spec /path/to/new-openapi.json \
+  --manifest coverage/rest-v10.json \
+  --new-spec-commit NEW_SPEC_GIT_SHA40 \
+  --new-spec-sha256 NEW_SPEC_SHA256_64 \
+  --new-docs-commit NEW_DOCS_GIT_SHA40 \
+  --output /path/to/new-rest-v10.json
+```
+
+The process validates the old baseline, compares route additions/removals/changed IDs, contract differences including path-level parameters, and added/removed/changed schema definitions. It emits a deterministic candidate and a structured drift report, without editing the original manifest. It rejects changed byte content attributed to the same pinned spec commit.
+
+A structural spec change or documentation-pin change invalidates prior coverage states conservatively: even an unchanged route may depend on a changed shared schema or documentation contract. Re-qualify affected implementations and fixtures after review. Pure JSON formatting changes with a new spec commit preserve coverage states only if the parsed specification and docs pin are unchanged.
+
+Supported ledger states are `not_implemented`, `route_constructed` (typed path only), `mock_candidate` (partial/local), `schema_verified` (schema-complete after independent fixtures), and `live_verified` (separately authorized staging evidence, with `live_tested: true`). The generator never promotes a route on its own. Additional state categories require a deliberate schema change, matching tests and documentation. No live Discord traffic or credentials are required.
+
+## Baseline receipt
+
+Checked the exact pinned source above against the public manifest from `discord.blood` commit `5113f1d2372185ee8032a72b69054c5ae9dba52d`:
+
+- 157 paths, 250 method/path operations with 250 unique IDs, 552 schemas.
+- GET 107, POST 45, PATCH 33, PUT 25, DELETE 40.
+- 249 not implemented; 1 partial/mock candidate; 0 schema-complete or live-verified.
+- Canonical regeneration is byte-for-byte identical (51,232 bytes; SHA-256 `a0eb87960cf1a39398b1d18d56658ada7da4c7f78a72df51dcef84e3f9a0b699`).
+- 19 independent fixture/CLI tests passed, including bad inputs, drift and refresh invalidation cases.
+
+This closes the inventory-checking portion of GitHub issue #2 only. Typed REST endpoint coverage remains ongoing.
+
+In v0.3.0 the same official pin yields 246 unimplemented, two typed route constructors and two partial mock routes. No route is recorded as fully schema-qualified or fresh-live at the source seal. See [the integrated receipt](../VERIFICATION.txt).
