@@ -1,0 +1,64 @@
+namespace discord
+
+test "sticker pack typed canonical routes" {
+    let list = sticker_packs_request()
+    assert list.method == "GET"
+    assert list.path == "/api/v10/sticker-packs"
+    match sticker_pack_request(StickerPackSnowflake { decimal: "18446744073709551615" }) {
+        .Some { value: req } => {
+            assert req.method == "GET"
+            assert req.path == "/api/v10/sticker-packs/18446744073709551615"
+        },
+        .None => { assert false },
+    }
+    assert sticker_pack_request(StickerPackSnowflake { decimal: "01" }).is_none()
+    assert sticker_pack_request(StickerPackSnowflake { decimal: "1/2" }).is_none()
+}
+test "standard sticker packs require all typed nested fields" {
+    let v = parse_sticker_pack("{\"id\":\"42\",\"sku_id\":\"1\",\"name\":\"Fixture\",\"description\":null,\"stickers\":[{\"id\":\"2\",\"name\":\"Fixture\",\"tags\":\"fixture\",\"type\":1,\"format_type\":null,\"description\":null,\"pack_id\":\"42\",\"sort_value\":-2147483648}]}")?
+    match v {
+        .Some { value: pack } => {
+            assert pack.id == "42"
+            assert pack.stickers.len() == 1
+            assert pack.stickers[0].format_type.is_none()
+            assert pack.stickers[0].sort_value == -2147483648i64
+        },
+        .None => { assert false },
+    }
+    assert parse_sticker_pack("{\"id\":\"42\",\"sku_id\":\"1\",\"name\":\"Fixture\",\"description\":null,\"stickers\":[{\"id\":\"2\",\"name\":\"Fixture\",\"tags\":\"fixture\",\"type\":1,\"format_type\":1,\"description\":null,\"pack_id\":\"43\",\"sort_value\":0}]}")?.is_none()
+    assert parse_sticker_pack("{\"id\":\"42\",\"sku_id\":\"1\",\"name\":\"Fixture\",\"description\":null,\"stickers\":[],\"cover_sticker_id\":null}")?.is_none()
+    match parse_sticker_packs("{\"sticker_packs\":[]}")? {
+        .Some { value: list } => { assert list.sticker_packs.len() == 0 },
+        .None => { assert false },
+    }
+    assert parse_sticker_packs("{\"sticker_packs\":null}")?.is_none()
+}
+test "sticker pack synthetic facade verifies requested pack identity" {
+    provide { MockStickerPacks } {
+        let c = Client.new()
+        let list = c.sticker_packs()?
+        assert list.kind == "ok"
+        match list.result {
+            .Some { value: found } => { assert found.sticker_packs.len() == 1; assert found.sticker_packs[0].id == "42" },
+            .None => { assert false },
+        }
+        let one = c.sticker_pack(StickerPackSnowflake { decimal: "42" })?
+        assert one.kind == "ok"
+        assert one.result.is_some()
+        let other = c.sticker_pack(StickerPackSnowflake { decimal: "43" })?
+        assert other.kind == "malformed"
+        assert other.result.is_none()
+        let bad = c.sticker_pack(StickerPackSnowflake { decimal: "44" })?
+        assert bad.kind == "malformed"
+        let missing = c.sticker_pack(StickerPackSnowflake { decimal: "45" })?
+        assert missing.kind == "stop"
+        assert missing.code == 10060
+        assert missing.result.is_none()
+        let invalid = c.sticker_pack(StickerPackSnowflake { decimal: "04" })?
+        assert invalid.kind == "invalid_id"
+        assert invalid.result.is_none()
+        let rejected = Client { api_version: 9 }.sticker_packs()?
+        assert rejected.kind == "unsupported_version"
+        assert rejected.result.is_none()
+    }
+}

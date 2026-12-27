@@ -1,0 +1,10 @@
+Base: published v0.7.0 commit bb83318f642300c27cbed9061c7bb67d0278c06a,
+source SHA256 dd5e550d33027cce4d7e05007b312303a97fad6fcfbd02e6974475c79a82a754.
+Blood 0.0.23, Debian Clang 19.1.7. Check OK, zero lint, 46/46 VM and native
+tests (43 retained +3 new). Separate native fixture consumer: 5/5 exact
+request outputs, 16/16 invalid requests; StickerPack 20/20 exact, 89/89
+invalid responses; collection 3/3 exact, 7/7 invalid; 6/6 malformed raw JSON
+or input controls; 6/6 exact synthetic facades. No actual API call, media
+download, credential use, ownership/purchase or mutation operation.
+Both candidate routes remain partial/mock, not fully schema/live qualified.
+Source patch includes originally tested CLI diagnostic group.

@@ -1,0 +1,4 @@
+Workspace {
+    members: ["discord", "sticker_packs"]
+    toolchain: "0.0.23"
+}

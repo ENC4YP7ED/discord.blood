@@ -1,0 +1,6 @@
+Package {
+    name: "sticker_packs"
+    src: "src"
+    entry: "sticker_packs.main"
+    deps: [Dep { name: "discord", source: .Path { path: "../discord" } }]
+}
