@@ -59,3 +59,5 @@ This closes the inventory-checking portion of GitHub issue #2 only. Typed REST e
 In v0.3.0 the same official pin yields 246 unimplemented, two typed route constructors and two partial mock routes. No route is recorded as fully schema-qualified or fresh-live at the source seal. See [the integrated receipt](../VERIFICATION.txt).
 
 In v0.4.0, three routes now have partial native request/response mock verification and one remains route-only; the other 246 remain unimplemented. No fully schema-qualified or fresh-live entries are counted. The standard API pin is unchanged.
+
+In v0.5.0 the standard pin is unchanged: four partial/mock, one route-only, 245 unimplemented, zero full-schema and zero fresh-live. Shared header/error contracts add no extra count of implemented REST operations.

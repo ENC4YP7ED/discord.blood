@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 3,
+    "basic_mock_routes": 4,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -89,10 +89,25 @@
         ],
         "success_body_fields_verified": 14,
         "success_body_contract": "Typed pinned public UserResponse; required/nullable/nested shapes, presence flags and requested identity checked"
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/widget",
+        "operation_id": "get_guild_widget_settings",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 2,
+        "success_body_contract": "Required Boolean enabled and required nullable canonical unsigned-64-bit channel_id; no widget mutation",
+        "limitations": [
+          "synthetic transport only",
+          "no real authentication or authorization",
+          "complete operation-specific wire/error contract and live checks outstanding"
+        ]
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 246
+    "not_implemented_routes": 245
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -122,11 +137,19 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.4.0",
+  "sdk_version": "0.5.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
     "combined_percentage": null,
     "note": "Counts overlap; a catalog record is not an implemented protocol feature."
+  },
+  "shared_rest_contract": {
+    "independent_native_headers_and_error_inspector": true,
+    "header_fields": 8,
+    "metadata_only": true,
+    "status_specific_coverage": "shared header/error fixture implementation; no additional route schema or live credit",
+    "production_bucket_scheduler": false,
+    "fixture_live_authorization": false
   }
 }

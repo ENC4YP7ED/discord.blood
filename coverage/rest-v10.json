@@ -823,7 +823,7 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/widget",
       "operation_id": "get_guild_widget_settings",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

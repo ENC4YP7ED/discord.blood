@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.5.0 — 2026-12-27
+
+- Added `inspect_rest_contract()` for endpoint-independent typed metadata: eight optional rate-limit headers, exact upward millisecond rounding without floating-point early retry, structured 4xx error details and conservative 429 body/header delay. Recognized duplicate, inconsistent and malformed fields fail closed. No request scheduling or automatic replay.
+- Independently verified 10 structured responses, 128 decimal millisecond cases and 65 malformed refusals; 47 loopback HTTPS cases.
+- Added read-only Guild Widget Settings typed request, Boolean enabled and explicit nullable channel-ID response, and an injected synthetic facade. No actual guild access, updates or authentication.
+- REST measurement: four partial/mock, one route-only, 245 unimplemented; zero fully schema-complete or fresh-live. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.4.0 — 2026-12-27
 
 - Complete the documented Gateway Bot success shape with strongly typed session-start metadata: total, remaining, reset-after milliseconds, max-concurrency. Validate nonnegative signed-int32 counts, positive shard/concurrency, remaining no larger than total, and the existing discovery URL policy.

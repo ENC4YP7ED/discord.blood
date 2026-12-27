@@ -2,20 +2,22 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.4.0 is a development preview, not a production client.**
+**v0.5.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
 | `Client.new().get_gateway()` | Reads the unauthenticated Gateway URL from an injected response. A separately built [consumer](examples/public_gateway/README.md) checks both the generated GET and the native result. It never opens a WebSocket. |
 | `Client.new().gateway_bot_details()` | Models all required success fields on the authenticated endpoint, including all four session-start-limit integers. The existing `gateway_bot()` flat result stays available, with stricter required-response validation. Neither function logs in. |
 | `Client.new().get_user_details(id)` | Typed route and public UserResponse via an explicit transport, with required nullable fields, nested metadata, response-ID consistency and canonical decimal ID validation. No real lookup or authentication. `current_user_route()` remains request-only. |
+| `Client.new().guild_widget_settings(id)` | Read-only typed settings model and synthetic transport for a guild widget; both enabled and nullable channel ID are checked. No real guild lookup or mutation. |
+| `inspect_rest_contract()` | Shared response inspector for eight rate-limit headers, exact decimal millisecond hints, bounded structured errors and 429 metadata. No scheduler or retries are executed. |
 | Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
 The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).
 
 ## Measured coverage
 
-The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Three** operations have partial request/response fixtures; **one more** has a typed request path only. The other **246** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
+The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Four** operations have partial request/response fixtures; **one more** has a typed request path only. The other **245** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
 
 ## Reproduce
 

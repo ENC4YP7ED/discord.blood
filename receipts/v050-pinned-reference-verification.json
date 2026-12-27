@@ -1,0 +1,71 @@
+{
+  "canonical_regeneration_byte_exact": true,
+  "method": "independent JS connector byte validation and canonical REST comparison; Python offline catalog tests separately",
+  "pinned_operations": 250,
+  "pinned_paths": 157,
+  "pinned_schemas": 552,
+  "standard_spec_bytes": 1220386,
+  "standard_spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "verified_doc_blobs": [
+    {
+      "blob_sha": "3c8427ecf1fd37efc4cfc64945e72518285eb95d",
+      "bytes": 79823,
+      "path": "developers/topics/opcodes-and-status-codes.mdx"
+    },
+    {
+      "blob_sha": "09d41a5ed404765d7a2256ba65ecd379981627ec",
+      "bytes": 135122,
+      "path": "developers/events/gateway-events.mdx"
+    },
+    {
+      "blob_sha": "591f0d2ff54cd79a496b1b20cb01d53243b7e9f1",
+      "bytes": 39775,
+      "path": "developers/topics/voice-connections.mdx"
+    },
+    {
+      "blob_sha": "a080d20b83cecb1a0fed05657014ca4c4a228a60",
+      "bytes": 59739,
+      "path": "developers/interactions/receiving-and-responding.mdx"
+    },
+    {
+      "blob_sha": "8d59e4e6e35c14c13568e1ab0ad91f4de5c2a1e2",
+      "bytes": 168154,
+      "path": "developers/components/reference.mdx"
+    },
+    {
+      "blob_sha": "f0613c23cc591dd5ba77d5c18f8ac61b8dad9068",
+      "bytes": 107834,
+      "path": "developers/interactions/application-commands.mdx"
+    },
+    {
+      "blob_sha": "5b483e8b5160cedb33d634143e36be403998ab56",
+      "bytes": 41947,
+      "path": "developers/resources/application.mdx"
+    },
+    {
+      "blob_sha": "54f01204ca9eb5377605e04f95e7b4285631400d",
+      "bytes": 47465,
+      "path": "developers/topics/oauth2.mdx"
+    },
+    {
+      "blob_sha": "d299c928c812acb2f8f53b04d6be08549de405e8",
+      "bytes": 32342,
+      "path": "developers/events/webhook-events.mdx"
+    },
+    {
+      "blob_sha": "828f8fa2560b1a03b4bb38f508e3e0975f739cff",
+      "bytes": 52760,
+      "path": "developers/events/gateway.mdx"
+    },
+    {
+      "blob_sha": "cb2427747dfa067b4792c0e672ca8cd6362fd8d2",
+      "bytes": 8872,
+      "path": "developers/topics/rate-limits.mdx"
+    },
+    {
+      "blob_sha": "84b08176e55d63e634dbcd8c005d3876f91c1e01",
+      "bytes": 40325,
+      "path": "developers/reference.mdx"
+    }
+  ]
+}

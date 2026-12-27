@@ -16,3 +16,5 @@ The executable provides this example as `./discord-blood client-demo`. The clien
 **Gateway Bot metadata:** `./discord-blood gateway-bot-details-demo` demonstrates the new optional typed result without connecting. The [separate native example](examples/gateway_bot/README.md) tests required field shapes, limits, and error outcomes.
 
 **Typed public User response:** `./discord-blood user-details-demo` returns the synthetic public UserResponse from an explicitly provided mock transport. Direct callers may use `Client.get_user_details(id)` with a validated `UserSnowflake` and their own authorized, reviewed transport.
+
+**Shared response metadata:** compile the [external RestContract consumer](examples/rest_contract/README.md) with `./verify_rest_contract.sh`. **Guild Widget Settings:** `./discord-blood guild-widget-demo` demonstrates the typed Boolean and nullable channel ID with a mock provider. No actual guild lookup.
