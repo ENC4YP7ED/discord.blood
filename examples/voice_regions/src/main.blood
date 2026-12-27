@@ -1,0 +1,29 @@
+namespace voice_regions
+
+// External fixture package exercises the exported SDK through explicit
+// transport injection. Its only available response bodies are authored data.
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 1 && args[0] == "voice-regions-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = discord.parse_voice_regions(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 1 && args[0] == "voice-regions-request" {
+            std.sys.Stdio.write_out("${std.json.encode(discord.voice_regions_request())}\n")?
+        } else if args.len() == 2 && args[0] == "guild-voice-regions-request" {
+            let id = discord.GuildSnowflake { decimal: args[1].clone() }
+            std.sys.Stdio.write_out("${std.json.encode(discord.guild_voice_regions_request(id))}\n")?
+        } else if args.len() == 1 && args[0] == "voice-regions-demo" {
+            provide { discord.MockVoiceRegions } {
+                let found = discord.Client.new().voice_regions()?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 2 && args[0] == "guild-voice-regions-demo" {
+            provide { discord.MockVoiceRegions } {
+                let found = discord.Client.new().guild_voice_regions(discord.GuildSnowflake { decimal: args[1].clone() })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        }
+    }
+}

@@ -1,0 +1,10 @@
+Source component built against exact public v0.5.0 SHA256
+c6a3456c0c9ba684046579a7ad28938a86ed4f33c2413d615f2f66db375afafa,
+commit f1dae77c646b341afd9476f9d657bba1660f4c85.
+Blood 0.0.23 and Clang 19.1.7: check OK, zero lint, 35/35 VM and native tests
+(32 retained +3 new). Independent package built; 6/6 exact route outputs,
+16/16 invalid route inputs, 14/14 exact body projections, 49/49 invalid schema
+or policy shapes, 6/6 malformed raw JSON or size controls, 6/6 synthetic facade
+outcomes. No actual API request, credentials or WebSocket. Both candidate
+routes are partial/mock only; full operation schema/live remain unqualified.
+Source patch includes the exact independently tested additive CLI branch.

@@ -1,0 +1,93 @@
+namespace discord
+
+@derive(std.Json)
+pub struct VoiceRegion {
+    pub id: str
+    pub name: str
+    pub custom: bool
+    pub deprecated: bool
+    pub optimal: bool
+}
+
+// The pinned operation response allows an array or null. Preserve a valid
+// null result distinctly from an empty list and an invalid body.
+@derive(std.Json)
+pub struct VoiceRegionList {
+    pub regions: Option<Vec<VoiceRegion>>
+}
+@derive(std.Json)
+pub struct VoiceRegionsOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub result: Option<VoiceRegionList>
+}
+
+pub fn voice_regions_request() -> RestRequest {
+    RestRequest { method: "GET", path: "/api/v10/voice/regions" }
+}
+
+pub fn guild_voice_regions_request(id: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(id.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${id.decimal}/regions" })
+}
+
+priv fn region_fields_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() { return false }
+    let id = (n.get("id") ?? return false).as_str() ?? return false
+    let name = (n.get("name") ?? return false).as_str() ?? return false
+    if id.len() == 0 || id.len() > 256 || name.len() == 0 || name.len() > 256 { return false }
+    (n.get("custom") ?? return false).is_bool() &&
+    (n.get("deprecated") ?? return false).is_bool() &&
+    (n.get("optimal") ?? return false).is_bool()
+}
+
+pub fn parse_voice_regions(body: str) -> Option<VoiceRegionList> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if root.is_null() {
+        return .Some(VoiceRegionList { regions: .None })
+    }
+    if !root.is_array() || !unique_contract_json(root, 0) { return .None }
+    for i in 0..root.len() {
+        let n = root.at(i) ?? return .None
+        if !region_fields_valid(n) { return .None }
+        let id = (n.get("id") ?? return .None).as_str() ?? return .None
+        for j in 0..i {
+            let previous = root.at(j) ?? return .None
+            let other = (previous.get("id") ?? return .None).as_str() ?? return .None
+            if other == id { return .None }
+        }
+    }
+    let regions = doc.decode<Vec<VoiceRegion>>()?
+    .Some(VoiceRegionList { regions: .Some(move regions) })
+}
+
+pub fn classify_voice_regions_response(r: RestResponse) -> VoiceRegionsOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        let v = parse_voice_regions(r.body)?
+        if v.is_some() {
+            return VoiceRegionsOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, result: move v }
+        }
+        return VoiceRegionsOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, result: .None }
+    }
+    let e = classify_response(r)?
+    VoiceRegionsOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, result: .None }
+}
+
+pub fn Client.voice_regions(client: Client) -> VoiceRegionsOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return VoiceRegionsOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, result: .None }
+    }
+    classify_voice_regions_response(RestTransport.exchange(voice_regions_request()))?
+}
+
+pub fn Client.guild_voice_regions(client: Client, id: GuildSnowflake) -> VoiceRegionsOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return VoiceRegionsOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, result: .None }
+    }
+    let req = guild_voice_regions_request(id) ?? return VoiceRegionsOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, result: .None }
+    classify_voice_regions_response(RestTransport.exchange(req))?
+}

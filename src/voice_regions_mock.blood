@@ -1,0 +1,20 @@
+namespace discord
+
+// Authored synthetic values, not actual enabled regions or a public route call.
+pub layer MockVoiceRegions: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && request.path == "/api/v10/voice/regions" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[{\"id\":\"fixture-global\",\"name\":\"Global fixture\",\"custom\":false,\"deprecated\":false,\"optimal\":true}]" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/regions" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[{\"id\":\"fixture-guild\",\"name\":\"Guild fixture\",\"custom\":true,\"deprecated\":false,\"optimal\":false}]" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/43/regions" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "null" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/44/regions" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[{}]" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Fixture access refused\"}" }
+    }
+}

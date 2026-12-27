@@ -1,0 +1,88 @@
+namespace discord
+
+test "voice region path and canonical guild identity" {
+    let v = voice_regions_request()
+    assert v.method == "GET"
+    assert v.path == "/api/v10/voice/regions"
+    let req = guild_voice_regions_request(GuildSnowflake { decimal: "18446744073709551615" }) ?? v
+    assert req.path == "/api/v10/guilds/18446744073709551615/regions"
+    assert guild_voice_regions_request(GuildSnowflake { decimal: "18446744073709551616" }).is_none()
+    assert guild_voice_regions_request(GuildSnowflake { decimal: "01" }).is_none()
+    assert guild_voice_regions_request(GuildSnowflake { decimal: "4/2" }).is_none()
+}
+
+test "voice region decoder distinguishes list null empty and wrong shapes" {
+    match parse_voice_regions("null")? {
+        .Some { value: r } => { assert r.regions.is_none() },
+        .None => { assert false },
+    }
+    match parse_voice_regions("[]")? {
+        .Some { value: r } => {
+            match r.regions {
+                .Some { value: regions } => { assert regions.len() == 0 },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    match parse_voice_regions("[{\"id\":\"fixture\",\"name\":\"Example\",\"custom\":false,\"deprecated\":true,\"optimal\":false}]")? {
+        .Some { value: r } => {
+            match r.regions {
+                .Some { value: regions } => {
+                    assert regions.len() == 1
+                    assert regions[0].id == "fixture"
+                    assert regions[0].deprecated
+                },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    assert parse_voice_regions("{}")?.is_none()
+    assert parse_voice_regions("[{\"id\":\"fixture\",\"name\":\"Example\",\"custom\":false,\"deprecated\":true}]")?.is_none()
+    assert parse_voice_regions("[{\"id\":\"fixture\",\"name\":\"Example\",\"custom\":0,\"deprecated\":true,\"optimal\":false}]")?.is_none()
+}
+
+test "voice regions explicit synthetic transport both paths and refused inputs" {
+    provide { MockVoiceRegions } {
+        let client = Client.new()
+        let global = client.voice_regions()?
+        assert global.kind == "ok"
+        match global.result {
+            .Some { value: r } => {
+                match r.regions {
+                    .Some { value: list } => { assert list.len() == 1; assert list[0].id == "fixture-global" },
+                    .None => { assert false },
+                }
+            },
+            .None => { assert false },
+        }
+        let guild = client.guild_voice_regions(GuildSnowflake { decimal: "42" })?
+        assert guild.kind == "ok"
+        match guild.result {
+            .Some { value: r } => {
+                match r.regions {
+                    .Some { value: list } => { assert list.len() == 1; assert list[0].id == "fixture-guild" },
+                    .None => { assert false },
+                }
+            },
+            .None => { assert false },
+        }
+        let nul = client.guild_voice_regions(GuildSnowflake { decimal: "43" })?
+        assert nul.kind == "ok"
+        assert nul.result.is_some()
+        let bad = client.guild_voice_regions(GuildSnowflake { decimal: "44" })?
+        assert bad.kind == "malformed"
+        assert bad.result.is_none()
+        let denied = client.guild_voice_regions(GuildSnowflake { decimal: "45" })?
+        assert denied.kind == "stop"
+        assert denied.code == 50001
+        assert denied.result.is_none()
+        let invalid = client.guild_voice_regions(GuildSnowflake { decimal: "04" })?
+        assert invalid.kind == "invalid_id"
+        assert invalid.result.is_none()
+        let unsupported = Client { api_version: 9 }.voice_regions()?
+        assert unsupported.kind == "unsupported_version"
+        assert unsupported.result.is_none()
+    }
+}
