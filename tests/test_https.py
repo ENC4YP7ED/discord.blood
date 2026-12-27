@@ -72,6 +72,11 @@ cases = [
     dict(id="429-insufficient-header",status=429,body=enc({"retry_after":1.25,"global":False}),headers=[("Retry-After","1.249")],expect="malformed"),
     dict(id="429-duplicate-header",status=429,body=enc({"retry_after":1.25,"global":False}),headers=[("Retry-After","1.25"),("Retry-After","1.25")],expect="malformed"),
     dict(id="429-invalid-body-type",status=429,body=enc({"retry_after":"1","global":False}),headers=[("Retry-After","1")],error="invalid-schema"),
+    dict(id="rate-headers-native",contract=True,headers=[("X-RateLimit-Limit","10"),("x-ratelimit-remaining","9"),("X-RateLimit-Bucket","fixture_a"),("X-RateLimit-Reset","1470173023.1234"),("X-RateLimit-Reset-After","1.00001")],contract_fields={"limit":10,"remaining":9,"bucket":"fixture_a","reset_epoch_ms":1470173023124,"reset_after_ms":1001}),
+    dict(id="rate-headers-duplicate-native",contract=True,headers=[("X-RateLimit-Limit","10"),("x-ratelimit-limit","10")],error="invalid-contract"),
+    dict(id="rate-headers-range-native",contract=True,headers=[("X-RateLimit-Limit","10"),("X-RateLimit-Remaining","11")],error="invalid-contract"),
+    dict(id="rate-429-native",status=429,contract=True,body=enc({"message":"fixture","retry_after":1.25,"global":True}),headers=[("Retry-After","1.25001"),("X-RateLimit-Scope","global"),("X-RateLimit-Global","true")],contract_fields={"retry_after_ms":1251,"scope":"global","global":True},contract_rate={"code":None,"message":"fixture","body_wait_ms":1250,"global":True,"conservative_wait_ms":1251}),
+    dict(id="error-contract-native",status=400,contract=True,body=enc({"code":50035,"message":"fixture","errors":{"field":{"_errors":[{"code":"FIXTURE","message":"fixture"}]}}}),contract_error={"code":50035,"message":"fixture","details_json":{"field":{"_errors":[{"code":"FIXTURE","message":"fixture"}]}}}),
     dict(id="503-transient",status=503,body=enc({"message":"Unavailable"}),expect="transient"),
 ]
 
@@ -118,12 +123,21 @@ with tempfile.TemporaryDirectory(prefix="discord-blood-tls-") as tmp:
             server_thread.start()
             try:
                 actual = exchange(server.server_port,cert,request,good_auth=case.get("auth",True),
-                                  read_timeout=case.get("read_timeout",.25))
+                                  read_timeout=case.get("read_timeout",.25),inspect_contract=case.get("contract",False))
                 assert "error" not in case, case["id"]
-                assert actual["kind"] == case["expect"], (case["id"],actual)
-                if "code" in case: assert actual["code"] == case["code"]
-                if "delay_ms" in case: assert actual["retry_after_ms"] == case["delay_ms"]
-                if "global_rate" in case: assert actual["global"] == case["global_rate"]
+                if case.get("contract"):
+                    for k,v in case.get("contract_fields",{}).items():
+                        assert actual["headers"][k] == v, (case["id"], actual)
+                    assert actual["rate_limit"] == case.get("contract_rate")
+                    error = actual["error"]
+                    if error and error["details_json"]:
+                        error["details_json"] = json.loads(error["details_json"])
+                    assert error == case.get("contract_error")
+                else:
+                    assert actual["kind"] == case["expect"], (case["id"],actual)
+                    if "code" in case: assert actual["code"] == case["code"]
+                    if "delay_ms" in case: assert actual["retry_after_ms"] == case["delay_ms"]
+                    if "global_rate" in case: assert actual["global"] == case["global_rate"]
             except BoundaryError as e:
                 assert str(e)==case.get("error"), (case["id"],str(e),case.get("error"))
             finally:

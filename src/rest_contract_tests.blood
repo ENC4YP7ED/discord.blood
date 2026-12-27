@@ -1,0 +1,47 @@
+namespace discord
+
+test "rate seconds parser preserves millisecond ceilings and rejects overflow" {
+    assert rate_seconds_ms("0",86400000) == .Some(0)
+    assert rate_seconds_ms("0.000000001",86400000) == .Some(1)
+    assert rate_seconds_ms("1.2340",86400000) == .Some(1234)
+    assert rate_seconds_ms("1.234001",86400000) == .Some(1235)
+    assert rate_seconds_ms("86400",86400000) == .Some(86400000)
+    assert rate_seconds_ms("86400.00001",86400000).is_none()
+    assert rate_seconds_ms("1e2",86400000).is_none()
+    assert rate_seconds_ms("1.",86400000).is_none()
+    assert rate_seconds_ms("-.5",86400000).is_none()
+}
+
+test "case-insensitive bounded rate headers and conservative hint" {
+    let v = std.json.decode<RestContractInput>("{\"status\":429,\"headers\":[{\"name\":\"rEtRy-AfTeR\",\"value\":\"1.25001\"},{\"name\":\"x-ratelimit-scope\",\"value\":\"user\"}],\"body\":\"{\\\"retry_after\\\":1.25,\\\"global\\\":false}\"}")?
+    match inspect_rest_contract(v)? {
+        .Some { value: out } => {
+            assert out.headers.retry_after_ms == .Some(1251)
+            match out.rate_limit {
+                .Some { value: limited } => {
+                    assert limited.body_wait_ms == 1250
+                    assert limited.conservative_wait_ms == 1251
+                    assert !limited.global
+                },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    let bad = std.json.decode<RestContractInput>("{\"status\":200,\"headers\":[{\"name\":\"X-RateLimit-Limit\",\"value\":\"7\"},{\"name\":\"x-ratelimit-limit\",\"value\":\"7\"}],\"body\":\"{}\"}")?
+    assert inspect_rest_contract(bad)?.is_none()
+}
+
+test "structured error validation respects documented symbolic and integer codes" {
+    let result = parse_structured_error("{\"code\":50035,\"message\":\"fixture\",\"errors\":{\"forms\":{\"0\":{\"_errors\":[{\"code\":\"FIXTURE_PROBLEM\",\"message\":\"fixture\"},{\"code\":7,\"message\":\"fixture2\"}]}}}}")?
+    match result {
+        .Some { value: err } => {
+            assert err.code == 50035
+            assert err.message == "fixture"
+            assert err.details_json.is_some()
+        },
+        .None => { assert false },
+    }
+    assert parse_structured_error("{\"code\":50035,\"message\":\"fixture\",\"errors\":{\"bad\":{\"_errors\":[{\"code\":true,\"message\":\"fixture\"}]}}}")?.is_none()
+    assert parse_structured_error("{\"code\":50035,\"message\":\"fixture\",\"errors\":null}")?.is_none()
+}

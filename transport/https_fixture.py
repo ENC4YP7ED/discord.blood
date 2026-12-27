@@ -112,7 +112,7 @@ def _retry_after(headers):
     return 0
 
 def exchange(port, cafile, request, *, good_auth=True, connect_timeout=1.0,
-             read_timeout=0.25):
+             read_timeout=0.25, inspect_contract=False):
     """One read-only HTTPS call to fixed loopback IP, verified certificate/IP SAN."""
     if request != ROUTE:
         raise BoundaryError("route-refused")
@@ -160,6 +160,17 @@ def exchange(port, cafile, request, *, good_auth=True, connect_timeout=1.0,
                 raise BoundaryError("response-truncated")
             text, body = strict_json(raw)
             validate_schema(response.status, body)
+            if inspect_contract:
+                # Select only documented rate-limit headers. Preserve separate
+                # occurrences so duplicate validation is fail-closed in Blood.
+                selected = {"retry-after", "x-ratelimit-limit", "x-ratelimit-remaining",
+                            "x-ratelimit-reset", "x-ratelimit-reset-after",
+                            "x-ratelimit-bucket", "x-ratelimit-global", "x-ratelimit-scope"}
+                rate_headers = [dict(name=k,value=v) for k,v in response.headers.raw_items() if k.lower() in selected]
+                result = native("rest-contract", {"status":response.status,"headers":rate_headers,"body":text})
+                if result is None:
+                    raise BoundaryError("invalid-contract")
+                return result
             packet = {"status":response.status, "retry_after_ms":_retry_after(response.headers),
                       "body":text}
             return native("response", packet)

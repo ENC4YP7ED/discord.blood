@@ -1,0 +1,149 @@
+namespace discord
+
+@derive(std.Json)
+pub struct StructuredRestError {
+    pub code: u64
+    pub message: str
+    pub details_json: Option<str>
+}
+@derive(std.Json)
+pub struct StructuredRateLimit {
+    pub code: Option<u64>
+    pub message: Option<str>
+    pub body_wait_ms: u64
+    pub global: bool
+    pub conservative_wait_ms: u64
+}
+@derive(std.Json)
+pub struct RestContractInput {
+    pub status: u64
+    pub headers: Vec<RestHeader>
+    pub body: str
+}
+@derive(std.Json)
+pub struct RestContract {
+    pub headers: RateLimitHeaders
+    pub error: Option<StructuredRestError>
+    pub rate_limit: Option<StructuredRateLimit>
+}
+
+// Doc.parse_with may retain duplicate object members without a derived decode.
+// Refuse ambiguity before selecting any field; limits bound pairwise checks.
+priv fn unique_contract_json(n: std.json.DocNode, depth: u64) -> bool {
+    if depth > 16 { return false }
+    if n.is_array() {
+        if n.len() > 128 { return false }
+        for i in 0..n.len() {
+            if !unique_contract_json(n.at(i) ?? return false, depth + 1) { return false }
+        }
+    } else if n.is_object() {
+        if n.len() > 128 { return false }
+        let seen = 0u64
+        let outer = n.fields()
+        loop {
+            match outer.next(n) {
+                .Some { value: field } => {
+                    let key = field.key_str()
+                    let prior = n.fields()
+                    for i in 0..seen {
+                        let older = prior.next(n) ?? return false
+                        if older.key_str() == key { return false }
+                    }
+                    seen = seen + 1
+                    if !unique_contract_json(n.get(key) ?? return false, depth + 1) { return false }
+                },
+                .None => { break },
+            }
+        }
+    }
+    true
+}
+
+priv fn error_details_valid(n: std.json.DocNode, depth: u64) -> bool {
+    if depth > 12 || !n.is_object() || n.len() > 128 { return false }
+    match n.get("_errors") {
+        .Some { value: leaf } => {
+            if n.len() != 1 || !leaf.is_array() || leaf.len() > 128 { return false }
+            for i in 0..leaf.len() {
+                let item = leaf.at(i) ?? return false
+                if !item.is_object() { return false }
+                let message = item.get("message") ?? return false
+                if !message.is_str() { return false }
+                let code = item.get("code") ?? return false
+                // The pinned spec lists integer codes; documented field-errors
+                // also carry symbolic string codes. Accept both exact forms.
+                if code.as_u64().is_none() && !code.is_str() { return false }
+            }
+        },
+        .None => {
+            let iter = n.fields()
+            loop {
+                match iter.next(n) {
+                    .Some { value: field } => {
+                        let child = n.get(field.key_str()) ?? return false
+                        if !error_details_valid(child, depth + 1) { return false }
+                    },
+                    .None => { break },
+                }
+            }
+        },
+    }
+    true
+}
+
+pub fn parse_structured_error(body: str) -> Option<StructuredRestError> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if !root.is_object() || !unique_contract_json(root, 0) { return .None }
+    let code = (root.get("code") ?? return .None).as_u64() ?? return .None
+    let message = (root.get("message") ?? return .None).as_str() ?? return .None
+    let details_json: Option<str> = match root.get("errors") {
+        .Some { value: detail } => {
+            if !error_details_valid(detail, 0) { return .None }
+            .Some(detail.encode())
+        },
+        .None => .None,
+    }
+    .Some(StructuredRestError { code, message: message.clone(), details_json: move details_json })
+}
+
+pub fn parse_structured_rate(body: str, headers: RateLimitHeaders) -> Option<StructuredRateLimit> fails { std.json.Bad, std.Malformed } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if !root.is_object() || !unique_contract_json(root, 0) { return .None }
+    let raw = root.get("retry_after") ?? return .None
+    if !raw.is_number() { return .None }
+    let wait = rate_seconds_ms(std.bytes.to_str(raw.raw_bytes())?, 86400000) ?? return .None
+    let global = (root.get("global") ?? return .None).as_bool() ?? return .None
+    if wait == 0 || (headers.global.is_some() && !global) { return .None }
+    if headers.scope.is_some() && ((headers.scope ?? "") == "global") != global { return .None }
+    let code: Option<u64> = match root.get("code") {
+        .Some { value: c } => .Some(c.as_u64() ?? return .None),
+        .None => .None,
+    }
+    let message: Option<str> = match root.get("message") {
+        .Some { value: m } => .Some(m.as_str() ?? return .None),
+        .None => .None,
+    }
+    let retry = headers.retry_after_ms ?? 0
+    // A longer valid server hint must never shorten the waiting period.
+    let conservative_wait_ms = if retry > wait { retry } else { wait }
+    .Some(StructuredRateLimit { code, message: move message, body_wait_ms: wait, global, conservative_wait_ms })
+}
+
+pub fn inspect_rest_contract(input: RestContractInput) -> Option<RestContract> fails { std.json.Bad, std.Malformed } {
+    if input.body.len() > 65536 { return .None }
+    let headers = parse_rate_headers(input.status, input.headers) ?? return .None
+    if input.status == 429 {
+        let rate = parse_structured_rate(input.body, headers)? ?? return .None
+        return .Some(RestContract { headers: move headers, error: .None, rate_limit: .Some(move rate) })
+    }
+    if input.status >= 400 && input.status <= 499 {
+        let err = parse_structured_error(input.body)? ?? return .None
+        return .Some(RestContract { headers: move headers, error: .Some(move err), rate_limit: .None })
+    }
+    // Success and server failures retain only separately parsed header metadata.
+    .Some(RestContract { headers: move headers, error: .None, rate_limit: .None })
+}

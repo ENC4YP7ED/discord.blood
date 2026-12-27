@@ -1,0 +1,6 @@
+Package {
+    name: "rest_contract"
+    src: "src"
+    entry: "rest_contract.main"
+    deps: [Dep { name: "discord", source: .Path { path: "../discord" } }]
+}

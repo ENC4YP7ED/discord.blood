@@ -1,0 +1,10 @@
+namespace rest_contract
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let input = std.sys.Stdio.read_all_bytes(131072)?.to_str()?
+        let packet = std.json.decode<discord.RestContractInput>(input)?
+        let result = discord.inspect_rest_contract(packet)?
+        std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+    }
+}

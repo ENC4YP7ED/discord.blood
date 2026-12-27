@@ -1,0 +1,4 @@
+Workspace {
+    members: ["discord", "rest_contract"]
+    toolchain: "0.0.23"
+}
