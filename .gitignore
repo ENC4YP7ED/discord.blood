@@ -1,0 +1,9 @@
+/guild-sdk
+/.blood/
+/compiler/
+/apt/
+*.pem
+*.key
+.env
+.env.*
+__pycache__/
