@@ -1,0 +1,18 @@
+namespace discord
+
+pub layer MockGuildStickers: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        let body = "{\"id\":\"43\",\"name\":\"fixture\",\"tags\":\"fixture\",\"type\":2,\"format_type\":null,\"description\":null,\"available\":true,\"guild_id\":\"42\"}"
+        let standard = "{\"id\":\"44\",\"name\":\"fixture\",\"tags\":\"fixture\",\"type\":1,\"format_type\":1,\"description\":null,\"pack_id\":\"45\",\"sort_value\":0}"
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/stickers" || request.path == "/api/v10/guilds/46/stickers") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${body}]" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/stickers/43" || request.path == "/api/v10/guilds/42/stickers/44" || request.path == "/api/v10/guilds/46/stickers/43" || request.path == "/api/v10/stickers/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/stickers/44" || request.path == "/api/v10/stickers/45") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: standard }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

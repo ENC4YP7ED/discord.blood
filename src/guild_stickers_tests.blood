@@ -1,0 +1,37 @@
+namespace discord
+
+test "sticker type discriminator and required fields" {
+    assert parse_sticker("{}")?.is_none()
+    assert parse_sticker("{\"type\":3}")?.is_none()
+    assert parse_sticker("{\"id\":\"43\",\"name\":\"fixture\",\"tags\":\"fixture\",\"type\":2,\"format_type\":null,\"description\":null,\"available\":true,\"guild_id\":\"42\"}")?.is_some()
+    assert parse_guild_sticker("{\"id\":\"43\",\"name\":\"fixture\",\"tags\":\"fixture\",\"type\":2,\"description\":null,\"available\":true,\"guild_id\":\"42\"}")?.is_none()
+    assert parse_guild_stickers("[]","42")?.is_some()
+    assert parse_guild_stickers("null","42")?.is_none()
+}
+test "sticker synthetic facade identity and guild binding" {
+    provide { MockGuildStickers } {
+        let single = Client.new().guild_sticker(GuildSnowflake { decimal: "42" },StickerSnowflake { decimal: "43" })?
+        assert single.kind == "ok"
+        let mismatch = Client.new().guild_sticker(GuildSnowflake { decimal: "42" },StickerSnowflake { decimal: "44" })?
+        assert mismatch.kind == "malformed"
+        let wrong_guild = Client.new().guild_sticker(GuildSnowflake { decimal: "46" },StickerSnowflake { decimal: "43" })?
+        assert wrong_guild.kind == "malformed"
+        let list = Client.new().guild_stickers(GuildSnowflake { decimal: "42" })?
+        assert list.kind == "ok"
+        let wrong_list = Client.new().guild_stickers(GuildSnowflake { decimal: "46" })?
+        assert wrong_list.kind == "malformed"
+        let generic = Client.new().sticker(StickerSnowflake { decimal: "44" })?
+        assert generic.kind == "ok"
+        match generic.response {
+            .Some { value: r } => { assert r.standard.is_some()
+                assert r.guild.is_none() },
+            .None => { assert false },
+        }
+        let wrong_generic = Client.new().sticker(StickerSnowflake { decimal: "45" })?
+        assert wrong_generic.kind == "malformed"
+        let denied = Client.new().guild_stickers(GuildSnowflake { decimal: "49" })?
+        assert denied.kind == "stop"
+        let invalid = Client.new().guild_stickers(GuildSnowflake { decimal: "42/3" })?
+        assert invalid.kind == "invalid_id"
+    }
+}

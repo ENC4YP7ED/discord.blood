@@ -1,0 +1,198 @@
+namespace discord
+
+pub struct StickerSnowflake {
+    pub decimal: str
+}
+pub fn StickerSnowflake.parse(s: str) -> Option<StickerSnowflake> {
+    if !valid_user_snowflake(s) { return .None }
+    .Some(StickerSnowflake { decimal: s.clone() })
+}
+@derive(std.Json)
+pub struct GuildSticker {
+    pub id: str
+    pub name: str
+    pub tags: str
+    pub type: u64
+    pub format_type: Option<u64>
+    pub description: Option<str>
+    pub available: bool
+    pub guild_id: str
+    pub user: Option<PublicUser>
+}
+@derive(std.Json)
+pub struct GuildStickerResponse {
+    pub sticker: GuildSticker
+    pub user_presence: Option<PublicUserPresence>
+}
+@derive(std.Json)
+pub struct GuildStickerListResponse {
+    pub stickers: Vec<GuildSticker>
+    pub user_presence: Vec<Option<PublicUserPresence>>
+}
+@derive(std.Json)
+pub struct StickerResponse {
+    pub standard: Option<StandardSticker>
+    pub guild: Option<GuildStickerResponse>
+}
+
+pub fn guild_stickers_request(guild: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/stickers" })
+}
+pub fn guild_sticker_request(guild: GuildSnowflake, sticker: StickerSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) || !valid_user_snowflake(sticker.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/stickers/${sticker.decimal}" })
+}
+pub fn sticker_request(sticker: StickerSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(sticker.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/stickers/${sticker.decimal}" })
+}
+
+priv fn guild_sticker_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() || !sticker_id_field(n,"id",true) || !sticker_id_field(n,"guild_id",true) ||
+       !sticker_text_field(n,"name",false) || !sticker_text_field(n,"tags",false) ||
+       !sticker_text_field(n,"description",true) || !role_required(n,"available","bool",false) { return false }
+    if ((n.get("type") ?? return false).as_u64() ?? 0) != 2 { return false }
+    let format = n.get("format_type") ?? return false
+    if !format.is_null() {
+        let v = format.as_u64() ?? return false
+        if v < 1 || v > 4 { return false }
+    }
+    match n.get("user") {
+        .Some { value: u } => user_public_fields_valid(u) && user_primary_valid(u) &&
+            user_decoration_valid(u) && user_collectibles_valid(u),
+        .None => true,
+    }
+}
+pub fn parse_guild_sticker(body: str) -> Option<GuildStickerResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) || !guild_sticker_valid(n) { return .None }
+    .Some(GuildStickerResponse { sticker: doc.decode<GuildSticker>()?, user_presence: emoji_user_presence(n) })
+}
+pub fn parse_guild_stickers(body: str, guild: str) -> Option<GuildStickerListResponse> fails { std.json.Bad } {
+    if body.len() > 65536 || !valid_user_snowflake(guild) { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if !root.is_array() || !unique_contract_json(root,0) { return .None }
+    let presence = Vec.new<Option<PublicUserPresence>>()
+    for i in 0..root.len() {
+        let n = root.at(i) ?? return .None
+        if !guild_sticker_valid(n) || ((n.get("guild_id") ?? return .None).as_str() ?? "") != guild { return .None }
+        let id = (n.get("id") ?? return .None).as_str() ?? return .None
+        for j in 0..i {
+            let other = ((root.at(j) ?? return .None).get("id") ?? return .None).as_str() ?? return .None
+            if id == other { return .None }
+        }
+        presence.push(emoji_user_presence(n))
+    }
+    .Some(GuildStickerListResponse { stickers: doc.decode<Vec<GuildSticker>>()?, user_presence: move presence })
+}
+pub fn parse_sticker(body: str) -> Option<StickerResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) { return .None }
+    let ty = (n.get("type") ?? return .None).as_u64() ?? return .None
+    if ty == 1 {
+        let pack = (n.get("pack_id") ?? return .None).as_str() ?? return .None
+        if !standard_sticker_valid(n,pack) { return .None }
+        return .Some(StickerResponse { standard: .Some(doc.decode<StandardSticker>()?), guild: .None })
+    }
+    if ty == 2 && guild_sticker_valid(n) {
+        return .Some(StickerResponse { standard: .None, guild: .Some(GuildStickerResponse { sticker: doc.decode<GuildSticker>()?, user_presence: emoji_user_presence(n) }) })
+    }
+    .None
+}
+priv fn sticker_response_matches(r: StickerResponse, id: str) -> bool {
+    match r.standard {
+        .Some { value: s } => { return s.id == id },
+        .None => {},
+    }
+    match r.guild {
+        .Some { value: g } => g.sticker.id == id,
+        .None => false,
+    }
+}
+
+@derive(std.Json)
+pub struct GuildStickerOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildStickerResponse>
+}
+pub fn Client.guild_sticker(client: Client, guild: GuildSnowflake, sticker: StickerSnowflake) -> GuildStickerOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildStickerOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_sticker_request(guild, sticker) ?? return GuildStickerOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_sticker(r.body)? {
+            .Some { value: response } => {
+                if response.sticker.id != sticker.decimal || response.sticker.guild_id != guild.decimal { return GuildStickerOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } }
+                return GuildStickerOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => { return GuildStickerOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } },
+        }
+    }
+    let status = classify_response(r)?
+    GuildStickerOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}
+
+@derive(std.Json)
+pub struct GuildStickerListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildStickerListResponse>
+}
+pub fn Client.guild_stickers(client: Client, guild: GuildSnowflake) -> GuildStickerListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildStickerListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_stickers_request(guild) ?? return GuildStickerListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_stickers(r.body, guild.decimal)? {
+            .Some { value: response } => {
+                
+                return GuildStickerListOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => { return GuildStickerListOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } },
+        }
+    }
+    let status = classify_response(r)?
+    GuildStickerListOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}
+
+@derive(std.Json)
+pub struct StickerOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<StickerResponse>
+}
+pub fn Client.sticker(client: Client, sticker: StickerSnowflake) -> StickerOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return StickerOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = sticker_request(sticker) ?? return StickerOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_sticker(r.body)? {
+            .Some { value: response } => {
+                if !sticker_response_matches(response, sticker.decimal) { return StickerOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } }
+                return StickerOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => { return StickerOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } },
+        }
+    }
+    let status = classify_response(r)?
+    StickerOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}
