@@ -1,0 +1,1761 @@
+{
+  "api_version": "10",
+  "spec_commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+  "spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "scope": "standard_openapi_rest_operations_only",
+  "docs_commit": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+  "schema_definitions": 552,
+  "operation_count": 250,
+  "operations": [
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/commands/{command_id}",
+      "operation_id": "delete_application_command",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/emojis/{emoji_id}",
+      "operation_id": "delete_application_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/entitlements/{entitlement_id}",
+      "operation_id": "delete_entitlement",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}",
+      "operation_id": "delete_guild_application_command",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}",
+      "operation_id": "delete_channel",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/pins/{message_id}",
+      "operation_id": "delete_pin",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "operation_id": "delete_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions",
+      "operation_id": "delete_all_message_reactions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}",
+      "operation_id": "delete_all_message_reactions_by_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me",
+      "operation_id": "delete_my_message_reaction",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/{user_id}",
+      "operation_id": "delete_user_message_reaction",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/permissions/{overwrite_id}",
+      "operation_id": "delete_channel_permission_overwrite",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/pins/{message_id}",
+      "operation_id": "deprecated_delete_pin",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/recipients/{user_id}",
+      "operation_id": "delete_group_dm_user",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/thread-members/@me",
+      "operation_id": "leave_thread",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/channels/{channel_id}/thread-members/{user_id}",
+      "operation_id": "delete_thread_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/auto-moderation/rules/{rule_id}",
+      "operation_id": "delete_auto_moderation_rule",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/bans/{user_id}",
+      "operation_id": "unban_user_from_guild",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/emojis/{emoji_id}",
+      "operation_id": "delete_guild_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/integrations/{integration_id}",
+      "operation_id": "delete_guild_integration",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/members/{user_id}",
+      "operation_id": "delete_guild_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/members/{user_id}/roles/{role_id}",
+      "operation_id": "delete_guild_member_role",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/roles/{role_id}",
+      "operation_id": "delete_guild_role",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}",
+      "operation_id": "delete_guild_scheduled_event",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}",
+      "operation_id": "delete_guild_scheduled_event_exception",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/soundboard-sounds/{sound_id}",
+      "operation_id": "delete_guild_soundboard_sound",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/stickers/{sticker_id}",
+      "operation_id": "delete_guild_sticker",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/guilds/{guild_id}/templates/{code}",
+      "operation_id": "delete_guild_template",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/invites/{code}",
+      "operation_id": "invite_revoke",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/invites/{code}/target-users/{user_id}",
+      "operation_id": "remove_invite_target_user",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/lobbies/{lobby_id}",
+      "operation_id": "delete_lobby",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/lobbies/{lobby_id}/members/@me",
+      "operation_id": "leave_lobby",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/lobbies/{lobby_id}/members/{user_id}",
+      "operation_id": "delete_lobby_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/stage-instances/{channel_id}",
+      "operation_id": "delete_stage_instance",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/applications/{application_id}/role-connection",
+      "operation_id": "delete_application_user_role_connection",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/users/@me/guilds/{guild_id}",
+      "operation_id": "leave_guild",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{webhook_id}",
+      "operation_id": "delete_webhook",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{webhook_id}/{webhook_token}",
+      "operation_id": "delete_webhook_by_token",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/@original",
+      "operation_id": "delete_original_webhook_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "DELETE",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}",
+      "operation_id": "delete_webhook_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/@me",
+      "operation_id": "get_my_application",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}",
+      "operation_id": "get_application",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/activity-instances/{instance_id}",
+      "operation_id": "applications_get_activity_instance",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/commands",
+      "operation_id": "list_application_commands",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/commands/{command_id}",
+      "operation_id": "get_application_command",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/emojis",
+      "operation_id": "list_application_emojis",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/emojis/{emoji_id}",
+      "operation_id": "get_application_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/entitlements",
+      "operation_id": "get_entitlements",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/entitlements/{entitlement_id}",
+      "operation_id": "get_entitlement",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands",
+      "operation_id": "list_guild_application_commands",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/permissions",
+      "operation_id": "list_guild_application_command_permissions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}",
+      "operation_id": "get_guild_application_command",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions",
+      "operation_id": "get_guild_application_command_permissions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/applications/{application_id}/role-connections/metadata",
+      "operation_id": "get_application_role_connections_metadata",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}",
+      "operation_id": "get_channel",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/invites",
+      "operation_id": "list_channel_invites",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages",
+      "operation_id": "list_messages",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/pins",
+      "operation_id": "list_pins",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "operation_id": "get_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}",
+      "operation_id": "list_message_reactions_by_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/permissions/member/{user_id}",
+      "operation_id": "get_channel_member_permissions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/permissions/role/{role_id}",
+      "operation_id": "get_channel_role_permissions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/pins",
+      "operation_id": "deprecated_list_pins",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/polls/{message_id}/answers/{answer_id}",
+      "operation_id": "get_answer_voters",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/thread-members",
+      "operation_id": "list_thread_members",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/thread-members/{user_id}",
+      "operation_id": "get_thread_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/threads/archived/private",
+      "operation_id": "list_private_archived_threads",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/threads/archived/public",
+      "operation_id": "list_public_archived_threads",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/threads/search",
+      "operation_id": "thread_search",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/users/@me/threads/archived/private",
+      "operation_id": "list_my_private_archived_threads",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/channels/{channel_id}/webhooks",
+      "operation_id": "list_channel_webhooks",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/gateway",
+      "operation_id": "get_gateway",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/gateway/bot",
+      "operation_id": "get_bot_gateway",
+      "state": "mock_candidate",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/templates/{code}",
+      "operation_id": "get_guild_template",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}",
+      "operation_id": "get_guild",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/audit-logs",
+      "operation_id": "list_guild_audit_log_entries",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/auto-moderation/rules",
+      "operation_id": "list_auto_moderation_rules",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/auto-moderation/rules/{rule_id}",
+      "operation_id": "get_auto_moderation_rule",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/bans",
+      "operation_id": "list_guild_bans",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/bans/{user_id}",
+      "operation_id": "get_guild_ban",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/channels",
+      "operation_id": "list_guild_channels",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/emojis",
+      "operation_id": "list_guild_emojis",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/emojis/{emoji_id}",
+      "operation_id": "get_guild_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/integrations",
+      "operation_id": "list_guild_integrations",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/invites",
+      "operation_id": "list_guild_invites",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/members",
+      "operation_id": "list_guild_members",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/members/search",
+      "operation_id": "search_guild_members",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/members/{user_id}",
+      "operation_id": "get_guild_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/messages/search",
+      "operation_id": "guild_search",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/new-member-welcome",
+      "operation_id": "get_guild_new_member_welcome",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/onboarding",
+      "operation_id": "get_guilds_onboarding",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/permissions/member/{user_id}",
+      "operation_id": "get_guild_member_permissions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/permissions/role/{role_id}",
+      "operation_id": "get_guild_role_permissions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/preview",
+      "operation_id": "get_guild_preview",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/prune",
+      "operation_id": "preview_prune_guild",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/regions",
+      "operation_id": "list_guild_voice_regions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/requests",
+      "operation_id": "get_guild_join_requests",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles",
+      "operation_id": "list_guild_roles",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/member-counts",
+      "operation_id": "guild_role_member_counts",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/roles/{role_id}",
+      "operation_id": "get_guild_role",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events",
+      "operation_id": "list_guild_scheduled_events",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}",
+      "operation_id": "get_guild_scheduled_event",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users",
+      "operation_id": "list_guild_scheduled_event_users",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/users/counts",
+      "operation_id": "count_guild_scheduled_event_users",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/{guild_scheduled_event_exception_id}/users",
+      "operation_id": "list_guild_scheduled_event_exception_users",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/soundboard-sounds",
+      "operation_id": "list_guild_soundboard_sounds",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/soundboard-sounds/{sound_id}",
+      "operation_id": "get_guild_soundboard_sound",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/stickers",
+      "operation_id": "list_guild_stickers",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/stickers/{sticker_id}",
+      "operation_id": "get_guild_sticker",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/templates",
+      "operation_id": "list_guild_templates",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/threads/active",
+      "operation_id": "get_active_guild_threads",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/vanity-url",
+      "operation_id": "get_guild_vanity_url",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/voice-states/@me",
+      "operation_id": "get_self_voice_state",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/voice-states/{user_id}",
+      "operation_id": "get_voice_state",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/webhooks",
+      "operation_id": "get_guild_webhooks",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/welcome-screen",
+      "operation_id": "get_guild_welcome_screen",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/widget",
+      "operation_id": "get_guild_widget_settings",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/widget.json",
+      "operation_id": "get_guild_widget",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/guilds/{guild_id}/widget.png",
+      "operation_id": "get_guild_widget_png",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/invites/{code}",
+      "operation_id": "invite_resolve",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/invites/{code}/target-users",
+      "operation_id": "get_invite_target_users",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/invites/{code}/target-users/job-status",
+      "operation_id": "get_invite_target_users_job_status",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/lobbies/{lobby_id}",
+      "operation_id": "get_lobby",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/lobbies/{lobby_id}/messages",
+      "operation_id": "get_lobby_messages",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/@me",
+      "operation_id": "get_my_oauth2_authorization",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/applications/@me",
+      "operation_id": "get_my_oauth2_application",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/keys",
+      "operation_id": "get_public_keys",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/oauth2/userinfo",
+      "operation_id": "get_openid_connect_userinfo",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/skus/{sku_id}/subscriptions",
+      "operation_id": "get_sku_subscriptions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/skus/{sku_id}/subscriptions/{subscription_id}",
+      "operation_id": "get_sku_subscription",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/soundboard-default-sounds",
+      "operation_id": "get_soundboard_default_sounds",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/stage-instances/{channel_id}",
+      "operation_id": "get_stage_instance",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/sticker-packs",
+      "operation_id": "list_sticker_packs",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/sticker-packs/{pack_id}",
+      "operation_id": "get_sticker_pack",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/stickers/{sticker_id}",
+      "operation_id": "get_sticker",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me",
+      "operation_id": "get_my_user",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/applications/{application_id}/entitlements",
+      "operation_id": "get_current_user_application_entitlements",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/applications/{application_id}/role-connection",
+      "operation_id": "get_application_user_role_connection",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/connections",
+      "operation_id": "list_my_connections",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds",
+      "operation_id": "list_my_guilds",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/users/@me/guilds/{guild_id}/member",
+      "operation_id": "get_my_guild_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/users/{user_id}",
+      "operation_id": "get_user",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/voice/regions",
+      "operation_id": "list_voice_regions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{webhook_id}",
+      "operation_id": "get_webhook",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{webhook_id}/{webhook_token}",
+      "operation_id": "get_webhook_by_token",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/@original",
+      "operation_id": "get_original_webhook_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "GET",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}",
+      "operation_id": "get_webhook_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/@me",
+      "operation_id": "update_my_application",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}",
+      "operation_id": "update_application",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/commands/{command_id}",
+      "operation_id": "update_application_command",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/emojis/{emoji_id}",
+      "operation_id": "update_application_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}",
+      "operation_id": "update_guild_application_command",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/channels/{channel_id}",
+      "operation_id": "update_channel",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/channels/{channel_id}/messages/{message_id}",
+      "operation_id": "update_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}",
+      "operation_id": "update_guild",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/auto-moderation/rules/{rule_id}",
+      "operation_id": "update_auto_moderation_rule",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/channels",
+      "operation_id": "bulk_update_guild_channels",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/emojis/{emoji_id}",
+      "operation_id": "update_guild_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/members/@me",
+      "operation_id": "update_my_guild_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/members/{user_id}",
+      "operation_id": "update_guild_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/requests/{request_id}",
+      "operation_id": "action_guild_join_request",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/roles",
+      "operation_id": "bulk_update_guild_roles",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/roles/{role_id}",
+      "operation_id": "update_guild_role",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}",
+      "operation_id": "update_guild_scheduled_event",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions/{exception_id}",
+      "operation_id": "update_guild_scheduled_event_exception",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/soundboard-sounds/{sound_id}",
+      "operation_id": "update_guild_soundboard_sound",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/stickers/{sticker_id}",
+      "operation_id": "update_guild_sticker",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/templates/{code}",
+      "operation_id": "update_guild_template",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/voice-states/@me",
+      "operation_id": "update_self_voice_state",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/voice-states/{user_id}",
+      "operation_id": "update_voice_state",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/welcome-screen",
+      "operation_id": "update_guild_welcome_screen",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/guilds/{guild_id}/widget",
+      "operation_id": "update_guild_widget_settings",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/lobbies/{lobby_id}",
+      "operation_id": "edit_lobby",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/lobbies/{lobby_id}/channel-linking",
+      "operation_id": "edit_lobby_channel_link",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/stage-instances/{channel_id}",
+      "operation_id": "update_stage_instance",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/users/@me",
+      "operation_id": "update_my_user",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{webhook_id}",
+      "operation_id": "update_webhook",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{webhook_id}/{webhook_token}",
+      "operation_id": "update_webhook_by_token",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/@original",
+      "operation_id": "update_original_webhook_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PATCH",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/messages/{message_id}",
+      "operation_id": "update_webhook_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/attachment",
+      "operation_id": "upload_application_attachment",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/commands",
+      "operation_id": "create_application_command",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/emojis",
+      "operation_id": "create_application_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/entitlements",
+      "operation_id": "create_entitlement",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/entitlements/{entitlement_id}/consume",
+      "operation_id": "consume_entitlement",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands",
+      "operation_id": "create_guild_application_command",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/followers",
+      "operation_id": "follow_channel",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/invites",
+      "operation_id": "create_channel_invite",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages",
+      "operation_id": "create_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/bulk-delete",
+      "operation_id": "bulk_delete_messages",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/{message_id}/crosspost",
+      "operation_id": "crosspost_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/messages/{message_id}/threads",
+      "operation_id": "create_thread_from_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/polls/{message_id}/expire",
+      "operation_id": "poll_expire",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/send-soundboard-sound",
+      "operation_id": "send_soundboard_sound",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/threads",
+      "operation_id": "create_thread",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/typing",
+      "operation_id": "trigger_typing_indicator",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/channels/{channel_id}/webhooks",
+      "operation_id": "create_webhook",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/auto-moderation/rules",
+      "operation_id": "create_auto_moderation_rule",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/bulk-ban",
+      "operation_id": "bulk_ban_users_from_guild",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/channels",
+      "operation_id": "create_guild_channel",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/emojis",
+      "operation_id": "create_guild_emoji",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/prune",
+      "operation_id": "prune_guild",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/roles",
+      "operation_id": "create_guild_role",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/scheduled-events",
+      "operation_id": "create_guild_scheduled_event",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}/exceptions",
+      "operation_id": "create_guild_scheduled_event_exception",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/soundboard-sounds",
+      "operation_id": "create_guild_soundboard_sound",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/stickers",
+      "operation_id": "create_guild_sticker",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/guilds/{guild_id}/templates",
+      "operation_id": "create_guild_template",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/interactions/{interaction_id}/{interaction_token}/callback",
+      "operation_id": "create_interaction_response",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/invites/{code}/target-users/bulk-add",
+      "operation_id": "bulk_add_invite_target_users",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/invites/{code}/target-users/bulk-delete",
+      "operation_id": "bulk_remove_invite_target_users",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies",
+      "operation_id": "create_lobby",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies/{lobby_id}/members/@me/invites",
+      "operation_id": "create_linked_lobby_guild_invite_for_self",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies/{lobby_id}/members/bulk",
+      "operation_id": "bulk_update_lobby_members",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies/{lobby_id}/members/{user_id}/invites",
+      "operation_id": "create_linked_lobby_guild_invite_for_user",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/lobbies/{lobby_id}/messages",
+      "operation_id": "create_lobby_message",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/provisional-accounts/unmerge",
+      "operation_id": "partner_sdk_unmerge_provisional_account",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/provisional-accounts/unmerge/bot",
+      "operation_id": "bot_partner_sdk_unmerge_provisional_account",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/token",
+      "operation_id": "partner_sdk_token",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/partner-sdk/token/bot",
+      "operation_id": "bot_partner_sdk_token",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/stage-instances",
+      "operation_id": "create_stage_instance",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/users/@me/channels",
+      "operation_id": "create_dm",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/{webhook_id}/{webhook_token}",
+      "operation_id": "execute_webhook",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/github",
+      "operation_id": "execute_github_compatible_webhook",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "POST",
+      "path": "/webhooks/{webhook_id}/{webhook_token}/slack",
+      "operation_id": "execute_slack_compatible_webhook",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/commands",
+      "operation_id": "bulk_set_application_commands",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands",
+      "operation_id": "bulk_set_guild_application_commands",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}/permissions",
+      "operation_id": "set_guild_application_command_permissions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/applications/{application_id}/role-connections/metadata",
+      "operation_id": "update_application_role_connections_metadata",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/messages/pins/{message_id}",
+      "operation_id": "create_pin",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/messages/{message_id}/reactions/{emoji_name}/@me",
+      "operation_id": "add_my_message_reaction",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/permissions/{overwrite_id}",
+      "operation_id": "set_channel_permission_overwrite",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/pins/{message_id}",
+      "operation_id": "deprecated_create_pin",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/recipients/{user_id}",
+      "operation_id": "add_group_dm_user",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/thread-members/@me",
+      "operation_id": "join_thread",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/thread-members/{user_id}",
+      "operation_id": "add_thread_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/channels/{channel_id}/voice-status",
+      "operation_id": "update_voice_channel_status",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/bans/{user_id}",
+      "operation_id": "ban_user_from_guild",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/incident-actions",
+      "operation_id": "update_guild_incident_actions",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/members/{user_id}",
+      "operation_id": "add_guild_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/members/{user_id}/roles/{role_id}",
+      "operation_id": "add_guild_member_role",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/onboarding",
+      "operation_id": "put_guilds_onboarding",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/guilds/{guild_id}/templates/{code}",
+      "operation_id": "sync_guild_template",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/invites/{code}/target-users",
+      "operation_id": "update_invite_target_users",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/invites/{code}/target-users/{user_id}",
+      "operation_id": "add_invite_target_user",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/lobbies",
+      "operation_id": "create_or_join_lobby",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/lobbies/{lobby_id}/members/{user_id}",
+      "operation_id": "add_lobby_member",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/lobbies/{lobby_id}/messages/{message_id}/moderation-metadata",
+      "operation_id": "update_lobby_message_external_moderation_metadata",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/partner-sdk/dms/{user_id_1}/{user_id_2}/messages/{message_id}/moderation-metadata",
+      "operation_id": "update_user_message_external_moderation_metadata",
+      "state": "not_implemented",
+      "live_tested": false
+    },
+    {
+      "method": "PUT",
+      "path": "/users/@me/applications/{application_id}/role-connection",
+      "operation_id": "update_application_user_role_connection",
+      "state": "not_implemented",
+      "live_tested": false
+    }
+  ]
+}
