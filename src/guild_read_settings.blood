@@ -1,0 +1,160 @@
+namespace discord
+
+@derive(std.Json)
+pub struct GuildVanityError {
+    pub message: str
+    pub code: i64
+}
+@derive(std.Json)
+pub struct GuildVanityURL {
+    pub code: Option<str>
+    pub uses: i64
+    pub error: Option<GuildVanityError>
+}
+@derive(std.Json)
+pub struct GuildVanityResponse {
+    pub value: GuildVanityURL
+    pub error_present: bool
+}
+@derive(std.Json)
+pub struct GuildWelcomeChannel {
+    pub channel_id: str
+    pub description: str
+    pub emoji_id: Option<str>
+    pub emoji_name: Option<str>
+}
+@derive(std.Json)
+pub struct GuildWelcomeScreen {
+    pub description: Option<str>
+    pub welcome_channels: Vec<GuildWelcomeChannel>
+}
+
+pub fn guild_vanity_url_request(id: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(id.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${id.decimal}/vanity-url" })
+}
+pub fn guild_welcome_screen_request(id: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(id.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${id.decimal}/welcome-screen" })
+}
+
+priv fn guild_field_i32(n: std.json.DocNode, key: str) -> bool {
+    match n.get(key) {
+        .Some { value: child } => {
+            let v = child.as_i64() ?? -9223372036854775807i64
+            child.is_number() && v >= -2147483648i64 && v <= 2147483647i64
+        },
+        .None => false,
+    }
+}
+priv fn guild_field_string(n: std.json.DocNode, key: str, nullable: bool) -> bool {
+    match n.get(key) {
+        .Some { value: child } => child.is_str() || (nullable && child.is_null()),
+        .None => false,
+    }
+}
+priv fn guild_field_snowflake(n: std.json.DocNode, key: str, nullable: bool) -> bool {
+    match n.get(key) {
+        .Some { value: child } => (nullable && child.is_null()) || (child.is_str() && valid_user_snowflake(child.as_str() ?? "")),
+        .None => false,
+    }
+}
+pub fn parse_guild_vanity_url(body: str) -> Option<GuildVanityResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if !root.is_object() || !unique_contract_json(root, 0) || !guild_field_string(root,"code",true) || !guild_field_i32(root,"uses") { return .None }
+    let present = root.get("error").is_some()
+    match root.get("error") {
+        .Some { value: err } => {
+            if !err.is_null() && (!err.is_object() || !guild_field_string(err,"message",false) || !guild_field_i32(err,"code")) { return .None }
+        },
+        .None => {},
+    }
+    .Some(GuildVanityResponse { value: doc.decode<GuildVanityURL>()?, error_present: present })
+}
+
+priv fn guild_welcome_channel_valid(n: std.json.DocNode) -> bool {
+    n.is_object() &&
+    guild_field_snowflake(n,"channel_id",false) &&
+    guild_field_string(n,"description",false) &&
+    guild_field_snowflake(n,"emoji_id",true) &&
+    guild_field_string(n,"emoji_name",true)
+}
+pub fn parse_guild_welcome_screen(body: str) -> Option<GuildWelcomeScreen> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if !root.is_object() || !unique_contract_json(root, 0) || !guild_field_string(root,"description",true) { return .None }
+    match root.get("welcome_channels") {
+        .Some { value: channels } => {
+            if !channels.is_array() { return .None }
+            for i in 0..channels.len() {
+                match channels.at(i) {
+                    .Some { value: channel } => { if !guild_welcome_channel_valid(channel) { return .None } },
+                    .None => { return .None },
+                }
+            }
+        },
+        .None => { return .None },
+    }
+    .Some(doc.decode<GuildWelcomeScreen>()?)
+}
+
+@derive(std.Json)
+pub struct GuildVanityOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildVanityResponse>
+}
+
+pub fn Client.guild_vanity_url(client: Client, id: GuildSnowflake) -> GuildVanityOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildVanityOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_vanity_url_request(id) ?? return GuildVanityOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let received = RestTransport.exchange(request)
+    if received.status == 200 {
+        match parse_guild_vanity_url(received.body)? {
+            .Some { value: response } => {
+                return GuildVanityOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => {
+                return GuildVanityOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+            },
+        }
+    }
+    let status = classify_response(received)?
+    GuildVanityOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}
+
+@derive(std.Json)
+pub struct GuildWelcomeOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildWelcomeScreen>
+}
+
+pub fn Client.guild_welcome_screen(client: Client, id: GuildSnowflake) -> GuildWelcomeOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildWelcomeOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_welcome_screen_request(id) ?? return GuildWelcomeOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let received = RestTransport.exchange(request)
+    if received.status == 200 {
+        match parse_guild_welcome_screen(received.body)? {
+            .Some { value: response } => {
+                return GuildWelcomeOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => {
+                return GuildWelcomeOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+            },
+        }
+    }
+    let status = classify_response(received)?
+    GuildWelcomeOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}

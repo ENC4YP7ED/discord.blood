@@ -1,0 +1,13 @@
+namespace discord
+
+pub layer MockGuildReadSettings: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/vanity-url" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"code\":null,\"uses\":0}" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/welcome-screen" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"description\":null,\"welcome_channels\":[{\"channel_id\":\"43\",\"description\":\"fixture\",\"emoji_id\":null,\"emoji_name\":null}]}" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

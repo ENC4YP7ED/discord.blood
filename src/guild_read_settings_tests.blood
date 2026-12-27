@@ -1,0 +1,46 @@
+namespace discord
+
+test "guild vanity URL required nullable code and error presence" {
+    match parse_guild_vanity_url("{\"code\":null,\"uses\":0}")? {
+        .Some { value: r } => { assert r.value.code.is_none()
+            assert !r.error_present },
+        .None => { assert false },
+    }
+    match parse_guild_vanity_url("{\"code\":\"fixture\",\"uses\":2147483647,\"error\":null}")? {
+        .Some { value: r } => { assert r.value.uses == 2147483647i64
+            assert r.error_present
+            assert r.value.error.is_none() },
+        .None => { assert false },
+    }
+    assert parse_guild_vanity_url("{\"uses\":0}")?.is_none()
+    assert parse_guild_vanity_url("{\"code\":null,\"uses\":2147483648}")?.is_none()
+    assert parse_guild_vanity_url("{\"code\":null,\"uses\":1.0}")?.is_none()
+    assert parse_guild_vanity_url("{\"code\":null,\"uses\":0,\"error\":{\"message\":\"x\"}}")?.is_none()
+}
+test "guild welcome screen array and required channel data" {
+    match parse_guild_welcome_screen("{\"description\":null,\"welcome_channels\":[{\"channel_id\":\"43\",\"description\":\"fixture\",\"emoji_id\":null,\"emoji_name\":null}]}")? {
+        .Some { value: r } => { assert r.description.is_none()
+            assert r.welcome_channels.len() == 1 },
+        .None => { assert false },
+    }
+    assert parse_guild_welcome_screen("{\"welcome_channels\":[]}")?.is_none()
+    assert parse_guild_welcome_screen("{\"description\":null,\"welcome_channels\":[{\"channel_id\":\"43\",\"description\":\"fixture\",\"emoji_name\":null}]}")?.is_none()
+    assert parse_guild_welcome_screen("{\"description\":null,\"welcome_channels\":[{\"channel_id\":\"01\",\"description\":\"fixture\",\"emoji_name\":null,\"emoji_id\":null}]}")?.is_none()
+}
+test "read-only guild routes and explicit synthetic facade" {
+    assert guild_vanity_url_request(GuildSnowflake { decimal: "42/3" }).is_none()
+    assert guild_welcome_screen_request(GuildSnowflake { decimal: "42?x=3" }).is_none()
+    provide { MockGuildReadSettings } {
+        let v = Client.new().guild_vanity_url(GuildSnowflake { decimal: "42" })?
+        assert v.kind == "ok"
+        let w = Client.new().guild_welcome_screen(GuildSnowflake { decimal: "42" })?
+        assert w.kind == "ok"
+        let denied = Client.new().guild_vanity_url(GuildSnowflake { decimal: "44" })?
+        assert denied.kind == "stop"
+        assert denied.response.is_none()
+        let invalid = Client.new().guild_welcome_screen(GuildSnowflake { decimal: "42/3" })?
+        assert invalid.kind == "invalid_id"
+        let ver = Client { api_version: 9 }.guild_vanity_url(GuildSnowflake { decimal: "42" })?
+        assert ver.kind == "unsupported_version"
+    }
+}
