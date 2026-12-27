@@ -1,0 +1,14 @@
+namespace discord
+
+pub layer MockGuildEmojis: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        let body = "{\"id\":\"43\",\"name\":\"fixture\",\"roles\":[\"44\"],\"require_colons\":true,\"managed\":false,\"animated\":false,\"available\":true}"
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/emojis" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${body}]" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/emojis/43" || request.path == "/api/v10/guilds/42/emojis/44") {
+            return RestResponse { status: 200, retry_after_ms: 0, body }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

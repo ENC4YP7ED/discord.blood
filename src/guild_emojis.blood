@@ -1,0 +1,155 @@
+namespace discord
+
+pub struct EmojiSnowflake {
+    pub decimal: str
+}
+pub fn EmojiSnowflake.parse(s: str) -> Option<EmojiSnowflake> {
+    if !valid_user_snowflake(s) { return .None }
+    .Some(EmojiSnowflake { decimal: s.clone() })
+}
+
+@derive(std.Json)
+pub struct GuildEmoji {
+    pub id: str
+    pub name: str
+    pub user: Option<PublicUser>
+    pub roles: Vec<str>
+    pub require_colons: bool
+    pub managed: bool
+    pub animated: bool
+    pub available: bool
+}
+@derive(std.Json)
+pub struct GuildEmojiResponse {
+    pub emoji: GuildEmoji
+    pub user_presence: Option<PublicUserPresence>
+}
+@derive(std.Json)
+pub struct GuildEmojiListResponse {
+    // The pinned list schema permits explicit null as distinct from [].
+    pub emojis: Option<Vec<GuildEmoji>>
+    // Aligned with emojis by index when the list is present.
+    pub user_presence: Vec<Option<PublicUserPresence>>
+}
+pub fn guild_emojis_request(guild: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/emojis" })
+}
+pub fn guild_emoji_request(guild: GuildSnowflake, emoji: EmojiSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) || !valid_user_snowflake(emoji.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/emojis/${emoji.decimal}" })
+}
+priv fn emoji_fields_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() { return false }
+    if !role_required(n,"id","id",false) || !role_required(n,"name","str",false) ||
+       !role_required(n,"require_colons","bool",false) || !role_required(n,"managed","bool",false) ||
+       !role_required(n,"animated","bool",false) || !role_required(n,"available","bool",false) { return false }
+    let roles = n.get("roles") ?? return false
+    if !roles.is_array() { return false }
+    for i in 0..roles.len() {
+        let v = roles.at(i) ?? return false
+        let id = v.as_str() ?? return false
+        if !valid_user_snowflake(id) { return false }
+        for j in 0..i {
+            if ((roles.at(j) ?? return false).as_str() ?? return false) == id { return false }
+        }
+    }
+    match n.get("user") {
+        .Some { value: u } => user_public_fields_valid(u) && user_primary_valid(u) &&
+            user_decoration_valid(u) && user_collectibles_valid(u),
+        .None => true,
+    }
+}
+priv fn emoji_user_presence(n: std.json.DocNode) -> Option<PublicUserPresence> {
+    match n.get("user") {
+        .Some { value: u } => .Some(PublicUserPresence {
+            banner: u.get("banner").is_some(),
+            accent_color: u.get("accent_color").is_some(),
+            avatar_decoration_data: u.get("avatar_decoration_data").is_some(),
+            collectibles: u.get("collectibles").is_some(),
+        }),
+        .None => .None,
+    }
+}
+pub fn parse_guild_emoji(body: str) -> Option<GuildEmojiResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) || !emoji_fields_valid(n) { return .None }
+    .Some(GuildEmojiResponse { emoji: doc.decode<GuildEmoji>()?, user_presence: emoji_user_presence(n) })
+}
+pub fn parse_guild_emojis(body: str) -> Option<GuildEmojiListResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    let presence = Vec.new<Option<PublicUserPresence>>()
+    if root.is_null() {
+        return .Some(GuildEmojiListResponse { emojis: .None, user_presence: move presence })
+    }
+    if !root.is_array() || !unique_contract_json(root,0) { return .None }
+    for i in 0..root.len() {
+        let n = root.at(i) ?? return .None
+        if !emoji_fields_valid(n) { return .None }
+        let id = (n.get("id") ?? return .None).as_str() ?? return .None
+        for j in 0..i {
+            let other = ((root.at(j) ?? return .None).get("id") ?? return .None).as_str() ?? return .None
+            if id == other { return .None }
+        }
+        presence.push(emoji_user_presence(n))
+    }
+    .Some(GuildEmojiListResponse { emojis: .Some(doc.decode<Vec<GuildEmoji>>()?), user_presence: move presence })
+}
+
+@derive(std.Json)
+pub struct GuildEmojiOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildEmojiResponse>
+}
+pub fn Client.guild_emoji(client: Client, guild: GuildSnowflake, emoji: EmojiSnowflake) -> GuildEmojiOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildEmojiOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_emoji_request(guild, emoji) ?? return GuildEmojiOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_emoji(r.body)? {
+            .Some { value: response } => {
+                if response.emoji.id != emoji.decimal { return GuildEmojiOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } }
+                return GuildEmojiOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => { return GuildEmojiOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } },
+        }
+    }
+    let status = classify_response(r)?
+    GuildEmojiOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}
+
+@derive(std.Json)
+pub struct GuildEmojiListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildEmojiListResponse>
+}
+pub fn Client.guild_emojis(client: Client, guild: GuildSnowflake) -> GuildEmojiListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildEmojiListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_emojis_request(guild) ?? return GuildEmojiListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_emojis(r.body)? {
+            .Some { value: response } => {
+                
+                return GuildEmojiListOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => { return GuildEmojiListOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } },
+        }
+    }
+    let status = classify_response(r)?
+    GuildEmojiListOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}

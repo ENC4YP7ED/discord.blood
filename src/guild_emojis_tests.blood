@@ -1,0 +1,52 @@
+namespace discord
+
+test "guild emoji read routes and requested ID guard" {
+    assert guild_emoji_request(GuildSnowflake { decimal: "42" }, EmojiSnowflake { decimal: "43/4" }).is_none()
+    assert guild_emojis_request(GuildSnowflake { decimal: "42?x=3" }).is_none()
+    provide { MockGuildEmojis } {
+        let single = Client.new().guild_emoji(GuildSnowflake { decimal: "42" },EmojiSnowflake { decimal: "43" })?
+        assert single.kind == "ok"
+        match single.response {
+            .Some { value: r } => { assert r.emoji.name == "fixture"
+                assert r.emoji.roles.len() == 1
+                assert r.user_presence.is_none() },
+            .None => { assert false },
+        }
+        let mismatch = Client.new().guild_emoji(GuildSnowflake { decimal: "42" },EmojiSnowflake { decimal: "44" })?
+        assert mismatch.kind == "malformed"
+        let list = Client.new().guild_emojis(GuildSnowflake { decimal: "42" })?
+        assert list.kind == "ok"
+        let denied = Client.new().guild_emojis(GuildSnowflake { decimal: "45" })?
+        assert denied.kind == "stop"
+        let invalid = Client.new().guild_emojis(GuildSnowflake { decimal: "42/3" })?
+        assert invalid.kind == "invalid_id"
+    }
+}
+test "emoji response list null and empty distinct" {
+    match parse_guild_emojis("null")? {
+        .Some { value: r } => { assert r.emojis.is_none() },
+        .None => { assert false },
+    }
+    match parse_guild_emojis("[]")? {
+        .Some { value: r } => { assert r.emojis.is_some()
+            assert r.user_presence.len() == 0 },
+        .None => { assert false },
+    }
+    assert parse_guild_emoji("{}")?.is_none()
+    assert parse_guild_emojis("[{}]")?.is_none()
+}
+test "emoji response nested user public model validation" {
+    let n = "{\"id\":\"43\",\"name\":\"fixture\",\"roles\":[],\"require_colons\":true,\"managed\":false,\"animated\":false,\"available\":true,\"user\":{\"id\":\"42\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"flags\":0,\"public_flags\":0,\"global_name\":null,\"primary_guild\":null,\"banner\":null}}"
+    match parse_guild_emoji(n)? {
+        .Some { value: r } => {
+            assert r.emoji.user.is_some()
+            match r.user_presence {
+                .Some { value: u } => { assert u.banner
+                    assert !u.accent_color },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    assert parse_guild_emoji("{\"id\":\"43\",\"name\":\"fixture\",\"roles\":[],\"require_colons\":true,\"managed\":false,\"animated\":false,\"available\":true,\"user\":null}")?.is_none()
+}
