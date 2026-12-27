@@ -1,0 +1,130 @@
+namespace discord
+
+@derive(std.Json)
+pub struct GuildPreview {
+    pub id: str
+    pub name: str
+    pub icon: Option<str>
+    pub description: Option<str>
+    pub home_header: Option<str>
+    pub splash: Option<str>
+    pub discovery_splash: Option<str>
+    pub features: Vec<str>
+    pub approximate_member_count: i64
+    pub approximate_presence_count: i64
+    pub emojis: Vec<GuildEmoji>
+    pub stickers: Vec<GuildSticker>
+}
+@derive(std.Json)
+pub struct GuildPreviewResponse {
+    pub preview: GuildPreview
+    pub emoji_user_presence: Vec<Option<PublicUserPresence>>
+    pub sticker_user_presence: Vec<Option<PublicUserPresence>>
+}
+@derive(std.Json)
+pub struct GuildPreviewOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildPreviewResponse>
+}
+pub fn guild_preview_request(id: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(id.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${id.decimal}/preview" })
+}
+
+priv fn preview_feature_valid(s: str) -> bool {
+    s == "ANIMATED_BANNER" || s == "ANIMATED_ICON" || s == "APPLICATION_COMMAND_PERMISSIONS_V2" ||
+    s == "AUTO_MODERATION" || s == "BANNER" || s == "COMMUNITY" ||
+    s == "CREATOR_MONETIZABLE_PROVISIONAL" || s == "CREATOR_STORE_PAGE" ||
+    s == "DEVELOPER_SUPPORT_SERVER" || s == "DISCOVERABLE" || s == "FEATURABLE" ||
+    s == "INVITES_DISABLED" || s == "INVITE_SPLASH" || s == "MEMBER_VERIFICATION_GATE_ENABLED" ||
+    s == "MORE_STICKERS" || s == "NEWS" || s == "PARTNERED" || s == "PREVIEW_ENABLED" ||
+    s == "RAID_ALERTS_DISABLED" || s == "PRUNE_REQUIRES_ADMIN" || s == "ROLE_ICONS" ||
+    s == "ROLE_SUBSCRIPTIONS_AVAILABLE_FOR_PURCHASE" || s == "ROLE_SUBSCRIPTIONS_ENABLED" ||
+    s == "TICKETED_EVENTS_ENABLED" || s == "VANITY_URL" || s == "VERIFIED" ||
+    s == "VIP_REGIONS" || s == "WELCOME_SCREEN_ENABLED" || s == "OFFICIAL_GAME_GUILD"
+}
+priv fn preview_features_valid(n: std.json.DocNode) -> bool {
+    if !n.is_array() { return false }
+    for i in 0..n.len() {
+        let v = (n.at(i) ?? return false).as_str() ?? return false
+        if !preview_feature_valid(v) { return false }
+        for j in 0..i {
+            if ((n.at(j) ?? return false).as_str() ?? return false) == v { return false }
+        }
+    }
+    true
+}
+priv fn preview_fields_valid(n: std.json.DocNode) -> bool {
+    n.is_object() &&
+        role_required(n,"id","id",false) &&
+        role_required(n,"name","str",false) &&
+        role_required(n,"icon","str",true) &&
+        role_required(n,"description","str",true) &&
+        role_required(n,"home_header","str",true) &&
+        role_required(n,"splash","str",true) &&
+        role_required(n,"discovery_splash","str",true) &&
+        role_required(n,"approximate_member_count","i32",false) &&
+        role_required(n,"approximate_presence_count","i32",false)
+}
+priv fn preview_id_unique(arr: std.json.DocNode, index: u64, id: str) -> bool {
+    for j in 0..index {
+        let item = arr.at(j) ?? return false
+        let prev = (item.get("id") ?? return false).as_str() ?? return false
+        if id == prev { return false }
+    }
+    true
+}
+pub fn parse_guild_preview(body: str) -> Option<GuildPreviewResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) || !preview_fields_valid(n) || !preview_features_valid(n.get("features") ?? return .None) { return .None }
+    let guild_id = (n.get("id") ?? return .None).as_str() ?? return .None
+    let emojis = n.get("emojis") ?? return .None
+    let stickers = n.get("stickers") ?? return .None
+    if !emojis.is_array() || !stickers.is_array() { return .None }
+    let emoji_presence = Vec.new<Option<PublicUserPresence>>()
+    let sticker_presence = Vec.new<Option<PublicUserPresence>>()
+    for i in 0..emojis.len() {
+        let e = emojis.at(i) ?? return .None
+        if !emoji_fields_valid(e) { return .None }
+        let id = (e.get("id") ?? return .None).as_str() ?? return .None
+        if !preview_id_unique(emojis,i,id) { return .None }
+        emoji_presence.push(emoji_user_presence(e))
+    }
+    for i in 0..stickers.len() {
+        let s = stickers.at(i) ?? return .None
+        if !guild_sticker_valid(s) || ((s.get("guild_id") ?? return .None).as_str() ?? "") != guild_id { return .None }
+        let id = (s.get("id") ?? return .None).as_str() ?? return .None
+        if !preview_id_unique(stickers,i,id) { return .None }
+        sticker_presence.push(emoji_user_presence(s))
+    }
+    .Some(GuildPreviewResponse {
+        preview: doc.decode<GuildPreview>()?,
+        emoji_user_presence: move emoji_presence,
+        sticker_user_presence: move sticker_presence,
+    })
+}
+pub fn Client.guild_preview(client: Client, guild: GuildSnowflake) -> GuildPreviewOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildPreviewOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_preview_request(guild) ?? return GuildPreviewOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_preview(r.body)? {
+            .Some { value: response } => {
+                if response.preview.id == guild.decimal {
+                    return GuildPreviewOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+                }
+            },
+            .None => {},
+        }
+        return GuildPreviewOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let status = classify_response(r)?
+    GuildPreviewOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}

@@ -1,0 +1,10 @@
+namespace discord
+
+pub layer MockGuildPreview: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/preview" || request.path == "/api/v10/guilds/43/preview") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"id\":\"42\",\"name\":\"fixture\",\"icon\":null,\"description\":null,\"home_header\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[],\"approximate_member_count\":0,\"approximate_presence_count\":0,\"emojis\":[],\"stickers\":[]}" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

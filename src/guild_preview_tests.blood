@@ -1,0 +1,27 @@
+namespace discord
+
+test "guild preview read route and synthetic identity guard" {
+    assert guild_preview_request(GuildSnowflake { decimal: "42/3" }).is_none()
+    provide { MockGuildPreview } {
+        let single = Client.new().guild_preview(GuildSnowflake { decimal: "42" })?
+        assert single.kind == "ok"
+        match single.response {
+            .Some { value: r } => { assert r.preview.id == "42"
+                assert r.preview.features.len() == 0
+                assert r.emoji_user_presence.len() == 0 },
+            .None => { assert false },
+        }
+        let mismatch = Client.new().guild_preview(GuildSnowflake { decimal: "43" })?
+        assert mismatch.kind == "malformed"
+        let denied = Client.new().guild_preview(GuildSnowflake { decimal: "45" })?
+        assert denied.kind == "stop"
+        let invalid = Client.new().guild_preview(GuildSnowflake { decimal: "42/3" })?
+        assert invalid.kind == "invalid_id"
+    }
+}
+test "guild preview required fields and unique features" {
+    assert parse_guild_preview("{}")?.is_none()
+    assert parse_guild_preview("[]")?.is_none()
+    assert parse_guild_preview("{\"id\":\"42\",\"name\":\"fixture\",\"icon\":null,\"description\":null,\"home_header\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"BANNER\",\"BANNER\"],\"approximate_member_count\":0,\"approximate_presence_count\":0,\"emojis\":[],\"stickers\":[]}")?.is_none()
+    assert parse_guild_preview("{\"id\":\"42\",\"name\":\"fixture\",\"icon\":null,\"description\":null,\"home_header\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"BANNER\"],\"approximate_member_count\":0,\"approximate_presence_count\":0,\"emojis\":[],\"stickers\":[]}")?.is_some()
+}
