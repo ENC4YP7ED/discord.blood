@@ -18,3 +18,5 @@ The executable provides this example as `./discord-blood client-demo`. The clien
 **Typed public User response:** `./discord-blood user-details-demo` returns the synthetic public UserResponse from an explicitly provided mock transport. Direct callers may use `Client.get_user_details(id)` with a validated `UserSnowflake` and their own authorized, reviewed transport.
 
 **Shared response metadata:** compile the [external RestContract consumer](examples/rest_contract/README.md) with `./verify_rest_contract.sh`. **Guild Widget Settings:** `./discord-blood guild-widget-demo` demonstrates the typed Boolean and nullable channel ID with a mock provider. No actual guild lookup.
+
+**Voice Region list metadata:** compile the [external fixture package](examples/voice_regions/README.md) with `./verify_voice_regions.sh`. **Guild read settings:** run `./discord-blood guild-vanity-demo` or `./discord-blood guild-welcome-demo` for synthetic projections; see [Guild read settings](coverage/GUILD-READ-SETTINGS.md).

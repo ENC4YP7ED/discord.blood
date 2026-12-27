@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 4,
+    "basic_mock_routes": 8,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -104,10 +104,70 @@
           "no real authentication or authorization",
           "complete operation-specific wire/error contract and live checks outstanding"
         ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/regions",
+        "operation_id": "list_guild_voice_regions",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 5,
+        "success_body_contract": "Canonical guild snowflake and nullable array of five typed required VoiceRegion fields",
+        "limitations": [
+          "synthetic injected transport only; no actual authorization or guild data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "Voice discovery metadata does not grant a connection or voice session"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/vanity-url",
+        "operation_id": "get_guild_vanity_url",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 5,
+        "success_body_contract": "Required nullable code, signed int32 uses, optional nullable nested error requiring two fields; explicit presence flag",
+        "limitations": [
+          "synthetic injected transport only; no actual authorization or guild data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "read-only projection; no settings mutation or guild permission proof"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/welcome-screen",
+        "operation_id": "get_guild_welcome_screen",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 6,
+        "success_body_contract": "Required nullable description and required channel array; nested required channel ID, description, nullable emoji ID and name",
+        "limitations": [
+          "synthetic injected transport only; no actual authorization or guild data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "read-only projection; no settings mutation or guild permission proof"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/voice/regions",
+        "operation_id": "list_voice_regions",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 5,
+        "success_body_contract": "Nullable array of five typed required VoiceRegion fields; unique ID and bounded representation",
+        "limitations": [
+          "synthetic injected transport only; no actual authorization or guild data",
+          "conservative bounded shape validation; no full endpoint-specific wire/error contract or live verification",
+          "Voice discovery metadata does not grant a connection or voice session"
+        ]
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 245
+    "not_implemented_routes": 241
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -137,7 +197,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.5.0",
+  "sdk_version": "0.6.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

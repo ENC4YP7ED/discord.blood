@@ -10,6 +10,7 @@ sh ./verify.sh
 sh ./verify_consumer.sh
 sh ./verify_gateway_bot.sh
 sh ./verify_rest_contract.sh
+sh ./verify_voice_regions.sh
 if [ -n "${DISCORD_PUBLIC_CONSUMER_OUTPUT:-}" ]; then
     sh ./verify_public_gateway.sh "$DISCORD_PUBLIC_CONSUMER_OUTPUT"
 else
@@ -19,6 +20,7 @@ python3 tests/test_https.py
 python3 tools/verify_user_routes.py --binary ./discord-blood --manifest coverage/rest-v10.json
 python3 tools/verify_user_response.py --binary ./discord-blood
 python3 tools/verify_guild_widget_settings.py --binary ./discord-blood
+python3 tools/verify_guild_read_settings.py --binary ./discord-blood
 python3 -m unittest discover -s tests -p test_rest_inventory.py
 python3 -m unittest discover -s tests -p test_public_gateway_receipt.py
 python3 scripts/test_protocol_inventory.py

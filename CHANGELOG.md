@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.6.0 — 2026-12-27
+
+- Added `Client.voice_regions()` and `Client.guild_voice_regions(id)`, distinct typed GET paths with the same nullable array response. Required strings/Boolean flags, unique bounded region IDs and exact null/empty distinction are verified without opening any connection.
+- Added read-only Guild Vanity URL and Welcome Screen typed route/response models, including optional nullable nested vanity errors, signed int32 values, nullable descriptions, canonical channel IDs and nullable emoji fields.
+- Shared bounded duplicate-member validation also protects the newly integrated models. Independent external Voice Region consumer verifies request, projection and refusal fixtures; independent Guild oracle verifies both models and synthetic facades.
+- Eight partial/mock REST routes, one route-only, 241 unimplemented; zero fully schema-complete or fresh-live at the source seal. No real guild lookups, authorization, mutations, Voice Gateway sessions or non-REST coverage promotion. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.5.0 — 2026-12-27
 
 - Added `inspect_rest_contract()` for endpoint-independent typed metadata: eight optional rate-limit headers, exact upward millisecond rounding without floating-point early retry, structured 4xx error details and conservative 429 body/header delay. Recognized duplicate, inconsistent and malformed fields fail closed. No request scheduling or automatic replay.

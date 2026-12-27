@@ -1,49 +1,41 @@
-discord.blood v0.5.0 — 2026-12-27 UTC
-Published base v0.4.0 83817aaac5106b2b6ce71a6c14230e5326789338,
-source SHA256 2958c063804d8e203270d3228f6ee94b2d78fda9441cbe3eace340c4d2be1efe.
-The cloud computer restarted before the first final release archive was sealed.
-A fresh compiler replay of the recovered code and fixtures succeeded from
-the independently preserved source candidate (SHA256
-aba672923717bab1b11e7834efd2833f4f55355c0515969476806d1d6629a892).
-The final source seal changes only verification/changelog documentation and adds
-the separately recorded pinned-reference checksum receipt; all code and tests
-are unchanged from that clean replay.
-
+discord.blood v0.6.0 — 2026-12-27 UTC
+Published base v0.5.0 commit f1dae77c646b341afd9476f9d657bba1660f4c85,
+source SHA256 c6a3456c0c9ba684046579a7ad28938a86ed4f33c2413d615f2f66db375afafa.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
-Integrated checks: 32/32 VM, 32/32 native, check OK, zero lint.
-4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures.
-8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
-Public Gateway external consumer: exact request 1/1; 12/12 responses;
-5/5 malformed shapes. Gateway Bot external consumer: 1/1 request, 5/5
-valid, 66/66 invalid shapes/range; 7/7 errors with metadata absent.
-2/2 User route outputs; 20/20 Public User projections, 45/45 invalid
-schemas, 5/5 raw input controls and 1/1 facade fixture.
-Guild Widget Settings: 5/5 valid +12/12 invalid paths, 13/13 exact
-+27/27 invalid +5/5 malformed bodies, and 1/1 facade fixture.
-Shared contract external native consumer: 10/10 structured response
-envelopes, 128/128 exact decimal millisecond oracle, 65/65 malformed refusals.
-Local certificate-verified HTTPS: 47/47 cases; 14/14 retry decision cases.
-No automated retry, production networking or write.
+
+Integrated tests: Blood check OK, zero lint, 38/38 VM and 38/38 native.
+Baseline v0.5.0 retained: 4/4 independent CLI JSON payloads; 12/12 real localhost
+HTTP fixtures; 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original
+external consumer. Public Gateway 1 exact request, 12 valid response, 5 malformed;
+Gateway Bot 1 request, 5 valid/66 invalid/7 error outcomes. User paths 2,
+User decoder 20 exact/45 invalid/5 malformed/1 facade. Widget Settings
+5 valid/12 invalid paths, 13 exact/27 invalid/5 malformed bodies, 1 facade.
+Shared RestContract 10 exact envelopes, 128 decimal millisecond cases, 65
+malformed controls; real loopback TLS 47/47 and 14/14 retry decision cases.
+
+New independent external Voice Region consumer: 6/6 exact requests,
+16/16 invalid requests; 14/14 exact response projections, 49/49 invalid schema
+or policy shapes, 6/6 raw malformed/oversize controls; 6/6 synthetic facades.
+Guild read settings: independent paths 6/6 exact, 20/20 invalid;
+Vanity URL 18/18 exact, 20/20 invalid; Welcome Screen 6/6 exact,
+38/38 invalid; 8/8 raw malformed, 2/2 facades; integration adds
+3/3 duplicate-key/width controls. Component receipts predate full integration.
+
 20/20 REST ledger, 7/7 freshness harness and 12/12 protocol catalog tests;
-25/25 offline protocol categories validated.
-Independent exact official connector bytes: 12/12 pinned documentation Git blobs,
-including 10 unchanged catalog-source blobs, plus rate-limit and reference pages.
-Standard REST specification SHA-256 verified:
+25/25 offline protocol categories validated. The earlier exact official
+source-byte receipt records all pinned Git blobs and standard REST SHA256
 151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3.
-Independent canonical REST comparison: 157 paths, 250 operations, 552 schemas;
-regenerated ledger is byte-identical. See receipts/v050-pinned-reference-verification.json.
-The earlier v0.4.0 Python catalog source replay was complete with these same
-unchanged official blobs; current native replay used the offline Python catalog
-tests and the separately verified connector bytes, not a local full docs tree.
+Source pins and protocol catalog are unchanged; independently regenerated
+the updated REST ledger against that exact pinned operation inventory.
+157 paths, 250 operations, and 552 schema entries; regenerated ledger identical.
+REST progress: eight partial/mock, one route-only, 241 unimplemented, zero fully
+schema-complete and zero fresh-live at source seal. Separate success-body
+shape and non-REST denominators retained; no Voice Gateway implementation implied.
 
-REST progress: four partial/mock, one route-only, 245 unimplemented,
-zero fully schema-complete and zero fresh-live at the source seal. Shared
-metadata does not add route coverage. Separate protocol denominators unchanged.
-
-Reproduce: ./verify_release.sh; optionally supply DISCORD_V10_SPEC and
-DISCORD_DOCS_DIR for local independent exact-reference replay. All default
-network fixtures bind loopback only. No credentials, real account/guild operations,
-mutation, live WebSocket or production networking. The external version-specific
-public Gateway observation is separate from this source record.
+Reproduce: ./verify_release.sh. All default connections bind loopback only;
+optional local DISCORD_V10_SPEC and DISCORD_DOCS_DIR qualify the source pins.
+The separate version-specific external public Gateway observation is not
+inherited from earlier versions. No credentials, real account/guild operations,
+mutation, live WebSocket or production networking.
