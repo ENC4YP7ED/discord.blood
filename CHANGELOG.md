@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.10.0 — 2026-12-27
+
+- Added three typed read-only soundboard metadata routes: global/default list, guild list and single guild sound. Their two list envelopes are distinct and non-null; canonical IDs, nullable emoji fields, optional guild/creator and represented finite f64 volume in [0,1] are checked. No audio retrieval or voice session.
+- Added read-only Guild Preview projection, with twelve required fields, five nullable text fields, signed int32 counts, 29 pinned feature enum values, nested Emoji/GuildSticker projections, uniqueness and ID consistency. Pinned official docs contain additional feature names; reconciliation remains open.
+- Separate externally compiled Blood consumers and independent fixture oracles verify both model families. All previous native/VM tests and prior fixture suites retained.
+- Twenty-five partial/mock REST routes, one route-only, 224 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.9.0 — 2026-12-27
 
 - Added Application Emoji list and single-emoji typed requests and responses. The application-specific required non-null items wrapper is distinct from the nullable Guild Emoji array. Shared typed EmojiResponse and optional nested public User presence validation retained.

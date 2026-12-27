@@ -662,7 +662,7 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/preview",
       "operation_id": "get_guild_preview",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -746,14 +746,14 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/soundboard-sounds",
       "operation_id": "list_guild_soundboard_sounds",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
       "method": "GET",
       "path": "/guilds/{guild_id}/soundboard-sounds/{sound_id}",
       "operation_id": "get_guild_soundboard_sound",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -921,7 +921,7 @@
       "method": "GET",
       "path": "/soundboard-default-sounds",
       "operation_id": "get_soundboard_default_sounds",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

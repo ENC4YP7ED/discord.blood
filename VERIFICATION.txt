@@ -1,15 +1,13 @@
-discord.blood v0.9.0 — 2026-12-27 UTC
-Published base v0.8.0 commit e3769f74c48591e18889508cdaee588aa752995e,
-source SHA256 45ab30363c6725659cb9b6043cf82d57574e23a8c5c48bb4dc2e21c7c09f0c1a.
+discord.blood v0.10.0 — 2026-12-27 UTC
+Published base v0.9.0 commit 62ccabb2c86b4eb44b9f092b989ab4395d3cd520,
+source SHA256 373a8aed1d76897dca7a52dfd1360bd480eb4d5a57e688fea0ccef2f819f96a0.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
-Cloud restarted after both component archives and private toolchain had been
-sealed. Recovered exact verified archive bytes before final clean regression.
 
-Integrated checks expected from earlier working-copy replay: Blood check OK,
-zero lint, 54/54 VM and 54/54 native. Final version-specific external verification
-receipt records the actual clean-source replay. Baseline v0.8.0 retained:
+Integrated working-copy replay: Blood check OK, zero lint, 60/60 VM and
+60/60 native. Final version-specific external verification receipt records
+the actual clean-source replay. Baseline v0.9.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -29,17 +27,28 @@ Sticker Pack 5 exact/16 invalid paths, 20 exact/89 invalid single, 3 exact/7
 invalid collection, 6 malformed/6 facades. Guild Emoji 6 exact/36 invalid single,
 3 exact/4 invalid lists, 6 exact/18 refused paths, 5 raw/2 facades.
 
-New independent external Application Emoji consumer: 12/12 exact request
+Application Emoji external consumer: 12/12 exact request
 paths, 48/48 invalid; single 22/22 exact, 36/36 invalid; list wrapper 4/4 exact,
 9/9 invalid; 7/7 raw malformed/oversize controls; 9/9 exact synthetic facades.
 Guild/generic Sticker independent native-process oracle: 8/8 exact guild
 responses, 15/15 exact generic variants; guild 40/40 invalid, generic 40/40
 invalid; generic standard branch 13/13 invalid; list 2/2 exact, 6/6 invalid;
 9/9 exact and 24/24 refused paths; 5/5 raw malformed, 3/3 synthetic facades.
-Component receipts predate full integration.
+Previous component receipts predate their corresponding integration.
 
-REST progress: twenty-one partial/mock, one route-only, 228 unimplemented, zero
-fully schema-complete and zero fresh-live at source seal. 250 standard REST
+
+New independent external Soundboard consumer: 13/13 exact request paths,
+48/48 invalid; single 18/18 exact and 43/43 invalid; default array 4/4 exact
+and 8/8 invalid; guild wrapper 5/5 exact and 11/11 invalid; raw malformed
+controls 8/8; injected synthetic facades 13/13 exact. Represented f64 double
+volume and bounded/duplicate policies documented in coverage/SOUNDBOARD.md.
+New Guild Preview native decoder 6/6 exact and 48/48 invalid; separately
+compiled external consumer 6/6 exact and 50/50 negatives; request 4/4 exact
+and 6/6 invalid; raw 5/5; synthetic demo 1/1. Pinned feature enum is narrower
+than the docs; full reconciliation is deliberately not claimed.
+
+REST progress: twenty-five partial/mock, one route-only, 224 unimplemented,
+zero fully schema-complete and zero fresh-live at source seal. 250 standard REST
 operations on 157 paths; 552 schemas; source pins and 25 protocol categories
 unchanged. Separate success-body shape and non-REST denominators retained;
 no authorization/runtime claim. Source-byte proof is retained in receipts/.

@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 21,
+    "basic_mock_routes": 25,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -363,10 +363,70 @@
           "standard": 8,
           "guild": 9
         }
+      },
+      {
+        "method": "GET",
+        "path": "/soundboard-default-sounds",
+        "operation_id": "get_soundboard_default_sounds",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 8,
+        "success_body_contract": "Read-only non-null array of typed SoundboardSoundResponse; all eight fields, finite represented double volume in [0,1], nullable emoji metadata, optional creator presence, reject guild-associated entries",
+        "limitations": [
+          "synthetic injected transport only; no actual authentication or guild data",
+          "bounded typed subset, full operation-specific response/error/header and live checks outstanding",
+          "metadata only; finite precision double and bounded policy; no sound retrieval, playback, voice session or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/soundboard-sounds",
+        "operation_id": "list_guild_soundboard_sounds",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 9,
+        "success_body_contract": "Required non-null items wrapper of typed SoundboardSoundResponse; optional guild ID, when present, must equal requested guild; unique sound IDs",
+        "limitations": [
+          "synthetic injected transport only; no actual authentication or guild data",
+          "bounded typed subset, full operation-specific response/error/header and live checks outstanding",
+          "metadata only; finite precision double and bounded policy; no sound retrieval, playback, voice session or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/soundboard-sounds/{sound_id}",
+        "operation_id": "get_guild_soundboard_sound",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 8,
+        "success_body_contract": "Typed SoundboardSoundResponse including finite represented double volume in [0,1], required nullable emoji fields, optional guild/creator, exact requested sound ID and present guild ID",
+        "limitations": [
+          "synthetic injected transport only; no actual authentication or guild data",
+          "bounded typed subset, full operation-specific response/error/header and live checks outstanding",
+          "metadata only; finite precision double and bounded policy; no sound retrieval, playback, voice session or mutation"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/preview",
+        "operation_id": "get_guild_preview",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 12,
+        "success_body_contract": "Required GuildPreviewResponse fields, five nullable text, signed int32 counts, 29 pinned feature names, nested Emoji and GuildSticker, unique child IDs and nested sticker/requested guild identity",
+        "limitations": [
+          "synthetic injected transport only; no actual authentication or guild data",
+          "bounded typed subset, full operation-specific response/error/header and live checks outstanding",
+          "pinned spec enum is narrower than official docs (e.g. MORE_SOUNDBOARD); no full GuildFeatures coverage; no access/asset inference"
+        ]
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 228
+    "not_implemented_routes": 224
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -396,7 +456,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.9.0",
+  "sdk_version": "0.10.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

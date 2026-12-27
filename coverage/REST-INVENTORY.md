@@ -69,3 +69,5 @@ In v0.7.0 the standard pin is unchanged: twelve partial/mock, one route-only, 23
 In v0.8.0 the standard pin is unchanged: sixteen partial/mock, one route-only, 233 unimplemented, zero full-schema and zero fresh-live. Standard sticker pack and guild emoji projections add no asset/media access or runtime permission coverage.
 
 In v0.9.0 the standard pin is unchanged: twenty-one partial/mock, one route-only, 228 unimplemented, zero full-schema and zero fresh-live. Application Emoji and Guild/generic Sticker metadata do not authorize any asset access or mutation.
+
+In v0.10.0 the standard pin is unchanged: twenty-five partial/mock, one route-only, 224 unimplemented, zero full-schema and zero fresh-live. Soundboard metadata and Guild Preview projections add no voice, media, account or authorization coverage. Guild feature enum drift from the documentation is explicitly tracked.

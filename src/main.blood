@@ -3,7 +3,53 @@ namespace discord
 pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
         let args = std.os.args()
-        if args.len() == 1 && args[0] == "guild-sticker-response" {
+        if args.len() == 1 && args[0] == "guild-preview-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_guild_preview(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 2 && args[0] == "guild-preview-request" {
+            let id = GuildSnowflake.parse(args[1]) ?? GuildSnowflake { decimal: "" }
+            let route = guild_preview_request(id)
+            std.sys.Stdio.write_out("${std.json.encode(route)}\n")?
+        } else if args.len() == 1 && args[0] == "guild-preview-demo" {
+            provide { MockGuildPreview } {
+                let found = Client.new().guild_preview(GuildSnowflake { decimal: "42" })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "soundboard-sound-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_soundboard_sound(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 1 && args[0] == "soundboard-default-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_default_soundboard_sounds(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 2 && args[0] == "soundboard-guild-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_guild_soundboard_sounds(input,GuildSnowflake { decimal: args[1].clone() })?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 1 && args[0] == "soundboard-default-request" {
+            std.sys.Stdio.write_out("${std.json.encode(default_soundboard_sounds_request())}\n")?
+        } else if args.len() == 2 && args[0] == "soundboard-guild-request" {
+            std.sys.Stdio.write_out("${std.json.encode(guild_soundboard_sounds_request(GuildSnowflake { decimal: args[1].clone() }))}\n")?
+        } else if args.len() == 3 && args[0] == "soundboard-sound-request" {
+            std.sys.Stdio.write_out("${std.json.encode(guild_soundboard_sound_request(GuildSnowflake { decimal: args[1].clone() },(SoundSnowflake.parse(args[2]) ?? SoundSnowflake { decimal: "" })))}\n")?
+        } else if args.len() == 1 && args[0] == "soundboard-default-demo" {
+            provide { MockSoundboard } {
+                let found = Client.new().default_soundboard_sounds()?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 2 && args[0] == "soundboard-guild-demo" {
+            provide { MockSoundboard } {
+                let found = Client.new().guild_soundboard_sounds(GuildSnowflake { decimal: args[1].clone() })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 3 && args[0] == "soundboard-sound-demo" {
+            provide { MockSoundboard } {
+                let found = Client.new().guild_soundboard_sound(GuildSnowflake { decimal: args[1].clone() },(SoundSnowflake.parse(args[2]) ?? SoundSnowflake { decimal: "" }))?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "guild-sticker-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             let response = parse_guild_sticker(input)?
             std.sys.Stdio.write_out("${std.json.encode(response)}\n")?

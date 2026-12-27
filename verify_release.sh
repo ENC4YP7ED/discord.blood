@@ -14,6 +14,8 @@ sh ./verify_voice_regions.sh
 sh ./verify_read_metadata.sh
 sh ./verify_sticker_packs.sh
 sh ./verify_application_emojis.sh
+sh ./verify_soundboard.sh
+sh ./verify_guild_preview.sh
 if [ -n "${DISCORD_PUBLIC_CONSUMER_OUTPUT:-}" ]; then
     sh ./verify_public_gateway.sh "$DISCORD_PUBLIC_CONSUMER_OUTPUT"
 else
