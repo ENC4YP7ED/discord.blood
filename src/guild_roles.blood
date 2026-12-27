@@ -1,0 +1,212 @@
+namespace discord
+
+pub struct RoleSnowflake {
+    pub decimal: str
+}
+pub fn RoleSnowflake.parse(s: str) -> Option<RoleSnowflake> {
+    if !valid_user_snowflake(s) { return .None }
+    .Some(RoleSnowflake { decimal: s.clone() })
+}
+@derive(std.Json, Copy)
+pub struct GuildRoleColors {
+    pub primary_color: i64
+    pub secondary_color: Option<i64>
+    pub tertiary_color: Option<i64>
+}
+@derive(std.Json)
+pub struct GuildRoleTags {
+    pub bot_id: Option<str>
+    pub integration_id: Option<str>
+    pub subscription_listing_id: Option<str>
+}
+@derive(std.Json, Copy)
+pub struct GuildRoleTagPresence {
+    pub premium_subscriber: bool
+    pub available_for_purchase: bool
+    pub guild_connections: bool
+}
+@derive(std.Json)
+pub struct GuildRole {
+    pub id: str
+    pub name: str
+    pub permissions: str
+    pub position: i64
+    pub color: i64
+    pub colors: GuildRoleColors
+    pub hoist: bool
+    pub managed: bool
+    pub mentionable: bool
+    pub icon: Option<str>
+    pub unicode_emoji: Option<str>
+    pub tags: Option<GuildRoleTags>
+    pub flags: i64
+}
+@derive(std.Json)
+pub struct GuildRoleResponse {
+    pub role: GuildRole
+    pub tag_presence: GuildRoleTagPresence
+}
+@derive(std.Json)
+pub struct GuildRoleListResponse {
+    pub roles: Vec<GuildRole>
+    // Aligned with roles by index.
+    pub tag_presence: Vec<GuildRoleTagPresence>
+}
+pub fn guild_roles_request(id: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(id.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${id.decimal}/roles" })
+}
+pub fn guild_role_request(guild: GuildSnowflake, role: RoleSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) || !valid_user_snowflake(role.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/roles/${role.decimal}" })
+}
+priv fn role_permissions_decimal(s: str) -> bool {
+    if s.len() == 0 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < 48u8 || c > 57u8 { return false }
+    }
+    true
+}
+priv fn role_required(n: std.json.DocNode, key: str, kind: str, nullable: bool) -> bool {
+    let v = n.get(key) ?? return false
+    if v.is_null() { return nullable }
+    if kind == "str" { return v.is_str() }
+    if kind == "bool" { return v.is_bool() }
+    if kind == "id" { return v.is_str() && valid_user_snowflake(v.as_str() ?? "") }
+    if kind == "permissions" { return v.is_str() && role_permissions_decimal(v.as_str() ?? "") }
+    let i = v.as_i64() ?? -9223372036854775807i64
+    v.is_number() && i >= -2147483648i64 && i <= 2147483647i64
+}
+priv fn role_tag_id(n: std.json.DocNode, key: str) -> bool {
+    match n.get(key) {
+        .Some { value: v } => v.is_str() && valid_user_snowflake(v.as_str() ?? ""),
+        .None => true,
+    }
+}
+priv fn role_tag_flag(n: std.json.DocNode, key: str) -> bool {
+    match n.get(key) {
+        .Some { value: v } => v.is_null(),
+        .None => true,
+    }
+}
+priv fn role_tags_valid(n: std.json.DocNode) -> bool {
+    match n.get("tags") {
+        .None => true,
+        .Some { value: tags } => tags.is_object() &&
+            role_tag_id(tags,"bot_id") && role_tag_id(tags,"integration_id") &&
+            role_tag_id(tags,"subscription_listing_id") &&
+            role_tag_flag(tags,"premium_subscriber") &&
+            role_tag_flag(tags,"available_for_purchase") &&
+            role_tag_flag(tags,"guild_connections"),
+    }
+}
+priv fn role_presence(n: std.json.DocNode) -> GuildRoleTagPresence {
+    match n.get("tags") {
+        .Some { value: t } => GuildRoleTagPresence {
+            premium_subscriber: t.get("premium_subscriber").is_some(),
+            available_for_purchase: t.get("available_for_purchase").is_some(),
+            guild_connections: t.get("guild_connections").is_some(),
+        },
+        .None => GuildRoleTagPresence { premium_subscriber: false, available_for_purchase: false, guild_connections: false },
+    }
+}
+priv fn role_fields_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() { return false }
+    let c = n.get("colors") ?? return false
+    c.is_object() &&
+        role_required(c,"primary_color","i32",false) &&
+        role_required(c,"secondary_color","i32",true) &&
+        role_required(c,"tertiary_color","i32",true) &&
+        role_required(n,"id","id",false) &&
+        role_required(n,"name","str",false) &&
+        role_required(n,"permissions","permissions",false) &&
+        role_required(n,"position","i32",false) &&
+        role_required(n,"color","i32",false) &&
+        role_required(n,"hoist","bool",false) &&
+        role_required(n,"managed","bool",false) &&
+        role_required(n,"mentionable","bool",false) &&
+        role_required(n,"icon","str",true) &&
+        role_required(n,"unicode_emoji","str",true) &&
+        role_required(n,"flags","i32",false) &&
+        role_tags_valid(n)
+}
+pub fn parse_guild_role(body: str) -> Option<GuildRoleResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) || !role_fields_valid(n) { return .None }
+    .Some(GuildRoleResponse { role: doc.decode<GuildRole>()?, tag_presence: role_presence(n) })
+}
+pub fn parse_guild_roles(body: str) -> Option<GuildRoleListResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if !root.is_array() || !unique_contract_json(root,0) { return .None }
+    let presence = Vec.new<GuildRoleTagPresence>()
+    for i in 0..root.len() {
+        let n = root.at(i) ?? return .None
+        if !role_fields_valid(n) { return .None }
+        let id = (n.get("id") ?? return .None).as_str() ?? return .None
+        for j in 0..i {
+            let other = ((root.at(j) ?? return .None).get("id") ?? return .None).as_str() ?? return .None
+            if id == other { return .None }
+        }
+        presence.push(role_presence(n))
+    }
+    .Some(GuildRoleListResponse { roles: doc.decode<Vec<GuildRole>>()?, tag_presence: move presence })
+}
+
+@derive(std.Json)
+pub struct GuildRoleOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildRoleResponse>
+}
+pub fn Client.guild_role(client: Client, guild: GuildSnowflake, role: RoleSnowflake) -> GuildRoleOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildRoleOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_role_request(guild, role) ?? return GuildRoleOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_role(r.body)? {
+            .Some { value: response } => {
+                if response.role.id != role.decimal { return GuildRoleOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } }
+                return GuildRoleOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => { return GuildRoleOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } },
+        }
+    }
+    let status = classify_response(r)?
+    GuildRoleOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}
+
+@derive(std.Json)
+pub struct GuildRoleListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildRoleListResponse>
+}
+pub fn Client.guild_roles(client: Client, guild: GuildSnowflake) -> GuildRoleListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildRoleListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_roles_request(guild) ?? return GuildRoleListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_roles(r.body)? {
+            .Some { value: response } => {
+                
+                return GuildRoleListOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+            },
+            .None => { return GuildRoleListOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None } },
+        }
+    }
+    let status = classify_response(r)?
+    GuildRoleListOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}

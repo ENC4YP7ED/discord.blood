@@ -1,0 +1,14 @@
+namespace discord
+
+pub layer MockGuildRoles: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        let body = "{\"id\":\"43\",\"name\":\"fixture\",\"permissions\":\"0\",\"position\":0,\"color\":0,\"colors\":{\"primary_color\":0,\"secondary_color\":null,\"tertiary_color\":null},\"hoist\":false,\"managed\":false,\"mentionable\":false,\"icon\":null,\"unicode_emoji\":null,\"flags\":0,\"tags\":{\"premium_subscriber\":null}}"
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/roles" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${body}]" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/roles/43" || request.path == "/api/v10/guilds/42/roles/44") {
+            return RestResponse { status: 200, retry_after_ms: 0, body }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

@@ -1,0 +1,30 @@
+namespace discord
+
+test "guild role canonical route and synthetic identity guard" {
+    assert guild_role_request(GuildSnowflake { decimal: "42" }, RoleSnowflake { decimal: "43/4" }).is_none()
+    assert guild_roles_request(GuildSnowflake { decimal: "42?x=3" }).is_none()
+    provide { MockGuildRoles } {
+        let single = Client.new().guild_role(GuildSnowflake { decimal: "42" },RoleSnowflake { decimal: "43" })?
+        assert single.kind == "ok"
+        match single.response {
+            .Some { value: r } => { assert r.tag_presence.premium_subscriber
+                assert !r.tag_presence.guild_connections
+                assert r.role.permissions == "0" },
+            .None => { assert false },
+        }
+        let mismatch = Client.new().guild_role(GuildSnowflake { decimal: "42" },RoleSnowflake { decimal: "44" })?
+        assert mismatch.kind == "malformed"
+        let list = Client.new().guild_roles(GuildSnowflake { decimal: "42" })?
+        assert list.kind == "ok"
+        let denied = Client.new().guild_roles(GuildSnowflake { decimal: "45" })?
+        assert denied.kind == "stop"
+        let invalid = Client.new().guild_roles(GuildSnowflake { decimal: "42/3" })?
+        assert invalid.kind == "invalid_id"
+    }
+}
+test "guild role incomplete and list shape rejection" {
+    assert parse_guild_role("{}")?.is_none()
+    assert parse_guild_roles("[{}]")?.is_none()
+    assert parse_guild_roles("null")?.is_none()
+    assert parse_guild_roles("[]")?.is_some()
+}
