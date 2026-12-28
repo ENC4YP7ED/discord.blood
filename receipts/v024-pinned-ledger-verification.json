@@ -1,0 +1,54 @@
+{
+  "canonical_regeneration_byte_exact": true,
+  "docs_observation": {
+    "component_reference": {
+      "blob": "8d59e4e6e35c14c13568e1ab0ad91f4de5c2a1e2",
+      "path": "developers/components/reference.mdx"
+    },
+    "emoji_reference": {
+      "blob": "093d179ed3b210f59c72659861bdec54ee8d5610",
+      "path": "developers/resources/emoji.mdx"
+    },
+    "id_null_behavior": "Standard schema optional non-null snowflake; general referenced Emoji docs allow nullable id. Additive passive decoder preserves absent/explicit-null/canonical value, name required non-null and animated optional non-null Boolean.",
+    "no_new_route_credit": true,
+    "optional_fields": [
+      "id",
+      "animated"
+    ],
+    "required_fields": [
+      "name"
+    ],
+    "schema": "ComponentEmojiResponse"
+  },
+  "docs_pin": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+  "operations": 250,
+  "paths": 157,
+  "retained_prior_drifts": [
+    "Pinned GuildFeatures enum narrower than official docs",
+    "Pinned Onboarding description/emoji optionality differs from official docs",
+    "Pinned ApplicationCommand response type/default_permission differs from object docs",
+    "Branch required/media ChannelTypes enum differences explicit",
+    "Scheduled event docs optionality/entity metadata null discrepancy explicit",
+    "Scheduled event recurrence numeric/array range discrepancies explicit",
+    "Channel type16 and flags optionality differ from preview",
+    "Guild display/count optionality, feature union and locale enum differences explicit",
+    "Template snapshot icon_hash present in docs example but absent preview",
+    "Widget PNG binary framing metadata not full PNG conformance",
+    "Guild Invite display guild_id/channel optionality/null discrepancy explicit",
+    "Legacy Guild Preview pinned feature enum retained; additive scalar provenance view reconciles pinned known labels without full schema",
+    "Forum/media passive display pair shape and moderated omission rules retained",
+    "Compact Sticker Item required non-null format_type separate from legacy full sticker nullable format; standalone raw array preserves repeated order, no new route",
+    "Passive ComponentEmojiResponse partial ID optional non-null in standard schema versus nullable general referenced Emoji docs; local explicit presence compatibility only"
+  ],
+  "schemas": 552,
+  "source_pin_verified": "Full pinned official file re-fetched as base64 from repository connector, decoded and SHA256-verified; canonical ledger independently rebuilt",
+  "spec_blob": "3f9d21be45ecb2cd913d2feb15717851c7d8097a",
+  "spec_commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+  "spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "standard_spec_bytes": 1220386,
+  "states": {
+    "mock_candidate": 39,
+    "not_implemented": 210,
+    "route_constructed": 1
+  }
+}

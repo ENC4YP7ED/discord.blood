@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.24.0 — 2026-12-28
+
+- Add a standalone passive Component Emoji display projection for required non-null name, optional ID and optional animated metadata. Preserve absent/null/canonical ID presence and absent/false/true animation metadata; conservative local label length and recursive JSON limits.
+- Explicit null ID compatibility follows the general Emoji docs referenced by the component documentation; the pinned standard partial schema instead permits absent or non-null ID. Names remain opaque display labels, not a Unicode emoji grammar or asset/rendering guarantee.
+- Separately linked local consumer verifies synthetic field shapes, presence cases, omitted extras and malformed controls; existing full Emoji, onboarding, forum detail and builder behavior unchanged. No component envelope/action, reactions, real asset access, rendering or mutation.
+- REST count unchanged: thirty-nine partial/mock, one route-only, 210 unimplemented; zero fully schema-complete or fresh-live at the source seal. No public live call; second reusable local display projection tracked separately.
+
 ## v0.23.0 — 2026-12-28
 
 - Add the standalone compact Sticker Item display submodel and raw-array decoder for the three required fields, including all four documented non-null format values. Canonical decimal ID, bounded opaque Unicode label and existing recursive JSON guards; preserve order and repeated IDs.

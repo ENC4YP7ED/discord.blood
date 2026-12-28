@@ -686,7 +686,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.23.0",
+  "sdk_version": "0.24.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
@@ -720,6 +720,34 @@
         "conservative local bounds, not asserted remote maxima",
         "standalone display object/raw array only; no message envelope/operation/content/access",
         "no actual media/asset lookup/rendering, mutation, account/permissions or network"
+      ]
+    },
+    {
+      "schema": "ComponentEmojiResponse",
+      "implementation": "ComponentEmojiDisplay",
+      "status": "local_projection_fixture_verified",
+      "fields_verified": [
+        "id",
+        "name",
+        "animated"
+      ],
+      "id_presence_states": [
+        "absent",
+        "null",
+        "canonical_decimal"
+      ],
+      "animated_presence_states": [
+        "absent",
+        "false",
+        "true"
+      ],
+      "route_credit": 0,
+      "full_route_schema_credit": 0,
+      "live_verified": false,
+      "limitations": [
+        "local conservative display bounds; no emoji grammar/normalization/rendering claim",
+        "explicit nullable ID compatibility from general referenced docs; pinned standard schema accepts absent or non-null only",
+        "standalone display object only; no component envelope/action/reaction, asset/identity lookup, media/rendering, mutation, permissions or network"
       ]
     }
   ]
