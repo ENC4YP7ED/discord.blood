@@ -711,14 +711,14 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/scheduled-events",
       "operation_id": "list_guild_scheduled_events",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
       "method": "GET",
       "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}",
       "operation_id": "get_guild_scheduled_event",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

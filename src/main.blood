@@ -3,7 +3,36 @@ namespace discord
 pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
         let args = std.os.args()
-        if args.len() == 1 && args[0] == "app-command-options-response" {
+        if args.len() == 2 && args[0] == "scheduled-event-instant" {
+            std.sys.Stdio.write_out("${std.json.encode(parse_scheduled_event_instant(args[1]))}\n")?
+        } else if args.len() == 1 && args[0] == "scheduled-event-core-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_guild_scheduled_event_core(input)?)}\n")?
+        } else if args.len() == 2 && args[0] == "scheduled-event-cores-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_guild_scheduled_event_cores(input,GuildSnowflake { decimal: args[1].clone() })?)}\n")?
+        } else if args.len() == 3 && (args[0] == "scheduled-event-cores-request" || args[0] == "scheduled-event-cores-demo") {
+            let g = GuildSnowflake { decimal: args[1].clone() }
+            let count: Option<bool> = if args[2] == "true" { .Some(true) } else if args[2] == "false" { .Some(false) } else { .None }
+            if args[0] == "scheduled-event-cores-request" {
+                std.sys.Stdio.write_out("${std.json.encode(guild_scheduled_events_request(g,count))}\n")?
+            } else {
+                provide { MockGuildScheduledEvents } {
+                    std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_scheduled_event_cores(g,count)?)}\n")?
+                }
+            }
+        } else if args.len() == 4 && (args[0] == "scheduled-event-core-request" || args[0] == "scheduled-event-core-demo") {
+            let g = GuildSnowflake { decimal: args[1].clone() }
+            let e = ScheduledEventSnowflake.parse(args[2]) ?? ScheduledEventSnowflake { decimal: "" }
+            let count: Option<bool> = if args[3] == "true" { .Some(true) } else if args[3] == "false" { .Some(false) } else { .None }
+            if args[0] == "scheduled-event-core-request" {
+                std.sys.Stdio.write_out("${std.json.encode(guild_scheduled_event_request(g,e,count))}\n")?
+            } else {
+                provide { MockGuildScheduledEvents } {
+                    std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_scheduled_event_core(g,e,count)?)}\n")?
+                }
+            }
+        } else if args.len() == 1 && args[0] == "app-command-options-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_application_command_options(input)?)}\n")?
         } else if args.len() == 1 && args[0] == "app-command-details-response" {

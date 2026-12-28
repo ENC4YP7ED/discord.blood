@@ -1,13 +1,13 @@
-discord.blood v0.13.0 — 2026-12-28 UTC
-Published base v0.12.0 commit ec3495ad4e948a147772572ba6f658dbfd2140fa,
-source SHA256 a012079113781fcaf613c4cb0f2f5c9bdb855d24c4a950246e845f298510c0cc.
+discord.blood v0.14.0 — 2026-12-28 UTC
+Published base v0.13.0 commit 4cec32471bf1915e317ac40551ac5b34799bced3,
+source SHA256 f1d9059a46ff5b9add5c439bee365c1e815e4d05a0f3d67714f7db9cae278ad4.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy replay: Blood check OK, zero lint, 75/75 VM and
-75/75 native. Final version-specific external verification receipt records
-the actual clean-source replay. Baseline v0.12.0 retained:
+Integrated working-copy replay: Blood check OK, zero lint, 80/80 VM and
+80/80 native. Final version-specific external verification receipt records
+the actual clean-source replay. Baseline v0.13.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -68,7 +68,7 @@ coverage/APPLICATION-COMMAND-CORE.md. No option-tree completeness claim,
 actual command lookup, execution, registration or permission evaluation.
 
 
-New independent Application Command detailed option-tree external consumer:
+Application Command detailed option-tree external consumer:
 tree30/30 exact and 152/152 invalid; detailed response8/8 exact and 10/10
 invalid; global list5/5 exact and 7/7 invalid; guild list5/5 exact and 7/7
 invalid; raw7/7; detailed synthetic facades15/15 exact. Eleven option discriminators,
@@ -76,16 +76,24 @@ typed choices, metadata bounds and hierarchy are supported under the documented
 partial constraints. See coverage/APPLICATION-COMMAND-OPTIONS.md. Old core-only
 API exact output/refusal semantics retained and replayed.
 
-REST progress unchanged: thirty-one partial/mock, one route-only, 218
-unimplemented, zero fully schema-complete and zero fresh-live at source seal.
-250 standard REST operations on 157 paths; 552 schemas; source pins and 25 protocol
-categories unchanged. Exact rest-v10.json bytes retained. Separate success-body
-shape and non-REST denominators; no authorization/runtime claim. Source-byte proof
-is retained in receipts/.
+
+New independent Guild Scheduled Event core external consumer: timestamp
+368/368 exact and 30/30 invalid against independent Gregorian ordinal oracle;
+request paths/query36/36 exact and48/48 invalid; event core16/16 exact and
+93/93 invalid; nullable list4/4 exact and8/8 invalid; raw6/6; synthetic
+facades12/12 exact. Three documented entity variants and bounded timestamp
+metadata, explicit nonrecurring/exception/RSVP boundary and docs-vs-spec
+discrepancies. See coverage/GUILD-SCHEDULED-EVENT-CORE.md.
+
+REST progress: thirty-three partial/mock, one route-only, 216 unimplemented,
+zero fully schema-complete and zero fresh-live at source seal. 250 standard REST
+operations on 157 paths; 552 schemas; source pins and 25 protocol categories
+unchanged. Separate success-body shape and non-REST denominators retained;
+no authorization/runtime claim. Source-byte proof is retained in receipts/.
 
 Reproduce: ./verify_release.sh. All default connections bind loopback only;
 optional local DISCORD_V10_SPEC and DISCORD_DOCS_DIR qualify the source pins.
 The separate version-specific external public Gateway observation is not
 inherited from earlier versions. No credentials, real account/guild operations,
-mutation, live WebSocket, command execution/registration, media fetching or
-production networking.
+mutation, live WebSocket, event scheduling, media fetching or production
+networking.

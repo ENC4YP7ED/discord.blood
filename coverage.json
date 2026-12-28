@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 31,
+    "basic_mock_routes": 33,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -517,10 +517,40 @@
           "opaque permission decimal string; no permission evaluation, autocomplete execution, file upload/download or actual authorization; docs/spec branch required, channel enum16 and core type/default_permission differences explicit; no live qualification"
         ],
         "option_discriminators_verified": 11
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/scheduled-events",
+        "operation_id": "list_guild_scheduled_events",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 16,
+        "success_body_contract": "Typed nonrecurring stage/voice/external ScheduledEventResponse core; status/privacy/type, documented channel/location/end relationships, optional creator/user-count presence, exact bounded Gregorian timestamp projection, nullable list and unique returned event IDs, requested guild consistency; optional Boolean with_user_count query",
+        "limitations": [
+          "synthetic metadata only; no actual guild/event lookup, attendee/RSVP retrieval, auth, scheduling or mutation",
+          "non-null recurrence/RSVP and nonempty exceptions deliberately refused; documented optionality and entity-metadata null constraints differ from pinned standard response",
+          "bounded RFC3339/ISO8601 timestamp subset, not complete date/time semantics; no actual scheduling action, permission evaluation, operation-specific error/header or live qualification"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/scheduled-events/{guild_scheduled_event_id}",
+        "operation_id": "get_guild_scheduled_event",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 16,
+        "success_body_contract": "Typed nonrecurring stage/voice/external ScheduledEventResponse core; status/privacy/type, documented channel/location/end relationships, optional creator/user-count presence, exact bounded Gregorian timestamp projection, requested and returned event/guild identity; optional Boolean with_user_count query",
+        "limitations": [
+          "synthetic metadata only; no actual guild/event lookup, attendee/RSVP retrieval, auth, scheduling or mutation",
+          "non-null recurrence/RSVP and nonempty exceptions deliberately refused; documented optionality and entity-metadata null constraints differ from pinned standard response",
+          "bounded RFC3339/ISO8601 timestamp subset, not complete date/time semantics; no actual scheduling action, permission evaluation, operation-specific error/header or live qualification"
+        ]
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 218
+    "not_implemented_routes": 216
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -550,7 +580,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.13.0",
+  "sdk_version": "0.14.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

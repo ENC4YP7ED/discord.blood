@@ -20,6 +20,7 @@ sh ./verify_guild_widget.sh
 sh ./verify_guild_onboarding.sh
 sh ./verify_application_command_core.sh
 sh ./verify_application_command_options.sh
+sh ./verify_guild_scheduled_event_core.sh
 if [ -n "${DISCORD_PUBLIC_CONSUMER_OUTPUT:-}" ]; then
     sh ./verify_public_gateway.sh "$DISCORD_PUBLIC_CONSUMER_OUTPUT"
 else

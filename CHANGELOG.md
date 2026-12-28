@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.14.0 — 2026-12-28
+
+- Added two read-only Guild Scheduled Event nonrecurring core list/get routes, typed optional Boolean with_user_count, canonical guild/event IDs, nullable lists and response identity consistency. Three documented stage/voice/external entity shapes, status/privacy enums, optional creator public User metadata and aggregate counts are validated.
+- Added bounded Gregorian RFC3339/ISO8601 timestamp metadata with exact UTC seconds and nanoseconds, numerical time-zone offsets, leap/day/time bounds and end-after-start consistency. Documented schema discrepancies are explicit; non-null recurrence or RSVP and nonempty exception lists are refused instead of silently discarded.
+- Separate externally compiled Blood consumer verifies timestamp integer oracle, typed path/query and response matrix. All earlier native/VM tests and prior fixture suites retained. No actual event scheduling, joining, changes, attendee query, permission decisions or auth.
+- Thirty-three partial/mock REST routes, one route-only, 216 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.13.0 — 2026-12-28
 
 - Additive detailed Application Command metadata methods extend the same four existing global/guild list/get routes, representing all eleven option discriminators in bounded, typed root/branch/leaf hierarchy. Legacy optionless core-only API preserves its previous output and deliberate nonempty-option refusal.

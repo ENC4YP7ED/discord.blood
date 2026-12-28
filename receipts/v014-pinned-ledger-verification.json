@@ -1,0 +1,31 @@
+{
+  "canonical_regeneration_byte_exact": true,
+  "docs_pin": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+  "new_docs_observation": {
+    "guild_scheduled_event": {
+      "blob": "e1eb39aa2c87f710a0cca86abbb7635907ae2e55",
+      "docs_spec_drift": "Official docs describe optional nullable creator_id/description/image, stage/voice require null entity_metadata and external requires non-null location and end. Pinned response broader/required fields; docs-favored partial model. Exception field absent from documented event object, optional empty only; non-null recurrence or RSVP refused.",
+      "path": "developers/resources/guild-scheduled-event.mdx",
+      "timestamp_policy": "Gregorian full width 0001..9999, bounded explicit offset and fraction; conservative uppercase T/Z known offset subset. No leap seconds or unknown offsets; integer exact metadata, no scheduling."
+    }
+  },
+  "operations": 250,
+  "paths": 157,
+  "retained_prior_drifts": [
+    "Pinned GuildFeatures enum narrower than official docs",
+    "Pinned Onboarding description/emoji optionality differs from official docs",
+    "Pinned ApplicationCommand response type/default_permission differs from object docs",
+    "Branch required and media ChannelTypes enum differences explicit"
+  ],
+  "schemas": 552,
+  "source_pin_verified": "Full pinned official file re-fetched as base64 from repository connector, decoded and SHA256-verified; canonical ledger independently rebuilt",
+  "spec_blob": "3f9d21be45ecb2cd913d2feb15717851c7d8097a",
+  "spec_commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+  "spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "standard_spec_bytes": 1220386,
+  "states": {
+    "mock_candidate": 33,
+    "not_implemented": 216,
+    "route_constructed": 1
+  }
+}
