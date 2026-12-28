@@ -1,0 +1,298 @@
+namespace discord
+
+// Read-only timestamp metadata. The normalized instant is never used to
+// schedule, trigger or alter an event.
+@derive(std.Json, Copy)
+pub struct ScheduledEventInstant {
+    pub utc_seconds: i64
+    pub nanoseconds: u64
+}
+priv fn event_digits(s: str,start: u64,count: u64) -> Option<i64> {
+    if start + count > s.len() { return .None }
+    let out = 0i64
+    for i in start..start+count {
+        let c = s.byte(i)
+        if c < 48u8 || c > 57u8 { return .None }
+        out = out * 10 + (c - 48u8).to_i64()
+    }
+    .Some(out)
+}
+priv fn event_month_days(year: i64,month: i64) -> i64 {
+    if month == 2 {
+        if year % 4 == 0 && (year % 100 != 0 || year % 400 == 0) { return 29 }
+        return 28
+    }
+    if month == 4 || month == 6 || month == 9 || month == 11 { return 30 }
+    31
+}
+// Conservative RFC3339/ISO8601 subset: Gregorian 0001..9999, T,
+// upper-case Z or explicit known numeric offset, 1..9 fractional digits.
+// Leap seconds, unknown -00:00 and other ISO8601 forms are not accepted.
+pub fn parse_scheduled_event_instant(s: str) -> Option<ScheduledEventInstant> {
+    if s.len() < 20 || s.len() > 35 { return .None }
+    if s.byte(4) != 45u8 || s.byte(7) != 45u8 || s.byte(10) != 84u8 ||
+       s.byte(13) != 58u8 || s.byte(16) != 58u8 { return .None }
+    let year = event_digits(s,0,4) ?? return .None
+    let month = event_digits(s,5,2) ?? return .None
+    let day = event_digits(s,8,2) ?? return .None
+    let hour = event_digits(s,11,2) ?? return .None
+    let minute = event_digits(s,14,2) ?? return .None
+    let second = event_digits(s,17,2) ?? return .None
+    if year < 1 || month < 1 || month > 12 || day < 1 || day > event_month_days(year,month) ||
+       hour > 23 || minute > 59 || second > 59 { return .None }
+    let pos = 19u64
+    let nanos = 0u64
+    if s.byte(pos) == 46u8 {
+        pos = pos + 1
+        let digits = 0u64
+        while pos < s.len() && std.text.is_ascii_digit(s.byte(pos)) {
+            if digits == 9 { return .None }
+            nanos = nanos * 10 + (s.byte(pos) - 48u8).to_u64()
+            digits = digits + 1
+            pos = pos + 1
+        }
+        if digits == 0 { return .None }
+        while digits < 9 { nanos = nanos * 10; digits = digits + 1 }
+    }
+    if pos >= s.len() { return .None }
+    let offset = 0i64
+    let zone = s.byte(pos)
+    if zone == 90u8 {
+        if pos + 1 != s.len() { return .None }
+    } else if zone == 43u8 || zone == 45u8 {
+        if pos + 6 != s.len() || s.byte(pos+3) != 58u8 { return .None }
+        let oh = event_digits(s,pos+1,2) ?? return .None
+        let om = event_digits(s,pos+4,2) ?? return .None
+        if oh > 23 || om > 59 || (zone == 45u8 && oh == 0 && om == 0) { return .None }
+        offset = oh * 3600 + om * 60
+        if zone == 45u8 { offset = -offset }
+    } else { return .None }
+    let y = year - 1
+    let days = y * 365 + y/4 - y/100 + y/400 + day - 1
+    let m = 1i64
+    while m < month { days = days + event_month_days(year,m); m = m + 1 }
+    .Some(ScheduledEventInstant { utc_seconds: (days - 719162i64) * 86400 + hour * 3600 + minute * 60 + second - offset, nanoseconds: nanos })
+}
+priv fn event_instant_before(a: ScheduledEventInstant,b: ScheduledEventInstant) -> bool {
+    a.utc_seconds < b.utc_seconds || (a.utc_seconds == b.utc_seconds && a.nanoseconds < b.nanoseconds)
+}
+
+pub struct ScheduledEventSnowflake {
+    pub decimal: str
+}
+pub fn ScheduledEventSnowflake.parse(id: str) -> Option<ScheduledEventSnowflake> {
+    if !valid_user_snowflake(id) { return .None }
+    .Some(ScheduledEventSnowflake { decimal: id.clone() })
+}
+@derive(std.Json)
+pub struct ScheduledEventLocation {
+    pub location: str
+}
+@derive(std.Json)
+pub struct GuildScheduledEventCore {
+    pub id: str
+    pub guild_id: str
+    pub name: str
+    pub description: Option<str>
+    pub channel_id: Option<str>
+    pub creator_id: Option<str>
+    pub creator: Option<PublicUser>
+    pub image: Option<str>
+    pub scheduled_start_time: str
+    pub scheduled_end_time: Option<str>
+    pub status: u64
+    pub entity_type: u64
+    pub entity_id: Option<str>
+    pub user_count: Option<i64>
+    pub privacy_level: u64
+    pub entity_metadata: Option<ScheduledEventLocation>
+}
+@derive(std.Json, Copy)
+pub struct ScheduledEventCorePresence {
+    pub creator_id: bool
+    pub description: bool
+    pub image: bool
+    pub exceptions_empty_present: bool
+    pub rsvp_null_present: bool
+}
+@derive(std.Json)
+pub struct GuildScheduledEventCoreResponse {
+    pub event: GuildScheduledEventCore
+    pub present: ScheduledEventCorePresence
+    pub start: ScheduledEventInstant
+    pub end: Option<ScheduledEventInstant>
+    pub creator_presence: Option<PublicUserPresence>
+}
+@derive(std.Json)
+pub struct GuildScheduledEventCoreList {
+    pub events: Option<Vec<GuildScheduledEventCoreResponse>>
+}
+@derive(std.Json)
+pub struct GuildScheduledEventCoreOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildScheduledEventCoreResponse>
+}
+@derive(std.Json)
+pub struct GuildScheduledEventCoreListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildScheduledEventCoreList>
+}
+priv fn event_count_query(count: Option<bool>) -> str {
+    match count {
+        .Some { value: x } => if x { "?with_user_count=true" } else { "?with_user_count=false" },
+        .None => "",
+    }
+}
+pub fn guild_scheduled_events_request(guild: GuildSnowflake,with_user_count: Option<bool>) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/scheduled-events${event_count_query(with_user_count)}" })
+}
+pub fn guild_scheduled_event_request(guild: GuildSnowflake,event: ScheduledEventSnowflake,with_user_count: Option<bool>) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) || !valid_user_snowflake(event.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/scheduled-events/${event.decimal}${event_count_query(with_user_count)}" })
+}
+priv fn event_text_length(n: std.json.DocNode,min: u64,max: u64) -> bool {
+    let v = n.as_str() ?? return false
+    let count = command_scalar_count(v)
+    count >= min && count <= max
+}
+priv fn event_core_fields_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"guild_id","id",false) ||
+       !event_text_length(n.get("name") ?? return false,1,100) ||
+       !role_required(n,"channel_id","id",true) || !role_required(n,"entity_id","id",true) ||
+       !role_required(n,"scheduled_start_time","str",false) || !role_required(n,"scheduled_end_time","str",true) ||
+       !user_field_valid(n,"creator_id","id",false,true) || !user_field_valid(n,"image","str",false,true) {
+        return false
+    }
+    match n.get("description") {
+        .Some { value: v } => { if !v.is_null() && !event_text_length(v,1,1000) { return false } },
+        .None => {},
+    }
+    let status = (n.get("status") ?? return false).as_u64() ?? return false
+    let kind = (n.get("entity_type") ?? return false).as_u64() ?? return false
+    let privacy = (n.get("privacy_level") ?? return false).as_u64() ?? return false
+    if status < 1 || status > 4 || kind < 1 || kind > 3 || privacy != 2 { return false }
+    match n.get("user_count") {
+        .Some { value: v } => {
+            let count = v.as_i64() ?? return false
+            if count < 0 || count > 2147483647i64 { return false }
+        },
+        .None => {},
+    }
+    let channel = n.get("channel_id") ?? return false
+    let metadata = n.get("entity_metadata") ?? return false
+    let end = n.get("scheduled_end_time") ?? return false
+    // Documented field consistency rather than the broader spec variants.
+    if kind == 3 {
+        if !channel.is_null() || end.is_null() || !metadata.is_object() ||
+           !event_text_length(metadata.get("location") ?? return false,1,100) { return false }
+    } else {
+        if channel.is_null() || !metadata.is_null() { return false }
+    }
+    // This bounded core never silently ignores unsupported recurring data.
+    if !(n.get("recurrence_rule") ?? return false).is_null() { return false }
+    match n.get("guild_scheduled_event_exceptions") {
+        .Some { value: v } => { if !v.is_array() || v.len() != 0 { return false } },
+        .None => {},
+    }
+    match n.get("user_rsvp") {
+        .Some { value: v } => { if !v.is_null() { return false } },
+        .None => {},
+    }
+    true
+}
+priv fn event_core_projection(n: std.json.DocNode) -> Option<GuildScheduledEventCoreResponse> fails { std.json.Bad } {
+    if !event_core_fields_valid(n) { return .None }
+    let start = parse_scheduled_event_instant((n.get("scheduled_start_time") ?? return .None).as_str() ?? "") ?? return .None
+    let e = n.get("scheduled_end_time") ?? return .None
+    let end: Option<ScheduledEventInstant> = if e.is_null() { .None } else {
+        let value = parse_scheduled_event_instant(e.as_str() ?? "") ?? return .None
+        if !event_instant_before(start,value) { return .None }
+        .Some(value)
+    }
+    let presence: Option<PublicUserPresence> = match n.get("creator") {
+        .Some { value: u } => {
+            let projected = parse_public_user(u.encode())? ?? return .None
+            match n.get("creator_id") {
+                .Some { value: id } => {
+                    if id.is_null() || (id.as_str() ?? "") != projected.user.id { return .None }
+                },
+                .None => {},
+            }
+            .Some(projected.present)
+        },
+        .None => .None,
+    }
+    .Some(GuildScheduledEventCoreResponse {
+        event: std.json.decode<GuildScheduledEventCore>(n.encode())?,
+        present: ScheduledEventCorePresence {
+            creator_id: n.get("creator_id").is_some(), description: n.get("description").is_some(),
+            image: n.get("image").is_some(), exceptions_empty_present: n.get("guild_scheduled_event_exceptions").is_some(),
+            rsvp_null_present: n.get("user_rsvp").is_some(),
+        },
+        start, end, creator_presence: presence,
+    })
+}
+pub fn parse_guild_scheduled_event_core(body: str) -> Option<GuildScheduledEventCoreResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    event_core_projection(n)?
+}
+pub fn parse_guild_scheduled_event_cores(body: str,guild: GuildSnowflake) -> Option<GuildScheduledEventCoreList> fails { std.json.Bad } {
+    if body.len() > 65536 || !valid_user_snowflake(guild.decimal) { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if n.is_null() { return .Some(GuildScheduledEventCoreList { events: .None }) }
+    if !n.is_array() || !unique_contract_json(n,0) { return .None }
+    let values = Vec.new<GuildScheduledEventCoreResponse>()
+    for i in 0..n.len() {
+        let row = event_core_projection(n.at(i) ?? return .None)? ?? return .None
+        if row.event.guild_id != guild.decimal || !preview_id_unique(n,i,row.event.id) { return .None }
+        values.push(move row)
+    }
+    .Some(GuildScheduledEventCoreList { events: .Some(move values) })
+}
+pub fn Client.guild_scheduled_event_core(client: Client,guild: GuildSnowflake,event: ScheduledEventSnowflake,with_user_count: Option<bool>) -> GuildScheduledEventCoreOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildScheduledEventCoreOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_scheduled_event_request(guild,event,with_user_count) ?? return GuildScheduledEventCoreOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_scheduled_event_core(r.body)? {
+            .Some { value: response } => {
+                if response.event.guild_id == guild.decimal && response.event.id == event.decimal {
+                    return GuildScheduledEventCoreOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+                }
+            },
+            .None => {},
+        }
+        return GuildScheduledEventCoreOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    GuildScheduledEventCoreOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+pub fn Client.guild_scheduled_event_cores(client: Client,guild: GuildSnowflake,with_user_count: Option<bool>) -> GuildScheduledEventCoreListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildScheduledEventCoreListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_scheduled_events_request(guild,with_user_count) ?? return GuildScheduledEventCoreListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        let response = parse_guild_scheduled_event_cores(r.body,guild)?
+        if response.is_some() {
+            return GuildScheduledEventCoreListOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: move response }
+        }
+        return GuildScheduledEventCoreListOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    GuildScheduledEventCoreListOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}

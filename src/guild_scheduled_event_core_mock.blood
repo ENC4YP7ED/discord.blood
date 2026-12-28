@@ -1,0 +1,21 @@
+namespace discord
+
+pub layer MockGuildScheduledEvents: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        let one = "{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null}"
+        let two = "{\"id\":\"45\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":null,\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":\"2026-12-28T01:00:00.000000001Z\",\"status\":1,\"entity_type\":3,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":{\"location\":\"Fixture location\"},\"user_count\":1}"
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/scheduled-events" || request.path == "/api/v10/guilds/42/scheduled-events?with_user_count=true" || request.path == "/api/v10/guilds/42/scheduled-events?with_user_count=false" || request.path == "/api/v10/guilds/43/scheduled-events") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${one},${two}]" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/44/scheduled-events" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "null" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/scheduled-events/43" || request.path == "/api/v10/guilds/42/scheduled-events/43?with_user_count=true" || request.path == "/api/v10/guilds/42/scheduled-events/43?with_user_count=false" || request.path == "/api/v10/guilds/42/scheduled-events/44" || request.path == "/api/v10/guilds/43/scheduled-events/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: one.clone() }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/42/scheduled-events/45" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: two.clone() }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

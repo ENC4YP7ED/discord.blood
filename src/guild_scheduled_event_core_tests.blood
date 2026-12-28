@@ -1,0 +1,96 @@
+namespace discord
+
+test "scheduled event timestamp Gregorian and numeric offset metadata" {
+    match parse_scheduled_event_instant("1970-01-01T00:00:00Z") {
+        .Some { value: x } => { assert x.utc_seconds == 0; assert x.nanoseconds == 0 },
+        .None => { assert false },
+    }
+    match parse_scheduled_event_instant("1970-01-01T01:30:00.123456789+01:30") {
+        .Some { value: x } => { assert x.utc_seconds == 0; assert x.nanoseconds == 123456789 },
+        .None => { assert false },
+    }
+    match parse_scheduled_event_instant("1969-12-31T23:59:59.999999999Z") {
+        .Some { value: x } => { assert x.utc_seconds == -1; assert x.nanoseconds == 999999999 },
+        .None => { assert false },
+    }
+    assert parse_scheduled_event_instant("2000-02-29T00:00:00Z").is_some()
+    assert parse_scheduled_event_instant("1900-02-29T00:00:00Z").is_none()
+    assert parse_scheduled_event_instant("2026-04-31T00:00:00Z").is_none()
+    assert parse_scheduled_event_instant("2026-01-01T00:00:60Z").is_none()
+    assert parse_scheduled_event_instant("2026-01-01T00:00:00.1234567890Z").is_none()
+    assert parse_scheduled_event_instant("2026-01-01T00:00:00-00:00").is_none()
+}
+test "scheduled event read routes canonical IDs and aggregate count query" {
+    let g = GuildSnowflake { decimal: "42" }
+    let e = ScheduledEventSnowflake.parse("18446744073709551615") ?? ScheduledEventSnowflake { decimal: "" }
+    match guild_scheduled_events_request(g,.Some(true)) {
+        .Some { value: x } => { assert x.method == "GET"; assert x.path == "/api/v10/guilds/42/scheduled-events?with_user_count=true" },
+        .None => { assert false },
+    }
+    match guild_scheduled_event_request(g,e,.Some(false)) {
+        .Some { value: x } => { assert x.path == "/api/v10/guilds/42/scheduled-events/18446744073709551615?with_user_count=false" },
+        .None => { assert false },
+    }
+    assert guild_scheduled_events_request(GuildSnowflake { decimal: "04" },.None).is_none()
+    assert ScheduledEventSnowflake.parse("1/2").is_none()
+    assert guild_scheduled_event_request(g,ScheduledEventSnowflake { decimal: "18446744073709551616" },.None).is_none()
+}
+test "scheduled event core typed stage voice and external variants" {
+    match parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null}")? {
+        .Some { value: x } => {
+            assert x.event.entity_type == 1
+            assert (x.event.channel_id ?? "") == "44"
+            assert x.end.is_none()
+            assert x.present.description
+            assert x.present.exceptions_empty_present
+            assert x.creator_presence.is_none()
+        },
+        .None => { assert false },
+    }
+    match parse_guild_scheduled_event_core("{\"id\":\"45\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":null,\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":\"2026-12-28T01:00:00.000000001Z\",\"status\":1,\"entity_type\":3,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":{\"location\":\"Fixture location\"},\"user_count\":1}")? {
+        .Some { value: x } => {
+            assert x.event.entity_type == 3
+            assert x.event.channel_id.is_none()
+            assert x.event.entity_metadata.is_some()
+            match x.end {
+                .Some { value: v } => { assert v.nanoseconds == 1; assert v.utc_seconds - x.start.utc_seconds == 3600 },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    assert parse_guild_scheduled_event_core("{\"id\":\"46\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":\"2026-12-28T02:00:00+01:00\",\"status\":1,\"entity_type\":2,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null}")?.is_some()
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"channel_id\":\"44\",\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"entity_metadata\":null}")?.is_some()
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":{}}")?.is_none()
+    assert parse_guild_scheduled_event_core("{\"id\":\"45\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":null,\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":3,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":{\"location\":\"Fixture location\"},\"user_count\":1}")?.is_none()
+    assert parse_guild_scheduled_event_core("{\"id\":\"45\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":\"2026-12-28T01:00:00.000000001Z\",\"status\":1,\"entity_type\":3,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":{\"location\":\"Fixture location\"},\"user_count\":1}")?.is_none()
+    assert parse_guild_scheduled_event_core("{\"id\":\"45\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":null,\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":\"2026-12-28T01:00:00+01:00\",\"status\":1,\"entity_type\":3,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":{\"location\":\"Fixture location\"},\"user_count\":1}")?.is_none()
+}
+test "scheduled event core refuses unsupported recurrence or non-null RSVP data" {
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":{\"frequency\":2},\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null}")?.is_none()
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[{}],\"entity_metadata\":null}")?.is_none()
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null,\"user_rsvp\":{}}")?.is_none()
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null,\"user_rsvp\":null}")?.is_some()
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":\"47\",\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null,\"creator\":{\"id\":\"47\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":null}}")?.is_some()
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":\"48\",\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null,\"creator\":{\"id\":\"47\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":null}}")?.is_none()
+    assert parse_guild_scheduled_event_core("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null,\"creator\":{\"id\":\"47\",\"username\":\"fixture\",\"avatar\":null,\"discriminator\":\"0\",\"public_flags\":0,\"flags\":0,\"global_name\":null,\"primary_guild\":null}}")?.is_none()
+}
+test "scheduled event facade returns only matching synthetic identities" {
+    provide { MockGuildScheduledEvents } {
+        let c = Client.new()
+        let g = GuildSnowflake { decimal: "42" }
+        let e = ScheduledEventSnowflake { decimal: "43" }
+        assert c.guild_scheduled_event_core(g,e,.Some(true))?.kind == "ok"
+        assert c.guild_scheduled_event_cores(g,.Some(false))?.kind == "ok"
+        assert c.guild_scheduled_event_core(g,ScheduledEventSnowflake { decimal: "44" },.None)?.kind == "malformed"
+        assert c.guild_scheduled_event_core(GuildSnowflake { decimal: "43" },e,.None)?.kind == "malformed"
+        assert c.guild_scheduled_event_cores(GuildSnowflake { decimal: "43" },.None)?.kind == "malformed"
+        assert c.guild_scheduled_event_cores(GuildSnowflake { decimal: "44" },.None)?.kind == "ok"
+        let err = c.guild_scheduled_event_core(g,ScheduledEventSnowflake { decimal: "47" },.None)?
+        assert err.kind == "stop"
+        assert err.code == 50001
+        assert err.response.is_none()
+        assert c.guild_scheduled_event_core(g,ScheduledEventSnowflake { decimal: "04" },.None)?.kind == "invalid_id"
+        assert Client { api_version: 99 }.guild_scheduled_event_cores(g,.None)?.kind == "unsupported_version"
+    }
+}
