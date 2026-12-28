@@ -1,0 +1,13 @@
+Component Emoji display component checkpoint — 2026-12-28 UTC
+Base v0.23.0 public 070c9ebb209b4bf371cd3a1d622f5b45100ee371
+Exact base source SHA256 9a768124be6162daf2a914727359c2e51db378a3489d989e9ece6a86993219ff
+Pinned Blood 0.0.23 / Debian Clang 19.1.7; check OK; 0 lint findings;
+113/113 VM and 113/113 native. Separately built external consumer.
+Component Emoji display decoder and external consumer 21/21 exact each,
+40/40 invalid each; ID absent/null/value x animation absent/false/true 9/9;
+extra omission parity 1/1; raw controls 9/9 each native/external.
+Exact existing full Emoji, onboarding, forum detail and component-builder
+source bytes retained. No route, component/action/actual lookup, asset,
+rendering, mutation, network or live credit. Initial component command
+interrupted after VM/native; exact fresh recovered component run passed.
+Final source-archive replay separate.

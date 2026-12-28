@@ -1,0 +1,9 @@
+namespace component_emoji_display_consumer
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+        let result=discord.parse_component_emoji_display(input)?
+        std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+    }
+}

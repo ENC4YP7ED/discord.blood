@@ -351,6 +351,9 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
                 let found = Client.new().guild_stickers(GuildSnowflake { decimal: "42" })?
                 std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
             }
+        } else if args.len() == 1 && args[0] == "component-emoji-display" {
+            let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_component_emoji_display(input)?)}\n")?
         } else if args.len() == 1 && args[0] == "sticker-item-display" {
             let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_sticker_item_display(input)?)}\n")?

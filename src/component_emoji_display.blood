@@ -1,0 +1,37 @@
+namespace discord
+
+// Standalone passive component emoji metadata, not a component or action.
+@derive(std.Json)
+pub struct ComponentEmojiDisplay {
+    pub id: Option<str>
+    pub name: str
+    pub animated: Option<bool>
+    pub id_present: bool
+}
+pub fn parse_component_emoji_display(body:str) -> Option<ComponentEmojiDisplay> fails { std.json.Bad } {
+    if body.len()>65536 { return .None }
+    let doc=std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n=doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) { return .None }
+    let name=(n.get("name") ?? return .None).as_str() ?? return .None
+    let length=command_scalar_count(name)
+    // Local conservative label bound, not emoji grammar or rendering safety.
+    if length<1 || length>64 { return .None }
+    let id:Option<str> = match n.get("id") {
+        .None => .None,
+        .Some { value:v } => {
+            if v.is_null() {
+                .None
+            } else {
+                let text=v.as_str() ?? return .None
+                if !valid_user_snowflake(text) { return .None }
+                .Some(text.clone())
+            }
+        },
+    }
+    let animated:Option<bool> = match n.get("animated") {
+        .None => .None,
+        .Some { value:v } => .Some(v.as_bool() ?? return .None),
+    }
+    .Some(ComponentEmojiDisplay { id:move id,name:name.clone(),animated:move animated,id_present:n.get("id").is_some() })
+}

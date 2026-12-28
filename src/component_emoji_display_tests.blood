@@ -1,0 +1,35 @@
+namespace discord
+
+test "passive component emoji required name and id presence" {
+    let v=parse_component_emoji_display("{\"name\":\"😀\"}")? ?? return assert false
+    assert v.name == "😀"
+    assert !v.id_present
+    assert v.id.is_none()
+    assert v.animated.is_none()
+    let x=parse_component_emoji_display("{\"name\":\"😀\",\"id\":null,\"animated\":false}")? ?? return assert false
+    assert x.id_present
+    assert x.id.is_none()
+    assert x.animated.is_some()
+    assert !(x.animated ?? true)
+    let y=parse_component_emoji_display("{\"name\":\"fixture\",\"id\":\"42\",\"animated\":true}")? ?? return assert false
+    assert y.id_present
+    assert (y.id ?? "") == "42"
+    assert y.animated.is_some()
+    assert (y.animated ?? false)
+}
+test "passive component emoji strict field types and display limit" {
+    assert parse_component_emoji_display("{}")?.is_none()
+    assert parse_component_emoji_display("{\"name\":null}")?.is_none()
+    assert parse_component_emoji_display("{\"name\":\"\"}")?.is_none()
+    assert parse_component_emoji_display("{\"name\":\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\"}")?.is_none()
+    assert parse_component_emoji_display("{\"name\":\"😀\",\"id\":\"042\"}")?.is_none()
+    assert parse_component_emoji_display("{\"name\":\"😀\",\"animated\":null}")?.is_none()
+    assert parse_component_emoji_display("{\"name\":\"😀\",\"animated\":1}")?.is_none()
+}
+test "passive component emoji unknown metadata omitted" {
+    let v=parse_component_emoji_display("{\"name\":\"😀\",\"extra\":{\"fixture\":\"ignored\"},\"id\":\"18446744073709551615\"}")? ?? return assert false
+    assert v.id_present
+    assert (v.id ?? "") == "18446744073709551615"
+    assert v.name == "😀"
+    assert v.animated.is_none()
+}
