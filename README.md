@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.19.0 is a development preview, not a production client.**
+**v0.20.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -31,13 +31,14 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().guild_core(guild,with_counts)` | Read-only typed ordinary Guild display/capacity metadata, canonical ID, optional Boolean count query, optional/null presence, bounded feature labels and locale. No owner/member, permission or incident projection or actual lookup. |
 | `Client.new().guild_template_core(code)` | Public single-template read metadata, typed bounded code, exact returned identity, nullable fields, normalized timestamps and limited snapshot display. No privileged list, creator/role/channel snapshot reconstruction or actual lookup/import/sync. |
 | `Client.new().guild_widget_png(guild,style)` | Public Widget PNG request with five typed optional styles and separately injected binary provider. Bounded static PNG framing/CRC and twelve structural metadata fields only; no actual image retrieval, image-byte return, pixel decode or rendering. |
+| `Client.new().guild_invite_display(code,with_counts)` | Ordinary public Guild invite display metadata only: nullable channel/expiry, optional aggregate counts, internal exact code identity check without returning the invite code. No actual lookup, code discovery/join, account/target/role or permission behavior. |
 | Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
 The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).
 
 ## Measured coverage
 
-The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Thirty-eight** operations have partial request/response fixtures; **one more** has a typed request path only. The other **211** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
+The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Thirty-nine** operations have partial request/response fixtures; **one more** has a typed request path only. The other **210** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
 
 ## Reproduce
 

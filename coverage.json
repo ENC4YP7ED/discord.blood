@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 38,
+    "basic_mock_routes": 39,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -629,10 +629,25 @@
         "success_body_fields_verified": 0,
         "binary_metadata_fields_verified": 12,
         "success_body_contract": "Binary image/png response framing subset: signature, bounded IHDR/chunk length and CRC, color/depth/palette rules, consecutive IDAT, IEND; twelve derived metadata fields (not JSON response fields), separate synthetic binary transport provider. Exact media type and shared bounded JSON error outcomes"
+      },
+      {
+        "method": "GET",
+        "path": "/invites/{code}",
+        "operation_id": "invite_resolve",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "limitations": [
+          "Ordinary Guild type0 display only; DM/friend, guest, target/event/stage/role-assignment variants refused",
+          "Invite code matched internally, never returned as display; inviter/account, role and permission details not projected or evaluated",
+          "No actual invite/guild lookup, code discovery/generation/acceptance, authentication, privileges, mutation, session or full operation schema"
+        ],
+        "success_body_fields_verified": 14,
+        "success_body_contract": "Fourteen projected raw leaf fields (excluding internally validated code and derived timestamp/presence fields); optional canonical guild_id match, required nullable non-thread channel and expiry, optional nullable aggregate counts; with_counts=true requires both numeric counts"
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 211
+    "not_implemented_routes": 210
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -662,7 +677,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.19.0",
+  "sdk_version": "0.20.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

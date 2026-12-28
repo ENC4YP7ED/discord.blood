@@ -1,13 +1,13 @@
-discord.blood v0.19.0 — 2026-12-28 UTC
-Published base v0.18.0 commit 0ce3e2d7a75b4ac321622521fcd5c9798f99b93f,
-source SHA256 3a054faa7cd1cf16ad76cda195903b0b5e9000e257b9abdd412b94576e609d95.
+discord.blood v0.20.0 — 2026-12-28 UTC
+Published base v0.19.0 commit fd716e90caac71725fa8b2536a550264e03ac64a,
+source SHA256 e94669528a6d994a99288a7a753521d64c7b0953bafabea5d69b962d003f2492.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy component replay: Blood check OK, zero lint, 98/98 VM
-and 98/98 native. Final version-specific external verification receipt records
-the actual clean-source replay. Baseline v0.18.0 retained:
+Integrated working-copy component replay: Blood check OK, zero lint, 101/101
+VM and 101/101 native. Final version-specific external verification receipt
+records the actual clean-source replay. Baseline v0.19.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -124,7 +124,16 @@ one-bit byte mutations, 1/1 cap refusal, 5/5 media type refusals,
 3/3 demos. Static PNG framing and 12 derived binary metadata fields only;
 no zlib/pixel decode, binary image return, actual media or guild lookup.
 
-REST progress: thirty-eight partial/mock, one route-only, 211 unimplemented,
+v0.20 ordinary Guild Invite display: decoder32/32 exact, 136/136 invalid;
+independent facade28/28 exact, 139/139 malformed, counts true3/3 exact and
+6/6 missing/null refused, false9/9 exact. 12/12 error/version/ID outcomes,
+request18/18 exact 46/46 invalid, raw8/8, synthetic demos4/4. Code matched
+internally and not returned; no inviter or special target/event/guest/role
+variants, actual lookup or acceptance. Shared preceding template validation
+behavior retained. Stale aggregate count in TRANSPORT.md now links current
+coverage ledger; transport fixture gates unchanged.
+
+REST progress: thirty-nine partial/mock, one route-only, 210 unimplemented,
 zero fully schema-complete and zero fresh-live at source seal.
 250 standard REST operations on 157 paths; 552 schemas; source pins and 25 protocol
 categories unchanged. One exact state change in canonical rest-v10.json, no
@@ -137,4 +146,4 @@ The separate version-specific external public Gateway observation is not
 inherited from earlier versions. No credentials, real account/guild operations,
 mutation, live WebSocket, permission evaluation, hidden-channel inference,
 actual event/attendee access, template lookup/import/sync, widget image fetch,
-pixel decode or production networking.
+pixel decode, actual invite lookup/acceptance or production networking.

@@ -16,7 +16,7 @@ BLOOD=/path/to/blood BLOOD_CC=/path/to/clang ./verify_https.sh
 
 This runs earlier native/VM tests plus local actual HTTPS fixtures and independent retry-policy checks. Python 3 and the system OpenSSL CLI are required for certificate fixtures only. Certificates and keys are generated temporarily and are not distributed.
 
-Remaining before closing transport issue fully: reviewed live transport implementation with authenticated, explicit user-approved credential access, complete schema validation, response/header/deadline limits under adversarial slow streams, per-route/global bucket scheduling, cancellation, and authorized staging verification. Do not equate this local proof with live Discord support. Stable coverage remains 1/250 partial/mock routes, zero fully schema-/live-verified routes.
+Remaining before closing transport issue fully: reviewed live transport implementation with authenticated, explicit user-approved credential access, complete schema validation, response/header/deadline limits under adversarial slow streams, per-route/global bucket scheduling, cancellation, and authorized staging verification. Do not equate this local proof with live Discord support. This localhost fixture exercises one route. For SDK-wide route counts and their verification status at this revision, see the [release coverage ledger](./COVERAGE.md).
 
 References: https://docs.discord.com/developers/topics/rate-limits ; https://docs.discord.com/developers/events/gateway ; https://docs.python.org/3/library/ssl.html ; https://docs.python.org/3/library/http.client.html .
 

@@ -26,6 +26,7 @@ sh ./verify_guild_channel_core.sh
 sh ./verify_guild_core.sh
 sh ./verify_guild_template_core.sh
 sh ./verify_guild_widget_png.sh
+sh ./verify_guild_invite_display.sh
 if [ -n "${DISCORD_PUBLIC_CONSUMER_OUTPUT:-}" ]; then
     sh ./verify_public_gateway.sh "$DISCORD_PUBLIC_CONSUMER_OUTPUT"
 else

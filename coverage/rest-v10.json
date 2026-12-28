@@ -844,7 +844,7 @@
       "method": "GET",
       "path": "/invites/{code}",
       "operation_id": "invite_resolve",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

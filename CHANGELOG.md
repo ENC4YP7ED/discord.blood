@@ -2,6 +2,14 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.20.0 — 2026-12-28
+
+- Add ordinary public Guild Invite display GET, typed caller-supplied opaque path identifier and optional Boolean with_counts query, exact internal returned-code match without exposing the invite code in display metadata. Nullable channel and expiry, canonical guild identity and aggregate counts, exact timestamp normalization.
+- Conservative Guild type0 and ordinary non-thread guild-channel display subset. Guest/target/event/stage/role-assignment variants refused; no inviter or account data, link following, code discovery/generation, actual lookup, joining or privileges. Documented optional guild_id and nullable channel differ from preview.
+- Shared the previous template's path validator without changing its behavior; separate externally compiled Blood consumer verifies the exact synthetic requests, typed display/expiry/aggregate metadata, code omission, malformed shape/range and error outcomes. All prior fixture lanes are retained.
+- Replace a stale SDK-wide aggregate count in the transport documentation with a direct link to the current coverage ledger; the localhost transport evidence and limitations are unchanged.
+- Thirty-nine partial/mock REST routes, one route-only, 210 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.19.0 — 2026-12-28
 
 - Add public Guild Widget PNG read request with five typed optional style values, canonical guild ID and separately injected binary fixture response service. Preserve absent style and exact path without arbitrary query strings.
