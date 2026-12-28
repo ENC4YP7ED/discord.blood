@@ -1,13 +1,13 @@
-discord.blood v0.24.0 — 2026-12-28 UTC
-Published base v0.23.0 commit 070c9ebb209b4bf371cd3a1d622f5b45100ee371,
-source SHA256 9a768124be6162daf2a914727359c2e51db378a3489d989e9ece6a86993219ff.
+discord.blood v0.25.0 — 2026-12-28 UTC
+Published base v0.24.0 commit feb298fc765354473ea9a4be6b2b36e2d09693df,
+source SHA256 adb7f0c410e22a090f2ede60f0d1d8771d327e72ec50c0a00214c210fe750019.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy component replay: Blood check OK, zero lint, 113/113
-VM and 113/113 native. Final version-specific external verification receipt
-records the actual clean-source replay. Baseline v0.23.0 retained:
+Integrated working-copy component replay: Blood check OK, zero lint, 116/116
+VM and 116/116 native. Final version-specific external verification receipt
+records the actual clean-source replay. Baseline v0.24.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -164,6 +164,13 @@ absent/false/true9/9; extra omission parity1/1; raw controls9/9 each
 native/external. Required name, optional ID with explicit null presence,
 optional Boolean animated; conservative local label/JSON bounds. No
 component envelope/action, reaction, actual lookup or media/rendering.
+
+v0.25 standalone passive display localization: map native/external128/128
+exact each,79/79 invalid each; docs32 + pin-only2 codes checked in all three
+local field classes; null/empty distinction. Explicit locale selection125/125
+exact each,27/27 invalid each; eight raw controls for each map/selection and
+native/external. Local length bounds and exact default fallback; no full
+command grammar, account/device locale inference, command envelope or action.
 
 REST progress unchanged: thirty-nine partial/mock, one route-only, 210
 unimplemented, zero fully schema-complete and zero fresh-live at source seal.

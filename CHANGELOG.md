@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.25.0 — 2026-12-28
+
+- Add standalone passive display localization dictionary validation and explicit-locale default fallback. Exact 34-code pinned union (32 documentation labels plus ar/he standard-only), nullable versus empty raw maps, unique keys, three local name/description/choice scalar-length classes.
+- Missing/null/empty maps, absent requested key and identical localized default select the supplied default. No related-language guessing, account/device locale inference, full Unicode command grammar, sibling-name rules, command envelope, action or registration.
+- Separately linked local consumer verifies all 34 codes in each field class, bounds, presence and provenance, exact fallback and malformed controls; existing command/options, metadata and guild-locale modules unchanged.
+- REST count unchanged: thirty-nine partial/mock, one route-only, 210 unimplemented; zero fully schema-complete or fresh-live at the source seal. No public live call; third reusable local display projection tracked separately.
+
 ## v0.24.0 — 2026-12-28
 
 - Add a standalone passive Component Emoji display projection for required non-null name, optional ID and optional animated metadata. Preserve absent/null/canonical ID presence and absent/false/true animation metadata; conservative local label length and recursive JSON limits.

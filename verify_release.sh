@@ -23,6 +23,7 @@ sh ./verify_guild_widget.sh
 sh ./verify_guild_onboarding.sh
 sh ./verify_application_command_core.sh
 sh ./verify_application_command_options.sh
+sh ./verify_display_localizations.sh
 sh ./verify_guild_scheduled_event_core.sh
 sh ./verify_guild_scheduled_event_details.sh
 sh ./verify_guild_channel_core.sh

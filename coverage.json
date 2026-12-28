@@ -686,7 +686,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.24.0",
+  "sdk_version": "0.25.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
@@ -748,6 +748,43 @@
         "local conservative display bounds; no emoji grammar/normalization/rendering claim",
         "explicit nullable ID compatibility from general referenced docs; pinned standard schema accepts absent or non-null only",
         "standalone display object only; no component envelope/action/reaction, asset/identity lookup, media/rendering, mutation, permissions or network"
+      ]
+    },
+    {
+      "schema": "AvailableLocalesEnum + ApplicationCommandResponse localization dictionaries",
+      "implementation": "DisplayLocalizationMap + LocalizedDisplaySelection",
+      "status": "local_projection_fixture_verified",
+      "locale_labels": {
+        "docs_and_pin": 32,
+        "pinned_only": 2,
+        "pinned_only_codes": [
+          "ar",
+          "he"
+        ]
+      },
+      "nullable_dictionary": true,
+      "field_scalar_bounds": {
+        "name": [
+          1,
+          32
+        ],
+        "description": [
+          0,
+          100
+        ],
+        "choice_label": [
+          1,
+          100
+        ]
+      },
+      "exact_explicit_locale_default_fallback": true,
+      "route_credit": 0,
+      "full_route_schema_credit": 0,
+      "live_verified": false,
+      "limitations": [
+        "local passive scalar length and recursive JSON limits; no full Unicode naming grammar or sibling/default uniqueness",
+        "exact explicit locale only, no account/device inference or related-language guessing",
+        "standalone raw dictionary/selection, no command envelope/action/registration, permission or network"
       ]
     }
   ]
