@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 25,
+    "basic_mock_routes": 27,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -423,10 +423,40 @@
           "bounded typed subset, full operation-specific response/error/header and live checks outstanding",
           "pinned spec enum is narrower than official docs (e.g. MORE_SOUNDBOARD); no full GuildFeatures coverage; no access/asset inference"
         ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/widget.json",
+        "operation_id": "get_guild_widget",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 6,
+        "success_body_contract": "Six required WidgetResponse fields, three partial-channel and thirteen widget-member display fields including nested optional Activity, anonymized discriminator/avatar, canonical guild/channel IDs, display bounds and requested guild consistency",
+        "limitations": [
+          "synthetic metadata only; no actual widget/guild data, credentials or lookup",
+          "anonymous member labels are not UserSnowflakes, no identity correlation or monitoring",
+          "avatar URI is a conservative inert HTTPS DNS-style subset; no links followed or network trust inferred; complete operation-specific contracts and live qualification outstanding"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/onboarding",
+        "operation_id": "get_guilds_onboarding",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 5,
+        "success_body_contract": "Five required top-level fields, seven prompt fields, nested option and SettingsEmoji metadata, exact mode/type 0..1, unique canonical prompt/option/channel/role IDs, matching guild identity",
+        "limitations": [
+          "synthetic metadata only; no actual guild lookup, user onboarding, selection, role or channel grants, membership or mutation",
+          "pinned official docs favor nullable option description, optional emoji and animated versus narrower pinned OpenAPI; only bounded typed projection",
+          "complete operation-specific wire/error contract and live qualification outstanding"
+        ]
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 224
+    "not_implemented_routes": 222
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -456,7 +486,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.10.0",
+  "sdk_version": "0.11.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

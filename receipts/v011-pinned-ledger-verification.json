@@ -1,0 +1,24 @@
+{
+  "canonical_regeneration_byte_exact": true,
+  "docs_pin": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+  "new_docs_observation": {
+    "guild": {
+      "blob": "cff86ba30f928e10ef5813f609aeea0e38b1f8ce",
+      "onboarding": "official option description nullable, emoji and animated optional versus narrower pinned standard OpenAPI; docs-favored partial projection",
+      "path": "developers/resources/guild.mdx",
+      "retained_feature_enum_drift": "MORE_SOUNDBOARD documented but absent from pinned standard OpenAPI GuildFeatures; existing partial preview model refuses it",
+      "widget": "anonymized id, discriminator, avatar; member display count limit 100; guild name 2-100 characters"
+    }
+  },
+  "operations": 250,
+  "paths": 157,
+  "schemas": 552,
+  "source_pin_verified_previously": "v0.5.0 pinned byte receipt unchanged; retained exact parsed spec from that hash-qualified connector read",
+  "spec_commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+  "spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "states": {
+    "mock_candidate": 27,
+    "not_implemented": 222,
+    "route_constructed": 1
+  }
+}

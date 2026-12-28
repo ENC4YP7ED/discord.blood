@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.11.0 — 2026-12-28
+
+- Added read-only Guild Widget JSON response, distinct from Widget Settings: six required fields, partial channels, anonymized widget member labels, nullable invite/avatars, optional activity and display flags, documented count/name bounds and exact returned guild identity. No member identity resolution or link following.
+- Added read-only Guild Onboarding metadata: all five top-level and seven prompt fields, nested prompt options and emoji metadata, mode/type enums, unique canonical IDs and requested guild consistency. Explicitly document official documentation versus pinned OpenAPI nullability/optionality differences. No actual onboarding, role/channel grants, selection or membership changes.
+- Independent external Blood consumers and fixture oracles verify both model families. All previous native/VM tests and prior fixture suites are retained.
+- Twenty-seven partial/mock REST routes, one route-only, 222 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.10.0 — 2026-12-27
 
 - Added three typed read-only soundboard metadata routes: global/default list, guild list and single guild sound. Their two list envelopes are distinct and non-null; canonical IDs, nullable emoji fields, optional guild/creator and represented finite f64 volume in [0,1] are checked. No audio retrieval or voice session.

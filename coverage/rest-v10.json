@@ -641,7 +641,7 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/onboarding",
       "operation_id": "get_guilds_onboarding",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -830,7 +830,7 @@
       "method": "GET",
       "path": "/guilds/{guild_id}/widget.json",
       "operation_id": "get_guild_widget",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

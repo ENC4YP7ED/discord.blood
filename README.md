@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.10.0 is a development preview, not a production client.**
+**v0.11.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -21,13 +21,15 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().guild_stickers(id)`, `Client.new().guild_sticker(guild,sticker)`, `Client.new().sticker(id)` | Read-only typed guild and generic sticker metadata with exact standard/guild type discrimination and identity consistency. No media retrieval, rendering, purchase or changes. |
 | `Client.new().default_soundboard_sounds()`, `Client.new().guild_soundboard_sounds(guild)`, `Client.new().guild_soundboard_sound(guild,sound)` | Read-only typed sound metadata with nullable emoji, optional guild/creator, represented double volume in [0,1] and distinct non-null list envelopes. No audio or voice session. |
 | `Client.new().guild_preview(guild)` | Bounded read-only GuildPreviewResponse with nested emoji/sticker metadata and identity checks. Strict pinned feature enum is narrower than the official docs. No actual lookup. |
+| `Client.new().guild_widget(guild)` | Separate read-only widget display snapshot, including anonymous member labels, partial channels, nullable invite and bounded avatar URI metadata. No identity correlation, actual lookup or link following. |
+| `Client.new().guild_onboarding(guild)` | Typed read-only prompts, options, IDs and mode/type metadata, with explicit docs-versus-spec nullable/optional behavior. No selection, membership or grants. |
 | Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
 The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).
 
 ## Measured coverage
 
-The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Twenty-five** operations have partial request/response fixtures; **one more** has a typed request path only. The other **224** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
+The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Twenty-seven** operations have partial request/response fixtures; **one more** has a typed request path only. The other **222** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
 
 ## Reproduce
 
