@@ -1,0 +1,13 @@
+Sticker Item display component checkpoint — 2026-12-28 UTC
+Base v0.22.0 public 30e34002e6c178751c850978cbd8d2bf04cc48fc
+Exact base source SHA256 762e86d3bda878247c692efac383d630bf92c8cab21e05cf7d59e24c10251a6e
+Pinned Blood 0.0.23 / Debian Clang 19.1.7; check OK; 0 lint findings;
+110/110 VM and 110/110 native. Separately built external consumer.
+Sticker Item display decoder and external item 14/14 exact each, 44/44 invalid
+each; four documented format discriminators; raw array decoder/external 9/9
+exact each, 12/12 invalid each; ordered repeats preserved. Legacy full Sticker
+5/5 exact, compact 4/4 refused, full-format compact parity 5/5; legacy pack
+1/1 exact and 1/1 compact refused; raw controls 8/8 each item/list and
+external/native. Prior full sticker and sticker pack sources unchanged.
+No route, message envelope/access, media/asset, lookup, network or live credit.
+Component tested before integrated release metadata; final source-archive replay separate.

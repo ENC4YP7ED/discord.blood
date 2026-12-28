@@ -1,0 +1,36 @@
+namespace discord
+
+test "compact sticker item display required fields and format" {
+    let v=parse_sticker_item_display("{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":1}")? ?? return assert false
+    assert v.id == "42"
+    assert v.name == "Display item"
+    assert v.format_type == 1
+    assert parse_sticker_item_display("{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":2}")?.is_some()
+    assert parse_sticker_item_display("{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":3}")?.is_some()
+    assert parse_sticker_item_display("{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":4}")?.is_some()
+    assert parse_sticker_item_display("{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":null}")?.is_none()
+    assert parse_sticker_item_display("{\"id\":\"42\",\"name\":\"Display item\"}")?.is_none()
+    assert parse_sticker_item_display("{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":5}")?.is_none()
+    assert parse_sticker("{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":1}")?.is_none()
+}
+test "compact sticker item display bounds and omitted extras" {
+    assert parse_sticker_item_display("{\"id\":\"042\",\"name\":\"Display item\",\"format_type\":1}")?.is_none()
+    assert parse_sticker_item_display("{\"id\":\"42\",\"name\":\"\",\"format_type\":1}")?.is_none()
+    let x=parse_sticker_item_display("{\"id\":\"42\",\"name\":\"é\",\"format_type\":1,\"extra\":{\"fixture\":true}}")? ?? return assert false
+    assert x.name == "é"
+    assert x.format_type == 1
+    assert parse_sticker_item_display("{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":true}")?.is_none()
+}
+test "compact sticker item display raw array preserves repeated order" {
+    let list=parse_sticker_item_displays("[{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":1},{\"id\":\"43\",\"name\":\"Display item\",\"format_type\":4},{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":1}]")? ?? return assert false
+    assert list.len() == 3
+    assert list[0].id == "42"
+    assert list[1].id == "43"
+    assert list[1].format_type == 4
+    assert list[2].id == "42"
+    let empty=parse_sticker_item_displays("[]")? ?? return assert false
+    assert empty.len() == 0
+    assert parse_sticker_item_displays("null")?.is_none()
+    assert parse_sticker_item_displays("[{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":1},null]")?.is_none()
+    assert parse_sticker_item_displays("{\"items\":[{\"id\":\"42\",\"name\":\"Display item\",\"format_type\":1}]}")?.is_none()
+}

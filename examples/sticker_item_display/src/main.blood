@@ -1,0 +1,15 @@
+namespace sticker_item_display_consumer
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args=std.os.args()
+        let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+        if args.len()==1 && args[0]=="list" {
+            let result=discord.parse_sticker_item_displays(input)?
+            std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+        } else {
+            let result=discord.parse_sticker_item_display(input)?
+            std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+        }
+    }
+}
