@@ -175,6 +175,23 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
                 let found = Client.new().guild_widget(GuildSnowflake { decimal: args[1].clone() })?
                 std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
             }
+        } else if args.len() == 1 && args[0] == "guild-widget-png-metadata" {
+            let input = std.sys.Stdio.read_all_bytes(262145)?
+            std.sys.Stdio.write_out("${std.json.encode(inspect_widget_png(input))}\n")?
+        } else if args.len() == 3 && (args[0] == "guild-widget-png-request" || args[0] == "guild-widget-png-demo") {
+            let style = WidgetImageStyle.parse(args[2])
+            if args[2] != "none" && style.is_none() {
+                std.sys.Stdio.write_out("null\n")?
+            } else {
+                let guild = GuildSnowflake { decimal:args[1].clone() }
+                if args[0] == "guild-widget-png-request" {
+                    std.sys.Stdio.write_out("${std.json.encode(guild_widget_png_request(guild,style))}\n")?
+                } else {
+                    provide { MockWidgetPng } {
+                        std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_widget_png(guild,style)?)}\n")?
+                    }
+                }
+            }
         } else if args.len() == 1 && args[0] == "guild-template-core-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_guild_template_core(input)?)}\n")?

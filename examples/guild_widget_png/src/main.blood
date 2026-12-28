@@ -1,0 +1,38 @@
+namespace guild_widget_png_consumer
+
+// Synthetic binary response fixture only. No actual socket or image fetch.
+layer Envelope(move reply: discord.WidgetPngReply,expected: str): discord.WidgetPngTransport {
+    fn exchange(req: discord.RestRequest) -> discord.WidgetPngReply {
+        if req.method == "GET" && req.path == expected {
+            let bytes = Vec.new<u8>()
+            for b in reply.body { bytes.push(b) }
+            return discord.WidgetPngReply { status:reply.status,retry_after_ms:reply.retry_after_ms,content_type:reply.content_type.clone(),body:move bytes }
+        }
+        let bytes = std.bytes.Bytes.new()
+        bytes.push_str("{\"code\":10004,\"message\":\"Unexpected synthetic route\"}")
+        discord.WidgetPngReply { status:404,retry_after_ms:0,content_type:"application/json",body:bytes.into_vec() }
+    }
+}
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        let style_name = if args.len() > 0 { args[0].clone() } else { "none" }
+        let style = discord.WidgetImageStyle.parse(style_name)
+        let guild = discord.GuildSnowflake { decimal:"42" }
+        if style_name != "none" && style.is_none() {
+            std.sys.Stdio.write_out("null\n")?
+        } else if args.len() == 2 && args[1] == "request" {
+            std.sys.Stdio.write_out("${std.json.encode(discord.guild_widget_png_request(guild,style))}\n")?
+        } else {
+            let input = std.sys.Stdio.read_all_bytes(1048576)?.to_str()?
+            let response = std.json.decode<discord.WidgetPngReply>(input)?
+            let version = if args.len() == 2 && args[1] == "unsupported" { 9u64 } else { 10u64 }
+            let id = if args.len() == 2 && args[1] == "invalid" { "42/43" } else { "42" }
+            let expected = if style_name == "none" { "/api/v10/guilds/42/widget.png" } else { "/api/v10/guilds/42/widget.png?style=${style_name}" }
+            provide { Envelope(move response,expected) } {
+                let found = discord.Client { api_version:version }.guild_widget_png(discord.GuildSnowflake { decimal:id },style)?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        }
+    }
+}

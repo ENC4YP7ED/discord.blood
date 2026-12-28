@@ -1,0 +1,42 @@
+namespace discord
+
+test "widget PNG core binary structural metadata" {
+    let bytes = std.bytes.Bytes.from_vec(widget_png_fixture())
+    let p = inspect_widget_png(bytes) ?? return assert false
+    assert p.width == 1
+    assert p.height == 1
+    assert p.color_type == 2
+    assert p.bit_depth == 8
+    assert p.byte_length == 69
+    assert p.chunk_count == 3
+    assert p.idat_chunks == 1
+    assert p.idat_bytes == 12
+    assert p.palette_entries.is_none()
+}
+test "widget PNG corrupt and bounded raw rejection" {
+    let b = std.bytes.Bytes.from_vec(widget_png_fixture())
+    b.set(30,0u8)
+    assert inspect_widget_png(b).is_none()
+    assert inspect_widget_png(std.bytes.Bytes.new()).is_none()
+    let truncated = std.bytes.Bytes.from_vec(widget_png_fixture())
+    truncated.truncate(68)
+    assert inspect_widget_png(truncated).is_none()
+}
+test "widget PNG typed style and synthetic facade" {
+    assert WidgetImageStyle.parse("shield").is_some()
+    assert WidgetImageStyle.parse("banner4").is_some()
+    assert WidgetImageStyle.parse("banner5").is_none()
+    assert WidgetImageStyle.parse("shield&x=1").is_none()
+    let req = guild_widget_png_request(GuildSnowflake { decimal:"42" },.Some(.Banner2)) ?? return assert false
+    assert req.path == "/api/v10/guilds/42/widget.png?style=banner2"
+    assert guild_widget_png_request(GuildSnowflake { decimal:"42/43" },.None).is_none()
+    provide { MockWidgetPng } {
+        let c = Client.new()
+        let r = c.guild_widget_png(GuildSnowflake { decimal:"42" },.None)?
+        assert r.kind == "ok"
+        assert r.metadata.is_some()
+        assert c.guild_widget_png(GuildSnowflake { decimal:"42" },.Some(.Banner4))?.kind == "ok"
+        assert c.guild_widget_png(GuildSnowflake { decimal:"43" },.None)?.kind == "stop"
+        assert c.guild_widget_png(GuildSnowflake { decimal:"01" },.None)?.kind == "invalid_id"
+    }
+}

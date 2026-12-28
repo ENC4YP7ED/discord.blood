@@ -1,0 +1,170 @@
+namespace discord
+
+// Public widget image request styles. The service receives only a request
+// description and supplies bytes; it has no implemented network capability.
+@derive(Copy)
+pub enum WidgetImageStyle { Shield, Banner1, Banner2, Banner3, Banner4 }
+pub fn WidgetImageStyle.parse(s: str) -> Option<WidgetImageStyle> {
+    if s == "shield" { return .Some(.Shield) }
+    if s == "banner1" { return .Some(.Banner1) }
+    if s == "banner2" { return .Some(.Banner2) }
+    if s == "banner3" { return .Some(.Banner3) }
+    if s == "banner4" { return .Some(.Banner4) }
+    .None
+}
+priv fn widget_image_style_query(style: Option<WidgetImageStyle>) -> str {
+    match style {
+        .None => "",
+        .Some { value:s } => match s {
+            .Shield => "?style=shield",
+            .Banner1 => "?style=banner1",
+            .Banner2 => "?style=banner2",
+            .Banner3 => "?style=banner3",
+            .Banner4 => "?style=banner4",
+        },
+    }
+}
+pub fn guild_widget_png_request(guild: GuildSnowflake, style: Option<WidgetImageStyle>) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method:"GET",path:"/api/v10/guilds/${guild.decimal}/widget.png${widget_image_style_query(style)}" })
+}
+@derive(std.Json)
+pub struct WidgetPngReply {
+    pub status: u64
+    pub retry_after_ms: u64
+    pub content_type: str
+    pub body: Vec<u8>
+}
+pub service WidgetPngTransport {
+    fn exchange(request: RestRequest) -> WidgetPngReply;
+}
+
+// Structural metadata only: no pixel decode, display, embedded-text
+// interpretation or image-data return. CRC success is not image validity.
+@derive(std.Json)
+pub struct WidgetPngMetadata {
+    pub width: u64
+    pub height: u64
+    pub bit_depth: u64
+    pub color_type: u64
+    pub compression_method: u64
+    pub filter_method: u64
+    pub interlace_method: u64
+    pub byte_length: u64
+    pub chunk_count: u64
+    pub idat_chunks: u64
+    pub idat_bytes: u64
+    pub palette_entries: Option<u64>
+}
+@derive(std.Json)
+pub struct WidgetPngOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub metadata: Option<WidgetPngMetadata>
+}
+
+priv fn png_be32(b: std.bytes.Bytes, at:u64) -> u64 {
+    b.byte(at).to_u64()*16777216 + b.byte(at+1).to_u64()*65536 +
+        b.byte(at+2).to_u64()*256 + b.byte(at+3).to_u64()
+}
+priv fn png_ascii_upper(c:u8) -> bool { c >= 65u8 && c <= 90u8 }
+priv fn png_ascii_letter(c:u8) -> bool { png_ascii_upper(c) || (c >= 97u8 && c <= 122u8) }
+priv fn png_depth_valid(color:u64, depth:u64) -> bool {
+    if color == 0 { return depth == 1 || depth == 2 || depth == 4 || depth == 8 || depth == 16 }
+    if color == 3 { return depth == 1 || depth == 2 || depth == 4 || depth == 8 }
+    (color == 2 || color == 4 || color == 6) && (depth == 8 || depth == 16)
+}
+pub fn inspect_widget_png(b: std.bytes.Bytes) -> Option<WidgetPngMetadata> {
+    let n = b.len()
+    if n < 45 || n > 262144 { return .None }
+    if b.byte(0) != 137u8 || b.byte(1) != 80u8 || b.byte(2) != 78u8 || b.byte(3) != 71u8 ||
+       b.byte(4) != 13u8 || b.byte(5) != 10u8 || b.byte(6) != 26u8 || b.byte(7) != 10u8 ||
+       png_be32(b,8) != 13 || png_be32(b,12) != 0x49484452 { return .None }
+    let width = png_be32(b,16)
+    let height = png_be32(b,20)
+    let depth = b.byte(24).to_u64()
+    let color = b.byte(25).to_u64()
+    let compression = b.byte(26).to_u64()
+    let filter = b.byte(27).to_u64()
+    let interlace = b.byte(28).to_u64()
+    if width == 0 || height == 0 || width > 8192 || height > 8192 ||
+       width*height > 16777216 || !png_depth_valid(color,depth) ||
+       compression != 0 || filter != 0 || interlace > 1 { return .None }
+
+    let pos = 8u64
+    let chunks = 0u64
+    let idat_chunks = 0u64
+    let idat_bytes = 0u64
+    let ended_idat = false
+    let palette:Option<u64> = .None
+    while pos < n {
+        if n-pos < 12 || chunks >= 256 { return .None }
+        let length = png_be32(b,pos)
+        if length > n-pos-12 { return .None }
+        let kind = png_be32(b,pos+4)
+        for i in pos+4..pos+8 {
+            if !png_ascii_letter(b.byte(i)) { return .None }
+        }
+        // Reserved chunk-name bit must be clear in conforming PNG streams.
+        if !png_ascii_upper(b.byte(pos+6)) { return .None }
+        let end = pos+8+length
+        if std.hash.crc32(b.view_range(pos+4,end)).to_u64() != png_be32(b,end) { return .None }
+        chunks = chunks+1
+        if kind == 0x49484452 {
+            if chunks != 1 || length != 13 { return .None }
+        } else if kind == 0x504c5445 {
+            if palette.is_some() || idat_chunks != 0 || color == 0 || color == 4 ||
+               length == 0 || length > 768 || length % 3 != 0 { return .None }
+            let entries = length/3
+            if color == 3 {
+                let max = if depth == 1 { 2u64 } else if depth == 2 { 4u64 } else if depth == 4 { 16u64 } else { 256u64 }
+                if entries > max { return .None }
+            }
+            palette = .Some(entries)
+        } else if kind == 0x49444154 {
+            if ended_idat || (color == 3 && palette.is_none()) { return .None }
+            idat_chunks = idat_chunks+1
+            idat_bytes = idat_bytes+length
+        } else if kind == 0x49454e44 {
+            if length != 0 || end+4 != n || idat_chunks == 0 || idat_bytes == 0 { return .None }
+            return .Some(WidgetPngMetadata {
+                width,height,bit_depth:depth,color_type:color,compression_method:compression,
+                filter_method:filter,interlace_method:interlace,byte_length:n,
+                chunk_count:chunks,idat_chunks,idat_bytes,palette_entries:palette
+            })
+        } else {
+            // Unknown critical chunks and animation-specific chunks are
+            // outside this bounded static framing projection.
+            if png_ascii_upper(b.byte(pos+4)) || kind == 0x6163544c || kind == 0x6663544c || kind == 0x66644154 { return .None }
+            if idat_chunks != 0 { ended_idat = true }
+        }
+        pos = end+4
+    }
+    .None
+}
+pub fn Client.guild_widget_png(client:Client,guild:GuildSnowflake,style:Option<WidgetImageStyle>) -> WidgetPngOutcome needs { WidgetPngTransport } fails { std.json.Bad,std.Malformed } {
+    if client.api_version != API_VERSION {
+        return WidgetPngOutcome { kind:"unsupported_version",code:client.api_version,retry_after_ms:0,global:false,metadata:.None }
+    }
+    let request = guild_widget_png_request(guild,style) ?? return WidgetPngOutcome { kind:"invalid_id",code:0,retry_after_ms:0,global:false,metadata:.None }
+    let reply = WidgetPngTransport.exchange(request)
+    let status = reply.status
+    let delay = reply.retry_after_ms
+    if status == 200 {
+        if reply.content_type != "image/png" || reply.body.len() > 262144 {
+            return WidgetPngOutcome { kind:"malformed",code:0,retry_after_ms:0,global:false,metadata:.None }
+        }
+        let bytes = std.bytes.Bytes.from_vec(move reply.body)
+        let meta = inspect_widget_png(bytes)
+        if meta.is_some() { return WidgetPngOutcome { kind:"ok",code:0,retry_after_ms:0,global:false,metadata:move meta } }
+        return WidgetPngOutcome { kind:"malformed",code:0,retry_after_ms:0,global:false,metadata:.None }
+    }
+    if reply.content_type != "application/json" || reply.body.len() > 65536 {
+        return WidgetPngOutcome { kind:"malformed",code:status,retry_after_ms:0,global:false,metadata:.None }
+    }
+    let bytes = std.bytes.Bytes.from_vec(move reply.body)
+    let e = classify_response(RestResponse { status,retry_after_ms:delay,body:bytes.to_str()? })?
+    WidgetPngOutcome { kind:e.kind.clone(),code:e.code,retry_after_ms:e.retry_after_ms,global:e.global,metadata:.None }
+}

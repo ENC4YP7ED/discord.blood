@@ -1,0 +1,6 @@
+Package {
+    name: "guild_widget_png_consumer"
+    src: "src"
+    entry: "guild_widget_png_consumer.main"
+    deps: [Dep { name: "discord", source: .Path { path: "../discord" } }]
+}

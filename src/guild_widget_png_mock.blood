@@ -1,0 +1,22 @@
+namespace discord
+
+// Authored 1x1 synthetic RGB pixel, zlib-compressed independently by Python.
+// This byte fixture is not a Discord image or real-guild artifact.
+priv fn widget_png_fixture() -> Vec<u8> {
+    [137u8,80u8,78u8,71u8,13u8,10u8,26u8,10u8,0u8,0u8,0u8,13u8,73u8,72u8,68u8,82u8,0u8,0u8,0u8,1u8,0u8,0u8,0u8,1u8,8u8,2u8,0u8,0u8,0u8,144u8,119u8,83u8,222u8,0u8,0u8,0u8,12u8,73u8,68u8,65u8,84u8,120u8,156u8,99u8,16u8,84u8,50u8,6u8,0u8,0u8,174u8,0u8,103u8,21u8,30u8,161u8,95u8,0u8,0u8,0u8,0u8,73u8,69u8,78u8,68u8,174u8,66u8,96u8,130u8]
+}
+pub layer MockWidgetPng: WidgetPngTransport {
+    fn exchange(request:RestRequest) -> WidgetPngReply {
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/widget.png" ||
+            request.path == "/api/v10/guilds/42/widget.png?style=shield" ||
+            request.path == "/api/v10/guilds/42/widget.png?style=banner1" ||
+            request.path == "/api/v10/guilds/42/widget.png?style=banner2" ||
+            request.path == "/api/v10/guilds/42/widget.png?style=banner3" ||
+            request.path == "/api/v10/guilds/42/widget.png?style=banner4") {
+            return WidgetPngReply { status:200,retry_after_ms:0,content_type:"image/png",body:widget_png_fixture() }
+        }
+        let bad = std.bytes.Bytes.new()
+        bad.push_str("{\"code\":10004,\"message\":\"Synthetic unavailable widget\"}")
+        WidgetPngReply { status:404,retry_after_ms:0,content_type:"application/json",body:bad.into_vec() }
+    }
+}

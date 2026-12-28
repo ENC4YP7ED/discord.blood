@@ -1,0 +1,16 @@
+Guild Widget PNG component, v0.19.0 candidate, 2026-12-28 UTC.
+Base public v0.18.0 0ce3e2d7a75b4ac321622521fcd5c9798f99b93f,
+source SHA256 3a054faa7cd1cf16ad76cda195903b0b5e9000e257b9abdd412b94576e609d95.
+Pinned Blood 0.0.23 #304e45c1, Debian Clang 19.1.7 (3+b1).
+Working-copy component tests: check OK, zero lint, 98/98 VM and 98/98 native.
+Independent binary framing: 32/32 authored valid PNGs and 3/3 framing-only
+local bounds (dimension, exactly 256 chunks, exactly 262144 bytes).
+Both CLI/independent consumer metadata verified; 89/89 invalid in both,
+69/69 truncations, 69/69 one-bit byte mutations, 1/1 cap refusal, 5/5
+content-type refusals, 24/24 valid and 50/50 invalid request variants,
+6/6 styled facades, 5/5 error/version/ID outcomes, 6/6 full-image malformed
+octet envelopes, 3/3 demos. Augmented oracle replay passed after initial
+component test; SDK code unchanged. CRC validates corruption, not authenticity.
+Outer PNG framing only; no zlib/pixel decode or binary output, actual widget
+media or guild retrieval, account data, auth, privileges, mutation or network.
+Full integrated clean-source regression remains a separate release gate.
