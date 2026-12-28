@@ -1,0 +1,182 @@
+namespace discord
+
+// Typed recurrence and exception metadata. No iCalendar evaluation, occurrence
+// expansion, scheduling, joining, status update or attendee operations.
+@derive(std.Json, Copy)
+pub struct ScheduledRecurrenceNWeekday {
+    pub n: i64
+    pub day: u64
+}
+@derive(std.Json)
+pub struct ScheduledRecurrenceRule {
+    pub start: str
+    pub end: Option<str>
+    pub frequency: u64
+    pub interval: i64
+    pub by_weekday: Option<Vec<u64>>
+    pub by_n_weekday: Option<Vec<ScheduledRecurrenceNWeekday>>
+    pub by_month: Option<Vec<u64>>
+    pub by_month_day: Option<Vec<i64>>
+    pub by_year_day: Option<Vec<i64>>
+    pub count: Option<i64>
+}
+@derive(std.Json, Copy)
+pub struct ScheduledRecurrencePresence {
+    pub end: bool
+    pub by_year_day: bool
+    pub count: bool
+}
+@derive(std.Json)
+pub struct ScheduledRecurrenceResponse {
+    pub rule: ScheduledRecurrenceRule
+    pub present: ScheduledRecurrencePresence
+    pub start_instant: ScheduledEventInstant
+    pub end_instant: Option<ScheduledEventInstant>
+}
+@derive(std.Json)
+pub struct ScheduledEventException {
+    pub event_id: str
+    pub event_exception_id: str
+    pub scheduled_start_time: Option<str>
+    pub scheduled_end_time: Option<str>
+    pub is_canceled: bool
+}
+@derive(std.Json)
+pub struct ScheduledEventExceptionResponse {
+    pub exception: ScheduledEventException
+    pub start: Option<ScheduledEventInstant>
+    pub end: Option<ScheduledEventInstant>
+}
+
+// Validate nullable integer lists without interpreting recurrence semantics.
+// -1 is the conservative month-day sentinel from the pinned input schema;
+// year-day bounds follow the documented read shape (1..364).
+priv fn recurrence_int_list_valid(n: std.json.DocNode,min: i64,max: i64,cap: u64,negative_last: bool) -> bool {
+    if n.is_null() { return true }
+    if !n.is_array() || n.len() > cap { return false }
+    for i in 0..n.len() {
+        let v = (n.at(i) ?? return false).as_i64() ?? return false
+        if !(v >= min && v <= max) && !(negative_last && v == -1) { return false }
+        for j in 0..i {
+            if ((n.at(j) ?? return false).as_i64() ?? -9223372036854775807i64) == v { return false }
+        }
+    }
+    true
+}
+priv fn recurrence_n_weekday_valid(n: std.json.DocNode) -> bool {
+    if n.is_null() { return true }
+    if !n.is_array() || n.len() > 7 { return false }
+    for i in 0..n.len() {
+        let row = n.at(i) ?? return false
+        if !row.is_object() { return false }
+        let nth = (row.get("n") ?? return false).as_i64() ?? return false
+        let day = (row.get("day") ?? return false).as_u64() ?? return false
+        if nth < 1 || nth > 5 || day > 6 { return false }
+        for j in 0..i {
+            let prev = n.at(j) ?? return false
+            let pn = (prev.get("n") ?? return false).as_i64() ?? return false
+            let pd = (prev.get("day") ?? return false).as_u64() ?? return false
+            if pn == nth && pd == day { return false }
+        }
+    }
+    true
+}
+priv fn recurrence_fields_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() || !role_required(n,"start","str",false) || !user_field_valid(n,"end","str",false,true) { return false }
+    let frequency = (n.get("frequency") ?? return false).as_u64() ?? return false
+    let interval = (n.get("interval") ?? return false).as_i64() ?? return false
+    if frequency > 3 || interval < 1 || interval > 2147483647i64 { return false }
+    if !recurrence_int_list_valid(n.get("by_weekday") ?? return false,0,6,7,false) ||
+       !recurrence_n_weekday_valid(n.get("by_n_weekday") ?? return false) ||
+       !recurrence_int_list_valid(n.get("by_month") ?? return false,1,12,12,false) ||
+       !recurrence_int_list_valid(n.get("by_month_day") ?? return false,1,31,32,true) { return false }
+    match n.get("by_year_day") {
+        .Some { value: v } => { if !recurrence_int_list_valid(v,1,364,128,false) { return false } },
+        .None => {},
+    }
+    match n.get("count") {
+        .Some { value: v } => {
+            if !v.is_null() {
+                let x = v.as_i64() ?? return false
+                if x < 1 || x > 2147483647i64 { return false }
+            }
+        },
+        .None => {},
+    }
+    // Read projection deliberately does not enforce write-side recurrence
+    // combinations or calculate an occurrence from these numeric fields.
+    true
+}
+priv fn recurrence_projection(n: std.json.DocNode) -> Option<ScheduledRecurrenceResponse> fails { std.json.Bad } {
+    if !recurrence_fields_valid(n) { return .None }
+    let start = parse_scheduled_event_instant((n.get("start") ?? return .None).as_str() ?? "") ?? return .None
+    let end: Option<ScheduledEventInstant> = match n.get("end") {
+        .Some { value: v } => {
+            if v.is_null() { .None } else {
+                let finish = parse_scheduled_event_instant(v.as_str() ?? "") ?? return .None
+                if event_instant_before(finish,start) { return .None }
+                .Some(finish)
+            }
+        },
+        .None => .None,
+    }
+    .Some(ScheduledRecurrenceResponse {
+        rule: std.json.decode<ScheduledRecurrenceRule>(n.encode())?,
+        present: ScheduledRecurrencePresence {
+            end: n.get("end").is_some(), by_year_day: n.get("by_year_day").is_some(), count: n.get("count").is_some(),
+        },
+        start_instant: start, end_instant: end,
+    })
+}
+pub fn parse_scheduled_event_recurrence(body: str) -> Option<ScheduledRecurrenceResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth:16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    recurrence_projection(n)?
+}
+priv fn exception_projection(n: std.json.DocNode) -> Option<ScheduledEventExceptionResponse> fails { std.json.Bad } {
+    if !n.is_object() || !role_required(n,"event_id","id",false) || !role_required(n,"event_exception_id","id",false) ||
+       !role_required(n,"scheduled_start_time","str",true) || !role_required(n,"scheduled_end_time","str",true) ||
+       !role_required(n,"is_canceled","bool",false) { return .None }
+    let s = n.get("scheduled_start_time") ?? return .None
+    let e = n.get("scheduled_end_time") ?? return .None
+    let start: Option<ScheduledEventInstant> = if s.is_null() { .None } else {
+        .Some(parse_scheduled_event_instant(s.as_str() ?? "") ?? return .None)
+    }
+    let end: Option<ScheduledEventInstant> = if e.is_null() { .None } else {
+        .Some(parse_scheduled_event_instant(e.as_str() ?? "") ?? return .None)
+    }
+    match start {
+        .Some { value: x } => {
+            match end {
+                .Some { value: y } => { if !event_instant_before(x,y) { return .None } },
+                .None => {},
+            }
+        },
+        .None => {},
+    }
+    .Some(ScheduledEventExceptionResponse {
+        exception: std.json.decode<ScheduledEventException>(n.encode())?, start, end,
+    })
+}
+pub fn parse_scheduled_event_exception(body: str) -> Option<ScheduledEventExceptionResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth:16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    exception_projection(n)?
+}
+priv fn exception_list_projection(n: std.json.DocNode,event_id: str) -> Option<Vec<ScheduledEventExceptionResponse>> fails { std.json.Bad } {
+    if !n.is_array() || n.len() > 128 { return .None }
+    let out = Vec.new<ScheduledEventExceptionResponse>()
+    for i in 0..n.len() {
+        let row = exception_projection(n.at(i) ?? return .None)? ?? return .None
+        if row.exception.event_id != event_id { return .None }
+        for j in 0..out.len() {
+            if out[j].exception.event_exception_id == row.exception.event_exception_id { return .None }
+        }
+        out.push(move row)
+    }
+    .Some(move out)
+}

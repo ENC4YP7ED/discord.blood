@@ -1,0 +1,107 @@
+namespace discord
+
+// Additive typed details API. The nonrecurring core-only API retains its
+// old output shape and deliberate refusal of recurrence/exception data.
+@derive(std.Json)
+pub struct GuildScheduledEventDetails {
+    pub core: GuildScheduledEventCoreResponse
+    pub recurrence: Option<ScheduledRecurrenceResponse>
+    pub exceptions: Option<Vec<ScheduledEventExceptionResponse>>
+}
+@derive(std.Json)
+pub struct GuildScheduledEventDetailsList {
+    pub events: Option<Vec<GuildScheduledEventDetails>>
+}
+@derive(std.Json)
+pub struct GuildScheduledEventDetailsOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildScheduledEventDetails>
+}
+@derive(std.Json)
+pub struct GuildScheduledEventDetailsListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildScheduledEventDetailsList>
+}
+priv fn event_details_projection(n: std.json.DocNode) -> Option<GuildScheduledEventDetails> fails { std.json.Bad } {
+    if !event_fields_valid(n) { return .None }
+    let rec = n.get("recurrence_rule") ?? return .None
+    let recurrence: Option<ScheduledRecurrenceResponse> = if rec.is_null() {
+        .None
+    } else {
+        .Some(recurrence_projection(rec)? ?? return .None)
+    }
+    let event_id = (n.get("id") ?? return .None).as_str() ?? return .None
+    let exceptions: Option<Vec<ScheduledEventExceptionResponse>> = match n.get("guild_scheduled_event_exceptions") {
+        .Some { value: arr } => {
+            let values = exception_list_projection(arr,event_id)? ?? return .None
+            if values.len() > 0 && recurrence.is_none() { return .None }
+            .Some(move values)
+        },
+        .None => .None,
+    }
+    let core = event_common_projection(n)? ?? return .None
+    .Some(GuildScheduledEventDetails { core: move core, recurrence: move recurrence, exceptions: move exceptions })
+}
+pub fn parse_guild_scheduled_event_details(body: str) -> Option<GuildScheduledEventDetails> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth:16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    event_details_projection(n)?
+}
+pub fn parse_guild_scheduled_event_details_list(body: str,guild: GuildSnowflake) -> Option<GuildScheduledEventDetailsList> fails { std.json.Bad } {
+    if body.len() > 65536 || !valid_user_snowflake(guild.decimal) { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth:16, surrogates: .Reject })?
+    let n = doc.root()
+    if n.is_null() { return .Some(GuildScheduledEventDetailsList { events: .None }) }
+    if !n.is_array() || !unique_contract_json(n,0) { return .None }
+    let values = Vec.new<GuildScheduledEventDetails>()
+    for i in 0..n.len() {
+        let row = event_details_projection(n.at(i) ?? return .None)? ?? return .None
+        if row.core.event.guild_id != guild.decimal || !preview_id_unique(n,i,row.core.event.id) { return .None }
+        values.push(move row)
+    }
+    .Some(GuildScheduledEventDetailsList { events: .Some(move values) })
+}
+pub fn Client.guild_scheduled_event_details(client: Client,guild: GuildSnowflake,event: ScheduledEventSnowflake,with_user_count: Option<bool>) -> GuildScheduledEventDetailsOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildScheduledEventDetailsOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_scheduled_event_request(guild,event,with_user_count) ?? return GuildScheduledEventDetailsOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_scheduled_event_details(r.body)? {
+            .Some { value: response } => {
+                if response.core.event.guild_id == guild.decimal && response.core.event.id == event.decimal {
+                    return GuildScheduledEventDetailsOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+                }
+            },
+            .None => {},
+        }
+        return GuildScheduledEventDetailsOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    GuildScheduledEventDetailsOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+pub fn Client.guild_scheduled_event_details_list(client: Client,guild: GuildSnowflake,with_user_count: Option<bool>) -> GuildScheduledEventDetailsListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildScheduledEventDetailsListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_scheduled_events_request(guild,with_user_count) ?? return GuildScheduledEventDetailsListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        let response = parse_guild_scheduled_event_details_list(r.body,guild)?
+        if response.is_some() {
+            return GuildScheduledEventDetailsListOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: move response }
+        }
+        return GuildScheduledEventDetailsListOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    GuildScheduledEventDetailsListOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}

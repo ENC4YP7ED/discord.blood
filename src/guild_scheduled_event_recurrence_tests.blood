@@ -1,0 +1,100 @@
+namespace discord
+
+test "recurrence metadata preserves required nullable arrays and optional presence" {
+    match parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null}")? {
+        .Some { value: x } => {
+            assert x.rule.frequency == 2
+            assert x.rule.interval == 2
+            assert x.rule.by_weekday.is_some()
+            assert x.rule.by_n_weekday.is_none()
+            assert x.rule.end.is_none()
+            assert !x.present.end
+            assert !x.present.count
+        },
+        .None => { assert false },
+    }
+    match parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null,\"end\":null,\"by_year_day\":[],\"count\":null}")? {
+        .Some { value: x } => {
+            assert x.present.end && x.present.by_year_day && x.present.count
+            assert x.rule.end.is_none()
+            assert x.rule.by_year_day.is_some()
+        },
+        .None => { assert false },
+    }
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":0,\"interval\":2,\"by_weekday\":null,\"by_n_weekday\":null,\"by_month\":[1],\"by_month_day\":[-1]}")?.is_some()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":1,\"interval\":2,\"by_weekday\":null,\"by_n_weekday\":[{\"n\":5,\"day\":6}],\"by_month\":null,\"by_month_day\":null}")?.is_some()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":3,\"interval\":1,\"by_weekday\":[0,1,2,3,4,5,6],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null}")?.is_some()
+}
+test "recurrence metadata rejects malformed enum range and timestamp shapes" {
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":4,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":0,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0,0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":[{\"n\":0,\"day\":0}],\"by_month\":null,\"by_month_day\":null}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":[13],\"by_month_day\":null}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":[0]}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null,\"by_year_day\":[365]}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null,\"count\":-1}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null,\"end\":\"2026-12-28T00:59:59+01:00\"}")?.is_none()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null,\"end\":\"2026-12-28T01:00:00+01:00\"}")?.is_some()
+    assert parse_scheduled_event_recurrence("{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null}")?.is_none()
+}
+test "event exceptions validate typed timestamps cancellation and identity" {
+    match parse_scheduled_event_exception("{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":false}")? {
+        .Some { value: x } => {
+            assert x.exception.event_id == "43"
+            assert x.exception.event_exception_id == "47"
+            assert !x.exception.is_canceled
+            match x.start {
+                .Some { value: y } => { assert y.nanoseconds == 1 },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    assert parse_scheduled_event_exception("{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":null,\"scheduled_end_time\":null,\"is_canceled\":true}")?.is_some()
+    assert parse_scheduled_event_exception("{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+01:00\",\"is_canceled\":false}")?.is_none()
+    assert parse_scheduled_event_exception("{\"event_id\":\"01\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":false}")?.is_none()
+    assert parse_scheduled_event_exception("{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":null}")?.is_none()
+}
+test "event details retain recurrence exceptions without changing core API" {
+    let source = "{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null},\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":false}],\"entity_metadata\":null}"
+    assert parse_guild_scheduled_event_core(source)?.is_none()
+    match parse_guild_scheduled_event_details(source)? {
+        .Some { value: x } => {
+            assert x.core.event.id == "43"
+            assert !x.core.present.exceptions_empty_present
+            assert x.recurrence.is_some()
+            assert x.exceptions.is_some()
+        },
+        .None => { assert false },
+    }
+    match parse_guild_scheduled_event_details("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[],\"entity_metadata\":null}")? {
+        .Some { value: x } => {
+            assert x.recurrence.is_none()
+            assert x.exceptions.is_some()
+            assert x.core.present.exceptions_empty_present
+        },
+        .None => { assert false },
+    }
+    assert parse_guild_scheduled_event_details("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null},\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[{\"event_id\":\"44\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":false}],\"entity_metadata\":null}")?.is_none()
+    assert parse_guild_scheduled_event_details("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null},\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":false},{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":false}],\"entity_metadata\":null}")?.is_none()
+    assert parse_guild_scheduled_event_details("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":null,\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":false}],\"entity_metadata\":null}")?.is_none()
+    assert parse_guild_scheduled_event_details("{\"id\":\"43\",\"guild_id\":\"42\",\"name\":\"Fixture event\",\"description\":null,\"channel_id\":\"44\",\"creator_id\":null,\"image\":null,\"scheduled_start_time\":\"2026-12-28T00:00:00Z\",\"scheduled_end_time\":null,\"status\":1,\"entity_type\":1,\"entity_id\":null,\"recurrence_rule\":{\"start\":\"2026-12-28T00:00:00Z\",\"frequency\":2,\"interval\":2,\"by_weekday\":[0],\"by_n_weekday\":null,\"by_month\":null,\"by_month_day\":null},\"privacy_level\":2,\"guild_scheduled_event_exceptions\":[{\"event_id\":\"43\",\"event_exception_id\":\"47\",\"scheduled_start_time\":\"2027-01-11T00:00:00.000000001Z\",\"scheduled_end_time\":\"2027-01-11T01:00:00+00:00\",\"is_canceled\":false}],\"entity_metadata\":null,\"user_rsvp\":{}}")?.is_none()
+}
+test "event details synthetic facades enforce matching guild and event only" {
+    provide { MockGuildScheduledEventDetails } {
+        let c = Client.new()
+        let g = GuildSnowflake { decimal: "42" }
+        let e = ScheduledEventSnowflake { decimal: "43" }
+        assert c.guild_scheduled_event_details(g,e,.Some(true))?.kind == "ok"
+        assert c.guild_scheduled_event_details_list(g,.Some(false))?.kind == "ok"
+        assert c.guild_scheduled_event_details(g,ScheduledEventSnowflake { decimal: "44" },.None)?.kind == "malformed"
+        assert c.guild_scheduled_event_details(GuildSnowflake { decimal: "43" },e,.None)?.kind == "malformed"
+        assert c.guild_scheduled_event_details_list(GuildSnowflake { decimal: "43" },.None)?.kind == "malformed"
+        assert c.guild_scheduled_event_details_list(GuildSnowflake { decimal: "44" },.None)?.kind == "ok"
+        let err = c.guild_scheduled_event_details(g,ScheduledEventSnowflake { decimal: "47" },.None)?
+        assert err.kind == "stop"
+        assert err.response.is_none()
+        assert c.guild_scheduled_event_details(g,ScheduledEventSnowflake { decimal: "04" },.None)?.kind == "invalid_id"
+    }
+}

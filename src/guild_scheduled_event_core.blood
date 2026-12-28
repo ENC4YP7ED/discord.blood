@@ -162,7 +162,7 @@ priv fn event_text_length(n: std.json.DocNode,min: u64,max: u64) -> bool {
     let count = command_scalar_count(v)
     count >= min && count <= max
 }
-priv fn event_core_fields_valid(n: std.json.DocNode) -> bool {
+priv fn event_fields_valid(n: std.json.DocNode) -> bool {
     if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"guild_id","id",false) ||
        !event_text_length(n.get("name") ?? return false,1,100) ||
        !role_required(n,"channel_id","id",true) || !role_required(n,"entity_id","id",true) ||
@@ -195,20 +195,27 @@ priv fn event_core_fields_valid(n: std.json.DocNode) -> bool {
     } else {
         if channel.is_null() || !metadata.is_null() { return false }
     }
-    // This bounded core never silently ignores unsupported recurring data.
-    if !(n.get("recurrence_rule") ?? return false).is_null() { return false }
-    match n.get("guild_scheduled_event_exceptions") {
-        .Some { value: v } => { if !v.is_array() || v.len() != 0 { return false } },
-        .None => {},
-    }
     match n.get("user_rsvp") {
         .Some { value: v } => { if !v.is_null() { return false } },
         .None => {},
     }
     true
 }
+priv fn event_core_fields_valid(n: std.json.DocNode) -> bool {
+    if !event_fields_valid(n) { return false }
+    // This bounded core never silently ignores unsupported recurring data.
+    if !(n.get("recurrence_rule") ?? return false).is_null() { return false }
+    match n.get("guild_scheduled_event_exceptions") {
+        .Some { value: v } => { if !v.is_array() || v.len() != 0 { return false } },
+        .None => {},
+    }
+    true
+}
 priv fn event_core_projection(n: std.json.DocNode) -> Option<GuildScheduledEventCoreResponse> fails { std.json.Bad } {
     if !event_core_fields_valid(n) { return .None }
+    event_common_projection(n)?
+}
+priv fn event_common_projection(n: std.json.DocNode) -> Option<GuildScheduledEventCoreResponse> fails { std.json.Bad } {
     let start = parse_scheduled_event_instant((n.get("scheduled_start_time") ?? return .None).as_str() ?? "") ?? return .None
     let e = n.get("scheduled_end_time") ?? return .None
     let end: Option<ScheduledEventInstant> = if e.is_null() { .None } else {
@@ -229,11 +236,15 @@ priv fn event_core_projection(n: std.json.DocNode) -> Option<GuildScheduledEvent
         },
         .None => .None,
     }
+    let exceptions_empty_present = match n.get("guild_scheduled_event_exceptions") {
+        .Some { value: arr } => arr.is_array() && arr.len() == 0,
+        .None => false,
+    }
     .Some(GuildScheduledEventCoreResponse {
         event: std.json.decode<GuildScheduledEventCore>(n.encode())?,
         present: ScheduledEventCorePresence {
             creator_id: n.get("creator_id").is_some(), description: n.get("description").is_some(),
-            image: n.get("image").is_some(), exceptions_empty_present: n.get("guild_scheduled_event_exceptions").is_some(),
+            image: n.get("image").is_some(), exceptions_empty_present: exceptions_empty_present,
             rsvp_null_present: n.get("user_rsvp").is_some(),
         },
         start, end, creator_presence: presence,
