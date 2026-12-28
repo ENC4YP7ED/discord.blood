@@ -1,0 +1,24 @@
+namespace discord
+
+pub layer MockApplicationCommandCore: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        let public_core = "{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[]}"
+        let guild_core = "{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[],\"guild_id\":\"44\"}"
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/commands" || request.path == "/api/v10/applications/42/commands?with_localizations=true" || request.path == "/api/v10/applications/42/commands?with_localizations=false" || request.path == "/api/v10/applications/44/commands") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${public_core}]" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/applications/45/commands" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "null" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/guilds/44/commands" || request.path == "/api/v10/applications/42/guilds/44/commands?with_localizations=true" || request.path == "/api/v10/applications/42/guilds/44/commands?with_localizations=false" || request.path == "/api/v10/applications/42/guilds/45/commands") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${guild_core}]" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/commands/43" || request.path == "/api/v10/applications/42/commands/44" || request.path == "/api/v10/applications/44/commands/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: public_core.clone() }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/guilds/44/commands/43" || request.path == "/api/v10/applications/42/guilds/44/commands/44" || request.path == "/api/v10/applications/42/guilds/45/commands/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: guild_core.clone() }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

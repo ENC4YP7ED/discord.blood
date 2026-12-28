@@ -1,0 +1,257 @@
+namespace discord
+
+// Typed, read-only application command metadata. Nonempty option trees
+// are deliberately unsupported in this initial core projection.
+pub struct ApplicationCommandSnowflake {
+    pub decimal: str
+}
+pub fn ApplicationCommandSnowflake.parse(id: str) -> Option<ApplicationCommandSnowflake> {
+    if !valid_user_snowflake(id) { return .None }
+    .Some(ApplicationCommandSnowflake { decimal: id.clone() })
+}
+@derive(std.Json)
+pub struct ApplicationCommandCore {
+    pub id: str
+    pub application_id: str
+    pub version: str
+    pub default_member_permissions: Option<str>
+    pub type: u64
+    pub name: str
+    pub name_localized: Option<str>
+    pub name_localizations: Option<std.Map<str,str>>
+    pub description: str
+    pub description_localized: Option<str>
+    pub description_localizations: Option<std.Map<str,str>>
+    pub guild_id: Option<str>
+    pub dm_permission: Option<bool>
+    pub default_permission: Option<bool>
+    pub contexts: Option<Vec<u64>>
+    pub integration_types: Option<Vec<u64>>
+    pub nsfw: Option<bool>
+    pub handler: Option<u64>
+}
+@derive(std.Json, Copy)
+pub struct ApplicationCommandCorePresence {
+    pub name_localizations: bool
+    pub description_localizations: bool
+    pub default_permission: bool
+    pub contexts: bool
+    pub options_empty_present: bool
+}
+@derive(std.Json)
+pub struct ApplicationCommandCoreResponse {
+    pub command: ApplicationCommandCore
+    pub present: ApplicationCommandCorePresence
+}
+@derive(std.Json)
+pub struct ApplicationCommandCoreList {
+    pub commands: Option<Vec<ApplicationCommandCoreResponse>>
+}
+@derive(std.Json)
+pub struct ApplicationCommandCoreOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<ApplicationCommandCoreResponse>
+}
+@derive(std.Json)
+pub struct ApplicationCommandCoreListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<ApplicationCommandCoreList>
+}
+
+priv fn command_list_query(with_localizations: Option<bool>) -> str {
+    match with_localizations {
+        .Some { value: x } => if x { "?with_localizations=true" } else { "?with_localizations=false" },
+        .None => "",
+    }
+}
+pub fn application_commands_request(app: ApplicationSnowflake, with_localizations: Option<bool>) -> Option<RestRequest> {
+    if !valid_user_snowflake(app.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/applications/${app.decimal}/commands${command_list_query(with_localizations)}" })
+}
+pub fn application_command_request(app: ApplicationSnowflake, command: ApplicationCommandSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(app.decimal) || !valid_user_snowflake(command.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/applications/${app.decimal}/commands/${command.decimal}" })
+}
+pub fn guild_application_commands_request(app: ApplicationSnowflake, guild: GuildSnowflake, with_localizations: Option<bool>) -> Option<RestRequest> {
+    if !valid_user_snowflake(app.decimal) || !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/applications/${app.decimal}/guilds/${guild.decimal}/commands${command_list_query(with_localizations)}" })
+}
+pub fn guild_application_command_request(app: ApplicationSnowflake, guild: GuildSnowflake, command: ApplicationCommandSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(app.decimal) || !valid_user_snowflake(guild.decimal) || !valid_user_snowflake(command.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/applications/${app.decimal}/guilds/${guild.decimal}/commands/${command.decimal}" })
+}
+
+priv fn command_scalar_count(value: str) -> u64 {
+    let count = 0u64
+    for i in 0..value.len() {
+        let c = value.byte(i)
+        if c < 128u8 || c >= 192u8 { count = count + 1 }
+    }
+    count
+}
+priv fn command_core_enum_list(n: std.json.DocNode, key: str, max: u64, nullable: bool) -> bool {
+    match n.get(key) {
+        .None => true,
+        .Some { value: v } => {
+            if v.is_null() { return nullable }
+            if !v.is_array() || v.len() > max + 1 { return false }
+            for i in 0..v.len() {
+                let x = (v.at(i) ?? return false).as_u64() ?? return false
+                if x > max { return false }
+                for j in 0..i {
+                    if ((v.at(j) ?? return false).as_u64() ?? return false) == x { return false }
+                }
+            }
+            true
+        },
+    }
+}
+priv fn command_core_fields_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"application_id","id",false) ||
+       !role_required(n,"version","id",false) || !role_required(n,"default_member_permissions","permissions",true) ||
+       !role_required(n,"name","str",false) || !role_required(n,"description","str",false) { return false }
+    let kind = (n.get("type") ?? return false).as_u64() ?? return false
+    if kind < 1 || kind > 4 { return false }
+    let name_count = command_scalar_count((n.get("name") ?? return false).as_str() ?? "")
+    let desc_count = command_scalar_count((n.get("description") ?? return false).as_str() ?? "")
+    if name_count < 1 || name_count > 32 { return false }
+    if kind == 2 || kind == 3 {
+        if desc_count != 0 { return false }
+    } else {
+        if desc_count < 1 || desc_count > 100 { return false }
+    }
+    if !user_field_valid(n,"guild_id","id",false,false) ||
+       !user_field_valid(n,"name_localized","str",false,false) ||
+       !user_field_valid(n,"description_localized","str",false,false) ||
+       !localization_map_valid(n,"name_localizations") ||
+       !localization_map_valid(n,"description_localizations") ||
+       !user_field_valid(n,"dm_permission","bool",false,false) ||
+       !user_field_valid(n,"default_permission","bool",false,true) ||
+       !user_field_valid(n,"nsfw","bool",false,false) ||
+       !command_core_enum_list(n,"contexts",2,true) ||
+       !command_core_enum_list(n,"integration_types",1,false) { return false }
+    match n.get("options") {
+        .Some { value: opts } => {
+            // Do not mistake a dropped option tree for a complete command.
+            if kind != 1 || !opts.is_array() || opts.len() != 0 { return false }
+        },
+        .None => {},
+    }
+    match n.get("handler") {
+        .Some { value: h } => {
+            let handler = h.as_u64() ?? return false
+            if kind != 4 || (handler != 1 && handler != 2) { return false }
+        },
+        .None => {},
+    }
+    true
+}
+priv fn command_core_projection(n: std.json.DocNode) -> Option<ApplicationCommandCoreResponse> fails { std.json.Bad } {
+    if !command_core_fields_valid(n) { return .None }
+    .Some(ApplicationCommandCoreResponse {
+        command: std.json.decode<ApplicationCommandCore>(n.encode())?,
+        present: ApplicationCommandCorePresence {
+            name_localizations: n.get("name_localizations").is_some(),
+            description_localizations: n.get("description_localizations").is_some(),
+            default_permission: n.get("default_permission").is_some(),
+            contexts: n.get("contexts").is_some(),
+            options_empty_present: n.get("options").is_some(),
+        },
+    })
+}
+pub fn parse_application_command_core(body: str) -> Option<ApplicationCommandCoreResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    command_core_projection(n)?
+}
+priv fn command_scope_matches(c: ApplicationCommandCore, app: str, guild: Option<str>) -> bool {
+    if c.application_id != app { return false }
+    match c.guild_id {
+        .Some { value: g } => guild.is_some() && g == (guild ?? ""),
+        .None => true,
+    }
+}
+pub fn parse_application_command_cores(body: str, app: ApplicationSnowflake, guild: Option<GuildSnowflake>) -> Option<ApplicationCommandCoreList> fails { std.json.Bad } {
+    if body.len() > 65536 || !valid_user_snowflake(app.decimal) { return .None }
+    let scope: Option<str> = match guild {
+        .Some { value: g } => {
+            if !valid_user_snowflake(g.decimal) { return .None }
+            .Some(g.decimal.clone())
+        },
+        .None => .None,
+    }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if n.is_null() { return .Some(ApplicationCommandCoreList { commands: .None }) }
+    if !n.is_array() || !unique_contract_json(n,0) { return .None }
+    let values = Vec.new<ApplicationCommandCoreResponse>()
+    for i in 0..n.len() {
+        let row = n.at(i) ?? return .None
+        let projected = command_core_projection(row)? ?? return .None
+        if !command_scope_matches(projected.command,app.decimal,scope) || !preview_id_unique(n,i,projected.command.id) { return .None }
+        values.push(move projected)
+    }
+    .Some(ApplicationCommandCoreList { commands: .Some(move values) })
+}
+priv fn command_core_outcome(r: RestResponse,app: str,guild: Option<str>,id: str) -> ApplicationCommandCoreOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        match parse_application_command_core(r.body)? {
+            .Some { value: response } => {
+                if response.command.id == id && command_scope_matches(response.command,app,guild) {
+                    return ApplicationCommandCoreOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+                }
+            },
+            .None => {},
+        }
+        return ApplicationCommandCoreOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    ApplicationCommandCoreOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+priv fn command_core_list_outcome(r: RestResponse,app: ApplicationSnowflake,guild: Option<GuildSnowflake>) -> ApplicationCommandCoreListOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        let response = parse_application_command_cores(r.body,app,guild)?
+        if response.is_some() {
+            return ApplicationCommandCoreListOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: move response }
+        }
+        return ApplicationCommandCoreListOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    ApplicationCommandCoreListOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+pub fn Client.application_command_core(client: Client,app: ApplicationSnowflake,id: ApplicationCommandSnowflake) -> ApplicationCommandCoreOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationCommandCoreOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = application_command_request(app,id) ?? return ApplicationCommandCoreOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    command_core_outcome(RestTransport.exchange(request),app.decimal,.None,id.decimal)?
+}
+pub fn Client.guild_application_command_core(client: Client,app: ApplicationSnowflake,guild: GuildSnowflake,id: ApplicationCommandSnowflake) -> ApplicationCommandCoreOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationCommandCoreOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_application_command_request(app,guild,id) ?? return ApplicationCommandCoreOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    command_core_outcome(RestTransport.exchange(request),app.decimal,.Some(guild.decimal.clone()),id.decimal)?
+}
+pub fn Client.application_command_cores(client: Client,app: ApplicationSnowflake,with_localizations: Option<bool>) -> ApplicationCommandCoreListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationCommandCoreListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = application_commands_request(app,with_localizations) ?? return ApplicationCommandCoreListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    command_core_list_outcome(RestTransport.exchange(request),app,.None)?
+}
+pub fn Client.guild_application_command_cores(client: Client,app: ApplicationSnowflake,guild: GuildSnowflake,with_localizations: Option<bool>) -> ApplicationCommandCoreListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationCommandCoreListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_application_commands_request(app,guild,with_localizations) ?? return ApplicationCommandCoreListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    command_core_list_outcome(RestTransport.exchange(request),app,.Some(GuildSnowflake { decimal: guild.decimal.clone() }))?
+}

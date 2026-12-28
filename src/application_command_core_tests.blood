@@ -1,0 +1,97 @@
+namespace discord
+
+test "application command core exact global and guild routes" {
+    let a = ApplicationSnowflake { decimal: "42" }
+    let g = GuildSnowflake { decimal: "44" }
+    let c = ApplicationCommandSnowflake.parse("43") ?? ApplicationCommandSnowflake { decimal: "" }
+    match application_commands_request(a,.Some(true)) {
+        .Some { value: x } => { assert x.method == "GET"; assert x.path == "/api/v10/applications/42/commands?with_localizations=true" },
+        .None => { assert false },
+    }
+    match guild_application_commands_request(a,g,.Some(false)) {
+        .Some { value: x } => { assert x.path == "/api/v10/applications/42/guilds/44/commands?with_localizations=false" },
+        .None => { assert false },
+    }
+    match application_command_request(a,c) {
+        .Some { value: x } => { assert x.path == "/api/v10/applications/42/commands/43" },
+        .None => { assert false },
+    }
+    match guild_application_command_request(a,g,c) {
+        .Some { value: x } => { assert x.path == "/api/v10/applications/42/guilds/44/commands/43" },
+        .None => { assert false },
+    }
+    assert ApplicationCommandSnowflake.parse("01").is_none()
+    assert application_command_request(a,ApplicationCommandSnowflake { decimal: "1/2" }).is_none()
+    assert guild_application_commands_request(a,GuildSnowflake { decimal: "04" },.None).is_none()
+}
+test "command core validates metadata and refuses nonempty option trees" {
+    match parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[]}")? {
+        .Some { value: x } => {
+            assert x.command.id == "43"
+            assert x.command.type == 1
+            assert x.command.default_member_permissions.is_none()
+            assert x.present.options_empty_present
+            assert !x.present.name_localizations
+        },
+        .None => { assert false },
+    }
+    assert parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":2,\"name\":\"fixture\",\"description\":\"\"}")?.is_some()
+    assert parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":4,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"handler\":2}")?.is_some()
+    assert parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[{\"type\":3,\"name\":\"fixture\",\"description\":\"Fixture\"}]}")?.is_none()
+    assert parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":null}")?.is_none()
+    assert parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":2,\"name\":\"fixture\",\"description\":\"still nonempty\"}")?.is_none()
+    assert parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[],\"handler\":2}")?.is_none()
+    assert parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[],\"contexts\":[0,0]}")?.is_none()
+    match parse_application_command_core("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[],\"name_localizations\":null,\"contexts\":null,\"default_permission\":null}")? {
+        .Some { value: x } => {
+            assert x.present.name_localizations
+            assert x.present.contexts
+            assert x.present.default_permission
+            assert x.command.name_localizations.is_none()
+            assert x.command.contexts.is_none()
+        },
+        .None => { assert false },
+    }
+}
+test "command core nullable collections enforce application and present guild scope" {
+    let a = ApplicationSnowflake { decimal: "42" }
+    let g = GuildSnowflake { decimal: "44" }
+    let one = "{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[]}"
+    let two = "{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[],\"guild_id\":\"44\"}"
+    match parse_application_command_cores("null",a,.None)? {
+        .Some { value: x } => { assert x.commands.is_none() },
+        .None => { assert false },
+    }
+    match parse_application_command_cores("[]",a,.None)? {
+        .Some { value: x } => { assert x.commands.is_some(); assert (x.commands ?? Vec.new<ApplicationCommandCoreResponse>()).len() == 0 },
+        .None => { assert false },
+    }
+    assert parse_application_command_cores("[${one}]",a,.None)?.is_some()
+    assert parse_application_command_cores("[${two}]",a,.Some(g))?.is_some()
+    assert parse_application_command_cores("[${two}]",a,.None)?.is_none()
+    assert parse_application_command_cores("[${two}]",a,.Some(GuildSnowflake { decimal: "45" }))?.is_none()
+    assert parse_application_command_cores("[${one}]",ApplicationSnowflake { decimal: "44" },.None)?.is_none()
+    assert parse_application_command_cores("[${one},${one}]",a,.None)?.is_none()
+}
+test "command core synthetic facades check response identity only" {
+    provide { MockApplicationCommandCore } {
+        let c = Client.new()
+        let a = ApplicationSnowflake { decimal: "42" }
+        let g = GuildSnowflake { decimal: "44" }
+        let id = ApplicationCommandSnowflake { decimal: "43" }
+        assert c.application_command_cores(a,.Some(true))?.kind == "ok"
+        assert c.guild_application_command_cores(a,g,.Some(false))?.kind == "ok"
+        assert c.application_command_core(a,id)?.kind == "ok"
+        assert c.guild_application_command_core(a,g,id)?.kind == "ok"
+        assert c.application_command_core(a,ApplicationCommandSnowflake { decimal: "44" })?.kind == "malformed"
+        assert c.guild_application_command_core(a,GuildSnowflake { decimal: "45" },id)?.kind == "malformed"
+        assert c.application_command_cores(ApplicationSnowflake { decimal: "44" },.None)?.kind == "malformed"
+        assert c.application_command_cores(ApplicationSnowflake { decimal: "45" },.None)?.kind == "ok"
+        let err = c.application_command_core(a,ApplicationCommandSnowflake { decimal: "45" })?
+        assert err.kind == "stop"
+        assert err.code == 50001
+        assert err.response.is_none()
+        assert c.application_command_core(a,ApplicationCommandSnowflake { decimal: "04" })?.kind == "invalid_id"
+        assert Client { api_version: 99 }.application_command_cores(a,.None)?.kind == "unsupported_version"
+    }
+}
