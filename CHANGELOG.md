@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.23.0 — 2026-12-28
+
+- Add the standalone compact Sticker Item display submodel and raw-array decoder for the three required fields, including all four documented non-null format values. Canonical decimal ID, bounded opaque Unicode label and existing recursive JSON guards; preserve order and repeated IDs.
+- The separate locally linked consumer tests the compact model and arrays against independent synthetic valid/invalid fixtures, while the full Sticker and Sticker Pack models and existing gates are unchanged.
+- Track the reusable local display projection separately, not as a message envelope/operation, new REST route, complete-schema coverage, asset lookup, media bytes/rendering, mutation or permission behavior.
+- REST count unchanged: thirty-nine partial/mock, one route-only, 210 unimplemented; zero fully schema-complete or fresh-live at the source seal. No public live call for this reviewed offline increment.
+
 ## v0.22.0 — 2026-12-28
 
 - Add a separate bounded scalar Guild Preview display projection and synthetic facade on the existing GET route, retaining the original strict response API and its exact tests.

@@ -1,13 +1,13 @@
-discord.blood v0.22.0 — 2026-12-28 UTC
-Published base v0.21.0 commit 10728094544b015dc8566d895b9025de1d1c8eaa,
-source SHA256 09d8213a6f3b8c6e89ed5cc2b14fcacfcca0dfe7d3973a103e2dfc6b3924b1de.
+discord.blood v0.23.0 — 2026-12-28 UTC
+Published base v0.22.0 commit 30e34002e6c178751c850978cbd8d2bf04cc48fc,
+source SHA256 762e86d3bda878247c692efac383d630bf92c8cab21e05cf7d59e24c10251a6e.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy component replay: Blood check OK, zero lint, 107/107
-VM and 107/107 native. Final version-specific external verification receipt
-records the actual clean-source replay. Baseline v0.21.0 retained:
+Integrated working-copy component replay: Blood check OK, zero lint, 110/110
+VM and 110/110 native. Final version-specific external verification receipt
+records the actual clean-source replay. Baseline v0.22.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -149,6 +149,14 @@ rejects, nested unprojected parity1/1, error/version/id4/4, one unchanged
 request path, raw8/8, demos3/3. Required array/object shape only; nested
 contents and identities never projected. Feature labels report opaque
 source provenance only. No actual lookup or permission/action inference.
+
+v0.23 standalone compact Sticker Item display: decoder and external item
+14/14 exact each, 44/44 invalid each; four documented format discriminators;
+raw array decoder/external9/9 exact each, 12/12 invalid each; ordered repeats
+preserved. Legacy full Sticker5/5 exact, compact4/4 refused, full-format
+compact parity5/5; legacy pack1/1 exact and1/1 compact refused; raw controls
+8/8 each item/list and external/native. Three required typed display fields
+only. No message envelope/operation/data, asset lookup/media or rendering.
 
 REST progress unchanged: thirty-nine partial/mock, one route-only, 210
 unimplemented, zero fully schema-complete and zero fresh-live at source seal.

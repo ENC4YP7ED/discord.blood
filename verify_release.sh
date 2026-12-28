@@ -13,6 +13,7 @@ sh ./verify_rest_contract.sh
 sh ./verify_voice_regions.sh
 sh ./verify_read_metadata.sh
 sh ./verify_sticker_packs.sh
+sh ./verify_sticker_item_display.sh
 sh ./verify_application_emojis.sh
 sh ./verify_soundboard.sh
 sh ./verify_guild_preview.sh

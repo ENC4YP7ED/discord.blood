@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.22.0 is a development preview, not a production client.**
+**v0.23.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -19,6 +19,7 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().guild_emojis(id)`, `Client.new().guild_emoji(guild,emoji)` | Typed read-only emoji responses with canonical role IDs, flags and optional public-user metadata. Preserve null versus empty list; no actual guild lookup or asset access. |
 | `Client.new().application_emojis(id)`, `Client.new().application_emoji(id,emoji)` | Read-only application-specific required non-null items wrapper and shared typed EmojiResponse, optional public User and canonical app/emoji IDs. No upload or app/account access. |
 | `Client.new().guild_stickers(id)`, `Client.new().guild_sticker(guild,sticker)`, `Client.new().sticker(id)` | Read-only typed guild and generic sticker metadata with exact standard/guild type discrimination and identity consistency. No media retrieval, rendering, purchase or changes. |
+| `parse_sticker_item_display(body)`, `parse_sticker_item_displays(body)` | Standalone compact three-field display submodel and bounded raw array; four non-null format discriminators, order and repeated IDs preserved. No message envelope/operation, media rendering or asset lookup. No additional REST route. |
 | `Client.new().default_soundboard_sounds()`, `Client.new().guild_soundboard_sounds(guild)`, `Client.new().guild_soundboard_sound(guild,sound)` | Read-only typed sound metadata with nullable emoji, optional guild/creator, represented double volume in [0,1] and distinct non-null list envelopes. No audio or voice session. |
 | `Client.new().guild_preview(guild)` | Bounded read-only GuildPreviewResponse with nested emoji/sticker metadata and identity checks. Strict pinned feature enum is narrower than the official docs. No actual lookup. |
 | `Client.new().guild_preview_display(guild)` | Additive scalar display view of the same Guild Preview route, optional nullable home_header, bounded counts and opaque pinned docs/spec/unknown feature provenance; no nested emoji/sticker contents or identities projected. Legacy strict decoder unchanged. No actual lookup or permission inference. |

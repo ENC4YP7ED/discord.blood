@@ -686,7 +686,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.22.0",
+  "sdk_version": "0.23.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
@@ -700,5 +700,27 @@
     "status_specific_coverage": "shared header/error fixture implementation; no additional route schema or live credit",
     "production_bucket_scheduler": false,
     "fixture_live_authorization": false
-  }
+  },
+  "standalone_display_models": [
+    {
+      "schema": "MessageStickerItemResponse",
+      "implementation": "StickerItemDisplay",
+      "status": "local_projection_fixture_verified",
+      "fields_verified": [
+        "id",
+        "name",
+        "format_type"
+      ],
+      "format_discriminators": 4,
+      "raw_array_preserves_order_and_repeats": true,
+      "route_credit": 0,
+      "full_route_schema_credit": 0,
+      "live_verified": false,
+      "limitations": [
+        "conservative local bounds, not asserted remote maxima",
+        "standalone display object/raw array only; no message envelope/operation/content/access",
+        "no actual media/asset lookup/rendering, mutation, account/permissions or network"
+      ]
+    }
+  ]
 }
