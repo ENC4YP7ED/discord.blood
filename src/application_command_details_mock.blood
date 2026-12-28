@@ -1,0 +1,24 @@
+namespace discord
+
+pub layer MockApplicationCommandDetails: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        let global_fixture = "{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[{\"type\":2,\"name\":\"group\",\"description\":\"Synthetic group\",\"options\":[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]}]}]}"
+        let guild_fixture = "{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[{\"type\":2,\"name\":\"group\",\"description\":\"Synthetic group\",\"options\":[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]}]}],\"guild_id\":\"44\"}"
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/commands" || request.path == "/api/v10/applications/42/commands?with_localizations=true" || request.path == "/api/v10/applications/42/commands?with_localizations=false" || request.path == "/api/v10/applications/44/commands") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${global_fixture}]" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/applications/45/commands" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "null" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/guilds/44/commands" || request.path == "/api/v10/applications/42/guilds/44/commands?with_localizations=true" || request.path == "/api/v10/applications/42/guilds/44/commands?with_localizations=false" || request.path == "/api/v10/applications/42/guilds/45/commands") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${guild_fixture}]" }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/commands/43" || request.path == "/api/v10/applications/42/commands/44" || request.path == "/api/v10/applications/44/commands/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: global_fixture.clone() }
+        }
+        if request.method == "GET" && (request.path == "/api/v10/applications/42/guilds/44/commands/43" || request.path == "/api/v10/applications/42/guilds/44/commands/44" || request.path == "/api/v10/applications/42/guilds/45/commands/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: guild_fixture.clone() }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

@@ -1,0 +1,133 @@
+namespace discord
+
+test "command option trees project all eleven discriminators" {
+    match parse_application_command_options("[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":4,\"name\":\"integer\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Min\",\"value\":-9007199254740991},{\"name\":\"Max\",\"value\":9007199254740991}],\"min_value\":-9007199254740991,\"max_value\":9007199254740991},{\"type\":5,\"name\":\"flag\",\"description\":\"Synthetic option\"},{\"type\":6,\"name\":\"user\",\"description\":\"Synthetic option\"},{\"type\":7,\"name\":\"channel\",\"description\":\"Synthetic option\",\"channel_types\":[0,1,2,3,4,5,10,11,12,13,14,15,16]},{\"type\":8,\"name\":\"role\",\"description\":\"Synthetic option\"},{\"type\":9,\"name\":\"mentionable\",\"description\":\"Synthetic option\"},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992},{\"type\":11,\"name\":\"attachment\",\"description\":\"Synthetic option\",\"file_types\":[\"image\",\"video\",\"audio\",\".PDF\",\".tar.gz\"]}]")? {
+        .Some { value: rows } => {
+            assert rows.len() == 9
+            assert rows[0].kind == "leaf"
+            match rows[0].leaf {
+                .Some { value: item } => {
+                    assert item.common.option.type == 3
+                    assert (item.min_length ?? -1i64) == 0
+                    assert item.choices.is_some()
+                    assert item.min_integer.is_none()
+                    assert rows[8].leaf.is_some()
+                },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    match parse_application_command_options("[{\"type\":2,\"name\":\"group\",\"description\":\"Synthetic group\",\"options\":[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]}]},{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]}]")? {
+        .Some { value: rows } => {
+            assert rows.len() == 2
+            assert rows[0].group.is_some()
+            assert rows[0].leaf.is_none()
+            assert rows[1].subcommand.is_some()
+            assert rows[1].group.is_none()
+        },
+        .None => { assert false },
+    }
+}
+test "command option trees preserve typed choice values and presence" {
+    let first = "[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":4,\"name\":\"integer\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Min\",\"value\":-9007199254740991},{\"name\":\"Max\",\"value\":9007199254740991}],\"min_value\":-9007199254740991,\"max_value\":9007199254740991},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]"
+    match parse_application_command_options(first)? {
+        .Some { value: rows } => {
+            match rows[0].leaf {
+                .Some { value: item } => {
+                    match item.choices {
+                        .Some { value: c } => {
+                            assert (c[0].string_value ?? "") == "fixture"
+                            assert c[0].integer_value.is_none()
+                            assert c[0].number_value.is_none()
+                            assert c[0].name_localizations_present
+                        },
+                        .None => { assert false },
+                    }
+                },
+                .None => { assert false },
+            }
+            match rows[1].leaf {
+                .Some { value: item } => {
+                    assert (item.min_integer ?? 0i64) == -9007199254740991i64
+                    assert (item.max_integer ?? 0i64) == 9007199254740991i64
+                },
+                .None => { assert false },
+            }
+            match rows[2].leaf {
+                .Some { value: item } => {
+                    match item.choices {
+                        .Some { value: c } => {
+                            assert (c[0].number_value ?? 0.0) == 0.125
+                            assert c[0].integer_value.is_none()
+                        },
+                        .None => { assert false },
+                    }
+                },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+}
+test "command option trees reject variant mixing order and bounds" {
+    assert parse_application_command_options("[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]},{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":2,\"name\":\"group\",\"description\":\"Synthetic group\",\"options\":[{\"type\":2,\"name\":\"group\",\"description\":\"Synthetic group\",\"options\":[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]}]}]}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]}]}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":5,\"name\":\"flag\",\"description\":\"Synthetic option\"},{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100,\"autocomplete\":true}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":4,\"name\":\"integer\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Min\",\"value\":-9007199254740991},{\"name\":\"Max\",\"value\":9007199254740991}],\"min_value\":9007199254740992,\"max_value\":9007199254740991}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":3,\"max_value\":2}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":5,\"name\":\"flag\",\"description\":\"Synthetic option\",\"choices\":[]}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":11,\"name\":\"attachment\",\"description\":\"Synthetic option\",\"file_types\":[\".PDF\",\".pdf\"]}]")?.is_none()
+    assert parse_application_command_options("[{\"type\":7,\"name\":\"channel\",\"description\":\"Synthetic option\",\"channel_types\":[16,16]}]")?.is_none()
+    assert parse_application_command_options("null")?.is_none()
+}
+test "detailed command projections retain nonempty options without changing core API" {
+    let fixture = "{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[{\"type\":2,\"name\":\"group\",\"description\":\"Synthetic group\",\"options\":[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]}]}]}"
+    assert parse_application_command_core(fixture)?.is_none()
+    match parse_application_command_details(fixture)? {
+        .Some { value: result } => {
+            assert result.core.command.id == "43"
+            assert !result.core.present.options_empty_present
+            match result.options {
+                .Some { value: tree } => { assert tree.len() == 1; assert tree[0].group.is_some() },
+                .None => { assert false },
+            }
+        },
+        .None => { assert false },
+    }
+    match parse_application_command_details("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":[]}")? {
+        .Some { value: result } => { assert result.core.present.options_empty_present; assert result.options.is_some() },
+        .None => { assert false },
+    }
+    match parse_application_command_details("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\"}")? {
+        .Some { value: result } => { assert !result.core.present.options_empty_present; assert result.options.is_none() },
+        .None => { assert false },
+    }
+    assert parse_application_command_details("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":2,\"name\":\"fixture\",\"description\":\"\",\"options\":[{\"type\":2,\"name\":\"group\",\"description\":\"Synthetic group\",\"options\":[{\"type\":1,\"name\":\"sub\",\"description\":\"Synthetic subcommand\",\"options\":[{\"type\":3,\"name\":\"text\",\"description\":\"Synthetic option\",\"required\":true,\"choices\":[{\"name\":\"Sample\",\"value\":\"fixture\",\"name_localizations\":null}],\"min_length\":0,\"max_length\":100},{\"type\":10,\"name\":\"decimal\",\"description\":\"Synthetic option\",\"choices\":[{\"name\":\"Fraction\",\"value\":0.125}],\"min_value\":-9007199254740992,\"max_value\":9007199254740992}]}]}]}")?.is_none()
+    assert parse_application_command_details("{\"id\":\"43\",\"application_id\":\"42\",\"version\":\"1\",\"default_member_permissions\":null,\"type\":1,\"name\":\"fixture\",\"description\":\"Synthetic command\",\"options\":null}")?.is_none()
+}
+test "command details synthetic facade checks app guild and command identity" {
+    provide { MockApplicationCommandDetails } {
+        let c = Client.new()
+        let a = ApplicationSnowflake { decimal: "42" }
+        let g = GuildSnowflake { decimal: "44" }
+        let id = ApplicationCommandSnowflake { decimal: "43" }
+        assert c.application_command_details(a,id)?.kind == "ok"
+        assert c.guild_application_command_details(a,g,id)?.kind == "ok"
+        assert c.application_command_details_list(a,.Some(true))?.kind == "ok"
+        assert c.guild_application_command_details_list(a,g,.Some(false))?.kind == "ok"
+        assert c.application_command_details(a,ApplicationCommandSnowflake { decimal: "44" })?.kind == "malformed"
+        assert c.guild_application_command_details(a,GuildSnowflake { decimal: "45" },id)?.kind == "malformed"
+        assert c.application_command_details_list(ApplicationSnowflake { decimal: "44" },.None)?.kind == "malformed"
+        assert c.application_command_details_list(ApplicationSnowflake { decimal: "45" },.None)?.kind == "ok"
+        assert c.guild_application_command_details_list(a,GuildSnowflake { decimal: "45" },.None)?.kind == "malformed"
+        assert c.application_command_details(a,ApplicationCommandSnowflake { decimal: "04" })?.kind == "invalid_id"
+        let err = c.application_command_details(a,ApplicationCommandSnowflake { decimal: "45" })?
+        assert err.kind == "stop"
+        assert err.code == 50001
+        assert err.response.is_none()
+    }
+}

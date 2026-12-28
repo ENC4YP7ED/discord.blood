@@ -112,7 +112,7 @@ priv fn command_core_enum_list(n: std.json.DocNode, key: str, max: u64, nullable
         },
     }
 }
-priv fn command_core_fields_valid(n: std.json.DocNode) -> bool {
+priv fn command_fields_valid(n: std.json.DocNode) -> bool {
     if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"application_id","id",false) ||
        !role_required(n,"version","id",false) || !role_required(n,"default_member_permissions","permissions",true) ||
        !role_required(n,"name","str",false) || !role_required(n,"description","str",false) { return false }
@@ -136,13 +136,6 @@ priv fn command_core_fields_valid(n: std.json.DocNode) -> bool {
        !user_field_valid(n,"nsfw","bool",false,false) ||
        !command_core_enum_list(n,"contexts",2,true) ||
        !command_core_enum_list(n,"integration_types",1,false) { return false }
-    match n.get("options") {
-        .Some { value: opts } => {
-            // Do not mistake a dropped option tree for a complete command.
-            if kind != 1 || !opts.is_array() || opts.len() != 0 { return false }
-        },
-        .None => {},
-    }
     match n.get("handler") {
         .Some { value: h } => {
             let handler = h.as_u64() ?? return false
@@ -151,6 +144,15 @@ priv fn command_core_fields_valid(n: std.json.DocNode) -> bool {
         .None => {},
     }
     true
+}
+// Preserve the v0.12 core-only contract and exact consumer behavior.
+priv fn command_core_fields_valid(n: std.json.DocNode) -> bool {
+    if !command_fields_valid(n) { return false }
+    let kind = (n.get("type") ?? return false).as_u64() ?? return false
+    match n.get("options") {
+        .Some { value: opts } => kind == 1 && opts.is_array() && opts.len() == 0,
+        .None => true,
+    }
 }
 priv fn command_core_projection(n: std.json.DocNode) -> Option<ApplicationCommandCoreResponse> fails { std.json.Bad } {
     if !command_core_fields_valid(n) { return .None }

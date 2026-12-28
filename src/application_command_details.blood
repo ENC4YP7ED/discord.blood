@@ -1,0 +1,139 @@
+namespace discord
+
+// Additive typed details API. The v0.12 core-only projection and its refusal
+// semantics stay unchanged, so existing consumers do not silently lose data.
+@derive(std.Json)
+pub struct ApplicationCommandDetails {
+    pub core: ApplicationCommandCoreResponse
+    pub options: Option<Vec<ApplicationCommandOptionNode>>
+}
+@derive(std.Json)
+pub struct ApplicationCommandDetailsList {
+    pub commands: Option<Vec<ApplicationCommandDetails>>
+}
+@derive(std.Json)
+pub struct ApplicationCommandDetailsOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<ApplicationCommandDetails>
+}
+@derive(std.Json)
+pub struct ApplicationCommandDetailsListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<ApplicationCommandDetailsList>
+}
+priv fn command_details_projection(n: std.json.DocNode) -> Option<ApplicationCommandDetails> fails { std.json.Bad } {
+    if !command_fields_valid(n) { return .None }
+    let kind = (n.get("type") ?? return .None).as_u64() ?? return .None
+    let empty_present = false
+    let options: Option<Vec<ApplicationCommandOptionNode>> = match n.get("options") {
+        .Some { value: arr } => {
+            if kind != 1 || !arr.is_array() { return .None }
+            let parsed = option_tree(arr)? ?? return .None
+            empty_present = parsed.len() == 0
+            .Some(move parsed)
+        },
+        .None => .None,
+    }
+    .Some(ApplicationCommandDetails {
+        core: ApplicationCommandCoreResponse {
+            command: std.json.decode<ApplicationCommandCore>(n.encode())?,
+            present: ApplicationCommandCorePresence {
+                name_localizations: n.get("name_localizations").is_some(),
+                description_localizations: n.get("description_localizations").is_some(),
+                default_permission: n.get("default_permission").is_some(),
+                contexts: n.get("contexts").is_some(),
+                options_empty_present: empty_present,
+            },
+        },
+        options: move options,
+    })
+}
+pub fn parse_application_command_details(body: str) -> Option<ApplicationCommandDetails> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth:16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    command_details_projection(n)?
+}
+pub fn parse_application_command_details_list(body: str,app: ApplicationSnowflake,guild: Option<GuildSnowflake>) -> Option<ApplicationCommandDetailsList> fails { std.json.Bad } {
+    if body.len() > 65536 || !valid_user_snowflake(app.decimal) { return .None }
+    let scope: Option<str> = match guild {
+        .Some { value: g } => {
+            if !valid_user_snowflake(g.decimal) { return .None }
+            .Some(g.decimal.clone())
+        },
+        .None => .None,
+    }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if n.is_null() { return .Some(ApplicationCommandDetailsList { commands: .None }) }
+    if !n.is_array() || !unique_contract_json(n,0) { return .None }
+    let values = Vec.new<ApplicationCommandDetails>()
+    for i in 0..n.len() {
+        let row = n.at(i) ?? return .None
+        let child = command_details_projection(row)? ?? return .None
+        if !command_scope_matches(child.core.command,app.decimal,scope) || !preview_id_unique(n,i,child.core.command.id) { return .None }
+        values.push(move child)
+    }
+    .Some(ApplicationCommandDetailsList { commands: .Some(move values) })
+}
+priv fn command_details_outcome(r: RestResponse,app: str,guild: Option<str>,id: str) -> ApplicationCommandDetailsOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        match parse_application_command_details(r.body)? {
+            .Some { value: response } => {
+                if response.core.command.id == id && command_scope_matches(response.core.command,app,guild) {
+                    return ApplicationCommandDetailsOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+                }
+            },
+            .None => {},
+        }
+        return ApplicationCommandDetailsOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    ApplicationCommandDetailsOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+priv fn command_details_list_outcome(r: RestResponse,app: ApplicationSnowflake,guild: Option<GuildSnowflake>) -> ApplicationCommandDetailsListOutcome fails { std.json.Bad } {
+    if r.status == 200 {
+        let response = parse_application_command_details_list(r.body,app,guild)?
+        if response.is_some() {
+            return ApplicationCommandDetailsListOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: move response }
+        }
+        return ApplicationCommandDetailsListOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    ApplicationCommandDetailsListOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+pub fn Client.application_command_details(client: Client,app: ApplicationSnowflake,id: ApplicationCommandSnowflake) -> ApplicationCommandDetailsOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationCommandDetailsOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = application_command_request(app,id) ?? return ApplicationCommandDetailsOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    command_details_outcome(RestTransport.exchange(request),app.decimal,.None,id.decimal)?
+}
+pub fn Client.guild_application_command_details(client: Client,app: ApplicationSnowflake,guild: GuildSnowflake,id: ApplicationCommandSnowflake) -> ApplicationCommandDetailsOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationCommandDetailsOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_application_command_request(app,guild,id) ?? return ApplicationCommandDetailsOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    command_details_outcome(RestTransport.exchange(request),app.decimal,.Some(guild.decimal.clone()),id.decimal)?
+}
+pub fn Client.application_command_details_list(client: Client,app: ApplicationSnowflake,with_localizations: Option<bool>) -> ApplicationCommandDetailsListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationCommandDetailsListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = application_commands_request(app,with_localizations) ?? return ApplicationCommandDetailsListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    command_details_list_outcome(RestTransport.exchange(request),app,.None)?
+}
+pub fn Client.guild_application_command_details_list(client: Client,app: ApplicationSnowflake,guild: GuildSnowflake,with_localizations: Option<bool>) -> ApplicationCommandDetailsListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return ApplicationCommandDetailsListOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_application_commands_request(app,guild,with_localizations) ?? return ApplicationCommandDetailsListOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    command_details_list_outcome(RestTransport.exchange(request),app,.Some(GuildSnowflake { decimal: guild.decimal.clone() }))?
+}

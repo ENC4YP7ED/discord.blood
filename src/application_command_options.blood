@@ -1,0 +1,343 @@
+namespace discord
+
+// Typed option-tree metadata only: no dispatch, execution or autocomplete.
+@derive(std.Json)
+pub struct CommandOptionCommon {
+    pub type: u64
+    pub name: str
+    pub description: str
+    pub name_localized: Option<str>
+    pub description_localized: Option<str>
+    pub name_localizations: Option<std.Map<str,str>>
+    pub description_localizations: Option<std.Map<str,str>>
+    pub required: Option<bool>
+}
+@derive(std.Json)
+pub struct CommandOptionCommonResponse {
+    pub option: CommandOptionCommon
+    pub name_localizations_present: bool
+    pub description_localizations_present: bool
+}
+@derive(std.Json)
+pub struct CommandChoice {
+    pub name: str
+    pub name_localized: Option<str>
+    pub name_localizations: Option<std.Map<str,str>>
+    pub name_localizations_present: bool
+    // Exactly one typed value is present, selected by the parent option type.
+    pub string_value: Option<str>
+    pub integer_value: Option<i64>
+    pub number_value: Option<f64>
+}
+@derive(std.Json)
+pub struct CommandChoiceCommon {
+    pub name: str
+    pub name_localized: Option<str>
+    pub name_localizations: Option<std.Map<str,str>>
+}
+@derive(std.Json)
+pub struct CommandLeafOption {
+    pub common: CommandOptionCommonResponse
+    pub autocomplete: Option<bool>
+    pub choices: Option<Vec<CommandChoice>>
+    pub channel_types: Option<Vec<u64>>
+    pub min_integer: Option<i64>
+    pub max_integer: Option<i64>
+    pub min_number: Option<f64>
+    pub max_number: Option<f64>
+    pub min_length: Option<i64>
+    pub max_length: Option<i64>
+    pub file_types: Option<Vec<str>>
+}
+@derive(std.Json)
+pub struct CommandSubcommand {
+    pub common: CommandOptionCommonResponse
+    pub parameters: Option<Vec<CommandLeafOption>>
+}
+@derive(std.Json)
+pub struct CommandSubcommandGroup {
+    pub common: CommandOptionCommonResponse
+    pub subcommands: Option<Vec<CommandSubcommand>>
+}
+@derive(std.Json)
+pub struct ApplicationCommandOptionNode {
+    pub kind: str
+    pub leaf: Option<CommandLeafOption>
+    pub subcommand: Option<CommandSubcommand>
+    pub group: Option<CommandSubcommandGroup>
+}
+
+priv fn option_kind(n: std.json.DocNode) -> Option<u64> {
+    let v = (n.get("type") ?? return .None).as_u64() ?? return .None
+    if v < 1 || v > 11 { return .None }
+    .Some(v)
+}
+priv fn option_common(n: std.json.DocNode) -> Option<CommandOptionCommonResponse> fails { std.json.Bad } {
+    if !n.is_object() || option_kind(n).is_none() ||
+       !role_required(n,"name","str",false) || !role_required(n,"description","str",false) ||
+       !user_field_valid(n,"name_localized","str",false,false) ||
+       !user_field_valid(n,"description_localized","str",false,false) ||
+       !user_field_valid(n,"required","bool",false,false) ||
+       !localization_map_valid(n,"name_localizations") || !localization_map_valid(n,"description_localizations") {
+        return .None
+    }
+    let name = command_scalar_count((n.get("name") ?? return .None).as_str() ?? "")
+    let desc = command_scalar_count((n.get("description") ?? return .None).as_str() ?? "")
+    if name < 1 || name > 32 || desc < 1 || desc > 100 { return .None }
+    .Some(CommandOptionCommonResponse {
+        option: std.json.decode<CommandOptionCommon>(n.encode())?,
+        name_localizations_present: n.get("name_localizations").is_some(),
+        description_localizations_present: n.get("description_localizations").is_some(),
+    })
+}
+priv fn option_names_unique(arr: std.json.DocNode, index: u64, name: str) -> bool {
+    for j in 0..index {
+        let n = arr.at(j) ?? return false
+        if ((n.get("name") ?? return false).as_str() ?? return false) == name { return false }
+    }
+    true
+}
+priv fn option_int53(n: std.json.DocNode) -> Option<i64> {
+    let v = n.as_i64() ?? return .None
+    if v < -9007199254740991i64 || v > 9007199254740991i64 { return .None }
+    .Some(v)
+}
+priv fn option_number(n: std.json.DocNode) -> Option<f64> fails { std.json.Bad } {
+    if !n.is_number() { return .None }
+    let v = std.json.decode<f64>(n.encode())?
+    if !(v >= -9007199254740992.0 && v <= 9007199254740992.0) { return .None }
+    .Some(v)
+}
+priv fn option_choice(n: std.json.DocNode,t: u64) -> Option<CommandChoice> fails { std.json.Bad } {
+    if !n.is_object() || !role_required(n,"name","str",false) ||
+       !user_field_valid(n,"name_localized","str",false,false) || !localization_map_valid(n,"name_localizations") { return .None }
+    let count = command_scalar_count((n.get("name") ?? return .None).as_str() ?? "")
+    if count < 1 || count > 100 { return .None }
+    let node = n.get("value") ?? return .None
+    let sv: Option<str> = .None
+    let iv: Option<i64> = .None
+    let nv: Option<f64> = .None
+    if t == 3 {
+        let s = node.as_str() ?? return .None
+        if command_scalar_count(s) > 100 { return .None }
+        sv = .Some(s.clone())
+    } else if t == 4 {
+        iv = .Some(option_int53(node) ?? return .None)
+    } else if t == 10 {
+        nv = .Some(option_number(node)? ?? return .None)
+    } else { return .None }
+    let common = std.json.decode<CommandChoiceCommon>(n.encode())?
+    .Some(CommandChoice {
+        name: move common.name, name_localized: move common.name_localized,
+        name_localizations: move common.name_localizations,
+        name_localizations_present: n.get("name_localizations").is_some(),
+        string_value: move sv, integer_value: iv, number_value: nv,
+    })
+}
+priv fn option_choice_list(n: std.json.DocNode,t: u64) -> Option<Vec<CommandChoice>> fails { std.json.Bad } {
+    if !n.is_array() || n.len() > 25 { return .None }
+    let values = Vec.new<CommandChoice>()
+    for i in 0..n.len() {
+        let choice = option_choice(n.at(i) ?? return .None,t)? ?? return .None
+        values.push(move choice)
+    }
+    .Some(move values)
+}
+priv fn option_channel_types(n: std.json.DocNode) -> Option<Vec<u64>> {
+    if !n.is_array() || n.len() > 13 { return .None }
+    let values = Vec.new<u64>()
+    for i in 0..n.len() {
+        let t = (n.at(i) ?? return .None).as_u64() ?? return .None
+        // Pinned docs include GUILD_MEDIA (16), absent from older standard spec.
+        if !(t <= 5 || (t >= 10 && t <= 16)) { return .None }
+        for j in 0..values.len() {
+            if values[j] == t { return .None }
+        }
+        values.push(t)
+    }
+    .Some(move values)
+}
+priv fn option_file_name(s: str) -> bool {
+    if s == "image" || s == "video" || s == "audio" { return true }
+    if s.len() < 2 || s.len() > 16 || s.byte(0) != 46u8 || !std.text.is_ascii_alnum(s.byte(1)) { return false }
+    // A conservative ASCII extension subset; not content validation.
+    for i in 1..s.len() {
+        let c = s.byte(i)
+        if !std.text.is_ascii_alnum(c) && c != 46u8 && c != 45u8 && c != 95u8 { return false }
+    }
+    std.text.is_ascii_alnum(s.byte(s.len()-1))
+}
+priv fn option_file_types(n: std.json.DocNode) -> Option<Vec<str>> {
+    if !n.is_array() || n.len() > 10 { return .None }
+    let values = Vec.new<str>()
+    for i in 0..n.len() {
+        let s = (n.at(i) ?? return .None).as_str() ?? return .None
+        if !option_file_name(s) { return .None }
+        for j in 0..values.len() {
+            if std.text.ascii_lower_str(s) == std.text.ascii_lower_str(values[j]) { return .None }
+        }
+        values.push(s.clone())
+    }
+    .Some(move values)
+}
+priv fn option_restricted_fields(n: std.json.DocNode,t: u64) -> bool {
+    let numeric = t == 4 || t == 10
+    let choice = t == 3 || numeric
+    // Do not ignore a known property belonging to a different variant.
+    if n.get("options").is_some() && t != 1 && t != 2 { return false }
+    if n.get("required").is_some() && (t == 1 || t == 2) { return false }
+    if (n.get("choices").is_some() || n.get("autocomplete").is_some()) && !choice { return false }
+    if (n.get("min_value").is_some() || n.get("max_value").is_some()) && !numeric { return false }
+    if (n.get("min_length").is_some() || n.get("max_length").is_some()) && t != 3 { return false }
+    if n.get("channel_types").is_some() && t != 7 { return false }
+    if n.get("file_types").is_some() && t != 11 { return false }
+    true
+}
+priv fn option_leaf(n: std.json.DocNode) -> Option<CommandLeafOption> fails { std.json.Bad } {
+    let t = option_kind(n) ?? return .None
+    if t < 3 || !option_restricted_fields(n,t) { return .None }
+    let common = option_common(n)? ?? return .None
+    let auto: Option<bool> = match n.get("autocomplete") {
+        .Some { value: v } => .Some(v.as_bool() ?? return .None),
+        .None => .None,
+    }
+    let choices: Option<Vec<CommandChoice>> = match n.get("choices") {
+        .Some { value: v } => {
+            if auto ?? false { return .None }
+            .Some(option_choice_list(v,t)? ?? return .None)
+        },
+        .None => .None,
+    }
+    let channels: Option<Vec<u64>> = match n.get("channel_types") {
+        .Some { value: v } => .Some(option_channel_types(v) ?? return .None),
+        .None => .None,
+    }
+    let mime: Option<Vec<str>> = match n.get("file_types") {
+        .Some { value: v } => .Some(option_file_types(v) ?? return .None),
+        .None => .None,
+    }
+    let min_i: Option<i64> = .None
+    let max_i: Option<i64> = .None
+    let min_n: Option<f64> = .None
+    let max_n: Option<f64> = .None
+    match n.get("min_value") {
+        .Some { value: v } => {
+            if t == 4 { min_i = .Some(option_int53(v) ?? return .None) }
+            else { min_n = .Some(option_number(v)? ?? return .None) }
+        },
+        .None => {},
+    }
+    match n.get("max_value") {
+        .Some { value: v } => {
+            if t == 4 { max_i = .Some(option_int53(v) ?? return .None) }
+            else { max_n = .Some(option_number(v)? ?? return .None) }
+        },
+        .None => {},
+    }
+    if min_i.is_some() && max_i.is_some() && (min_i ?? 0i64) > (max_i ?? 0i64) { return .None }
+    if min_n.is_some() && max_n.is_some() && (min_n ?? 0.0) > (max_n ?? 0.0) { return .None }
+    let min_len: Option<i64> = match n.get("min_length") {
+        .Some { value: v } => {
+            let x = v.as_i64() ?? return .None
+            if x < 0 || x > 6000 { return .None }
+            .Some(x)
+        },
+        .None => .None,
+    }
+    let max_len: Option<i64> = match n.get("max_length") {
+        .Some { value: v } => {
+            let x = v.as_i64() ?? return .None
+            if x < 1 || x > 6000 { return .None }
+            .Some(x)
+        },
+        .None => .None,
+    }
+    if min_len.is_some() && max_len.is_some() && (min_len ?? 0i64) > (max_len ?? 0i64) { return .None }
+    .Some(CommandLeafOption {
+        common: move common, autocomplete: auto, choices: move choices, channel_types: move channels,
+        min_integer: min_i, max_integer: max_i, min_number: min_n, max_number: max_n,
+        min_length: min_len, max_length: max_len, file_types: move mime,
+    })
+}
+priv fn option_leaf_list(arr: std.json.DocNode) -> Option<Vec<CommandLeafOption>> fails { std.json.Bad } {
+    if !arr.is_array() || arr.len() > 25 { return .None }
+    let values = Vec.new<CommandLeafOption>()
+    let optional_seen = false
+    for i in 0..arr.len() {
+        let n = arr.at(i) ?? return .None
+        let child = option_leaf(n)? ?? return .None
+        if !option_names_unique(arr,i,child.common.option.name) { return .None }
+        if child.common.option.required ?? false {
+            if optional_seen { return .None }
+        } else { optional_seen = true }
+        values.push(move child)
+    }
+    .Some(move values)
+}
+priv fn option_subcommand(n: std.json.DocNode) -> Option<CommandSubcommand> fails { std.json.Bad } {
+    if (option_kind(n) ?? 0) != 1 || !option_restricted_fields(n,1) { return .None }
+    let common = option_common(n)? ?? return .None
+    let children: Option<Vec<CommandLeafOption>> = match n.get("options") {
+        .Some { value: arr } => .Some(option_leaf_list(arr)? ?? return .None),
+        .None => .None,
+    }
+    .Some(CommandSubcommand { common: move common, parameters: move children })
+}
+priv fn option_group(n: std.json.DocNode) -> Option<CommandSubcommandGroup> fails { std.json.Bad } {
+    if (option_kind(n) ?? 0) != 2 || !option_restricted_fields(n,2) { return .None }
+    let common = option_common(n)? ?? return .None
+    let children: Option<Vec<CommandSubcommand>> = match n.get("options") {
+        .Some { value: arr } => {
+            if !arr.is_array() || arr.len() > 25 { return .None }
+            let values = Vec.new<CommandSubcommand>()
+            for i in 0..arr.len() {
+                let child = option_subcommand(arr.at(i) ?? return .None)? ?? return .None
+                if !option_names_unique(arr,i,child.common.option.name) { return .None }
+                values.push(move child)
+            }
+            .Some(move values)
+        },
+        .None => .None,
+    }
+    .Some(CommandSubcommandGroup { common: move common, subcommands: move children })
+}
+priv fn option_tree(arr: std.json.DocNode) -> Option<Vec<ApplicationCommandOptionNode>> fails { std.json.Bad } {
+    if !arr.is_array() || arr.len() > 25 { return .None }
+    let values = Vec.new<ApplicationCommandOptionNode>()
+    let branch_seen = false
+    let leaf_seen = false
+    let optional_seen = false
+    for i in 0..arr.len() {
+        let n = arr.at(i) ?? return .None
+        let t = option_kind(n) ?? return .None
+        let name = (n.get("name") ?? return .None).as_str() ?? return .None
+        if !option_names_unique(arr,i,name) { return .None }
+        if t == 1 || t == 2 {
+            if leaf_seen { return .None }
+            branch_seen = true
+            if t == 1 {
+                let child = option_subcommand(n)? ?? return .None
+                values.push(ApplicationCommandOptionNode { kind: "subcommand", leaf: .None, subcommand: .Some(move child), group: .None })
+            } else {
+                let child = option_group(n)? ?? return .None
+                values.push(ApplicationCommandOptionNode { kind: "group", leaf: .None, subcommand: .None, group: .Some(move child) })
+            }
+        } else {
+            if branch_seen { return .None }
+            leaf_seen = true
+            let child = option_leaf(n)? ?? return .None
+            if child.common.option.required ?? false {
+                if optional_seen { return .None }
+            } else { optional_seen = true }
+            values.push(ApplicationCommandOptionNode { kind: "leaf", leaf: .Some(move child), subcommand: .None, group: .None })
+        }
+    }
+    .Some(move values)
+}
+pub fn parse_application_command_options(body: str) -> Option<Vec<ApplicationCommandOptionNode>> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    option_tree(n)?
+}
