@@ -1,0 +1,12 @@
+Guild core component, v0.17.0 candidate, 2026-12-28 UTC.
+Base public v0.16.0 e62422740097e254964b6dad8a087aef5754f94b
+source SHA256 c903905a64fecb0bced249393ba029c9c584a3685608828c0437a334b699c3cc.
+Pinned Blood 0.0.23 #304e45c1, Debian Clang 19.1.7 (3+b1).
+Working-copy component tests: check OK, zero lint, 92/92 VM and 92/92 native.
+Independent CLI/consumer: 53/53 exact decoder, 120/120 invalid; 52/52 exact
+external facade, 121/121 malformed; with_counts=true 3/3 exact, 6/6 missing/null
+refused; false 9/9 exact. 12/12 error/version/id outcomes, request12/12 exact
+22/22 invalid, raw8/8, synthetic demos4/4. Known feature union34, locales34.
+Bounded display/capacity metadata only; no owner or member data, roles,
+permissions, settings decisions, actual lookup, mutation or network.
+Full integrated clean-source regression remains a separate release gate.

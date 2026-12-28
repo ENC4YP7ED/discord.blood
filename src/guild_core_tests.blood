@@ -1,0 +1,42 @@
+namespace discord
+
+test "guild core read metadata and optional presence" {
+    let base = "{\"id\":\"42\",\"name\":\"fixture\",\"icon\":null,\"description\":null,\"splash\":null,\"banner\":null,\"features\":[\"COMMUNITY\",\"FUTURE_EXAMPLE_1\"],\"preferred_locale\":\"en-US\",\"premium_tier\":1,\"premium_progress_bar_enabled\":false,\"nsfw_level\":0,\"home_header\":null,\"approximate_member_count\":0}"
+    let r = parse_guild_core(base)? ?? return assert false
+    assert r.guild.id == "42"
+    assert r.home_header_present
+    assert r.guild.home_header.is_none()
+    assert !r.discovery_splash_present
+    assert r.approximate_member_count_present
+    assert (r.guild.approximate_member_count ?? -1) == 0
+    assert r.unrecognized_features.len() == 1
+    assert r.unrecognized_features[0] == "FUTURE_EXAMPLE_1"
+}
+test "guild core bounds and identity-relative refusal" {
+    assert parse_guild_core("{}")?.is_none()
+    assert parse_guild_core("[]")?.is_none()
+    let prefix = "{\"id\":\"42\",\"name\":\"fixture\",\"icon\":null,\"description\":null,\"splash\":null,\"banner\":null,\"features\":[],\"preferred_locale\":\"en-US\",\"premium_tier\":0,\"premium_progress_bar_enabled\":false,\"nsfw_level\":0"
+    assert parse_guild_core("${prefix},\"owner\":false}")?.is_none()
+    assert parse_guild_core("${prefix},\"permissions\":\"0\"}")?.is_none()
+    assert parse_guild_core("${prefix},\"approximate_member_count\":-1}")?.is_none()
+    assert parse_guild_core("${prefix},\"id\":\"43\"}")?.is_none()
+    assert parse_guild_core("${prefix},\"max_presences\":null}")?.is_some()
+}
+test "guild core synthetic count query and route outcomes" {
+    let c = Client.new()
+    assert guild_core_request(GuildSnowflake { decimal: "42/43" },.Some(true)).is_none()
+    let r = guild_core_request(GuildSnowflake { decimal: "42" },.Some(false)) ?? return assert false
+    assert r.method == "GET"
+    assert r.path == "/api/v10/guilds/42?with_counts=false"
+    provide { MockGuildCore } {
+        let g = c.guild_core(GuildSnowflake { decimal: "42" },.Some(true))?
+        assert g.kind == "ok"
+        let found = g.response ?? return assert false
+        assert (found.guild.approximate_member_count ?? -1) == 42
+        assert (found.guild.approximate_presence_count ?? -1) == 7
+        assert c.guild_core(GuildSnowflake { decimal: "42" },.None)?.kind == "ok"
+        assert c.guild_core(GuildSnowflake { decimal: "43" },.None)?.kind == "malformed"
+        assert c.guild_core(GuildSnowflake { decimal: "44" },.None)?.kind == "stop"
+        assert c.guild_core(GuildSnowflake { decimal: "01" },.None)?.kind == "invalid_id"
+    }
+}

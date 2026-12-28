@@ -1,0 +1,169 @@
+namespace discord
+
+// Ordinary guild GET display/capacity projection only, no member identities,
+// ownership, permissions, role/incident configuration, or invite information.
+@derive(std.Json)
+pub struct GuildCore {
+    pub id: str
+    pub name: str
+    pub icon: Option<str>
+    pub description: Option<str>
+    pub splash: Option<str>
+    pub discovery_splash: Option<str>
+    pub banner: Option<str>
+    pub home_header: Option<str>
+    pub features: Vec<str>
+    pub preferred_locale: str
+    pub premium_tier: u64
+    pub premium_subscription_count: Option<i64>
+    pub premium_progress_bar_enabled: bool
+    pub nsfw_level: u64
+    pub max_presences: Option<i64>
+    pub max_members: Option<i64>
+    pub max_video_channel_users: Option<i64>
+    pub max_stage_video_channel_users: Option<i64>
+    pub approximate_member_count: Option<i64>
+    pub approximate_presence_count: Option<i64>
+}
+@derive(std.Json)
+pub struct GuildCoreResponse {
+    pub guild: GuildCore
+    // Preserve unrecognized, well-formed opaque names as metadata without
+    // treating them as implemented capabilities or authority.
+    pub unrecognized_features: Vec<str>
+    pub discovery_splash_present: bool
+    pub home_header_present: bool
+    pub max_presences_present: bool
+    pub approximate_member_count_present: bool
+    pub approximate_presence_count_present: bool
+}
+@derive(std.Json)
+pub struct GuildCoreOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildCoreResponse>
+}
+
+pub fn guild_core_request(guild: GuildSnowflake, with_counts: Option<bool>) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    let query = match with_counts {
+        .Some { value: b } => if b { "?with_counts=true" } else { "?with_counts=false" },
+        .None => "",
+    }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}${query}" })
+}
+priv fn guild_core_locale_valid(s: str) -> bool {
+    s == "ar" || s == "bg" || s == "cs" || s == "da" || s == "de" || 
+    s == "el" || s == "en-GB" || s == "en-US" || s == "es-419" || s == "es-ES" || 
+    s == "fi" || s == "fr" || s == "he" || s == "hi" || s == "hr" || 
+    s == "hu" || s == "id" || s == "it" || s == "ja" || s == "ko" || 
+    s == "lt" || s == "nl" || s == "no" || s == "pl" || s == "pt-BR" || 
+    s == "ro" || s == "ru" || s == "sv-SE" || s == "th" || s == "tr" || 
+    s == "uk" || s == "vi" || s == "zh-CN" || s == "zh-TW"
+}
+priv fn guild_core_known_feature(s: str) -> bool {
+    preview_feature_valid(s) || s == "ENHANCED_ROLE_COLORS" || s == "GUILD_TAGS" ||
+        s == "GUESTS_ENABLED" || s == "MORE_SOUNDBOARD" || s == "SOUNDBOARD"
+}
+priv fn guild_core_feature_name(s: str) -> bool {
+    if s.len() < 1 || s.len() > 64 || s.byte(0) < 65u8 || s.byte(0) > 90u8 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if !(c >= 65u8 && c <= 90u8) && !(c >= 48u8 && c <= 57u8) && c != 95u8 { return false }
+    }
+    true
+}
+priv fn guild_core_optional_count(n: std.json.DocNode, key: str, nullable: bool) -> bool {
+    match n.get(key) {
+        .None => true,
+        .Some { value: child } => {
+            if child.is_null() { return nullable }
+            let v = child.as_i64() ?? return false
+            v >= 0 && v <= 2147483647
+        },
+    }
+}
+priv fn guild_core_name_valid(s: str) -> bool {
+    let count = command_scalar_count(s)
+    if count < 2 || count > 100 { return false }
+    // Conservative trimmed display-name subset; do not normalize or rewrite.
+    if s.byte(0) == 32u8 || s.byte(s.len()-1) == 32u8 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < 32u8 || c == 127u8 { return false }
+    }
+    true
+}
+pub fn parse_guild_core(body: str) -> Option<GuildCoreResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n = doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) ||
+       !role_required(n,"id","id",false) || !role_required(n,"name","str",false) ||
+       !role_required(n,"icon","str",true) || !role_required(n,"description","str",true) ||
+       !role_required(n,"splash","str",true) || !role_required(n,"banner","str",true) ||
+       !role_required(n,"premium_progress_bar_enabled","bool",false) ||
+       !user_field_valid(n,"discovery_splash","str",false,true) ||
+       !user_field_valid(n,"home_header","str",false,true) { return .None }
+    if !guild_core_name_valid((n.get("name") ?? return .None).as_str() ?? return .None) ||
+       !guild_core_locale_valid((n.get("preferred_locale") ?? return .None).as_str() ?? return .None) { return .None }
+    let premium = (n.get("premium_tier") ?? return .None).as_u64() ?? return .None
+    let age = (n.get("nsfw_level") ?? return .None).as_u64() ?? return .None
+    if premium > 3 || age > 3 { return .None }
+    if !guild_core_optional_count(n,"premium_subscription_count",false) ||
+       !guild_core_optional_count(n,"max_presences",true) ||
+       !guild_core_optional_count(n,"max_members",false) ||
+       !guild_core_optional_count(n,"max_video_channel_users",false) ||
+       !guild_core_optional_count(n,"max_stage_video_channel_users",false) ||
+       !guild_core_optional_count(n,"approximate_member_count",true) ||
+       !guild_core_optional_count(n,"approximate_presence_count",true) { return .None }
+    let features = n.get("features") ?? return .None
+    if !features.is_array() { return .None }
+    let unknown = Vec.new<str>()
+    for i in 0..features.len() {
+        let name = (features.at(i) ?? return .None).as_str() ?? return .None
+        if !guild_core_feature_name(name) { return .None }
+        for j in 0..i {
+            if ((features.at(j) ?? return .None).as_str() ?? return .None) == name { return .None }
+        }
+        if !guild_core_known_feature(name) { unknown.push(name.clone()) }
+    }
+    // A user-scoped guild or unavailable gateway object is outside this HTTP
+    // core model. Other unprojected fields are not exposed or evaluated.
+    if n.get("owner").is_some() || n.get("permissions").is_some() || n.get("unavailable").is_some() {
+        return .None
+    }
+    .Some(GuildCoreResponse {
+        guild: doc.decode<GuildCore>()?,
+        unrecognized_features: move unknown,
+        discovery_splash_present: n.get("discovery_splash").is_some(),
+        home_header_present: n.get("home_header").is_some(),
+        max_presences_present: n.get("max_presences").is_some(),
+        approximate_member_count_present: n.get("approximate_member_count").is_some(),
+        approximate_presence_count_present: n.get("approximate_presence_count").is_some(),
+    })
+}
+pub fn Client.guild_core(client: Client, guild: GuildSnowflake, with_counts: Option<bool>) -> GuildCoreOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildCoreOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let need_counts = with_counts ?? false
+    let req = guild_core_request(guild,with_counts) ?? return GuildCoreOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(req)
+    if r.status == 200 {
+        match parse_guild_core(r.body)? {
+            .Some { value: result } => {
+                if result.guild.id == guild.decimal &&
+                   (!need_counts || (result.guild.approximate_member_count.is_some() && result.guild.approximate_presence_count.is_some())) {
+                    return GuildCoreOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move result) }
+                }
+            },
+            .None => {},
+        }
+        return GuildCoreOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    GuildCoreOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}

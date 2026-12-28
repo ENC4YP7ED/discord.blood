@@ -1,0 +1,14 @@
+namespace discord
+
+pub layer MockGuildCore: RestTransport {
+    fn exchange(req: RestRequest) -> RestResponse {
+        let base = "{\"id\":\"42\",\"name\":\"fixture\",\"icon\":null,\"description\":null,\"splash\":null,\"banner\":null,\"features\":[],\"preferred_locale\":\"en-US\",\"premium_tier\":0,\"premium_progress_bar_enabled\":false,\"nsfw_level\":0"
+        if req.method == "GET" && (req.path == "/api/v10/guilds/42" || req.path == "/api/v10/guilds/42?with_counts=false" || req.path == "/api/v10/guilds/43") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "${base}}" }
+        }
+        if req.method == "GET" && req.path == "/api/v10/guilds/42?with_counts=true" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "${base},\"approximate_member_count\":42,\"approximate_presence_count\":7}" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}
