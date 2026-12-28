@@ -1,0 +1,10 @@
+namespace discord
+
+pub layer MockGuildTemplateCore: RestTransport {
+    fn exchange(req: RestRequest) -> RestResponse {
+        if req.method == "GET" && (req.path == "/api/v10/guilds/templates/Fixture42" || req.path == "/api/v10/guilds/templates/fixture42") {
+            return RestResponse { status:200,retry_after_ms:0,body:"{\"code\":\"Fixture42\",\"name\":\"Fixture\",\"description\":null,\"usage_count\":0,\"created_at\":\"1970-01-01T00:00:00Z\",\"updated_at\":\"1970-01-01T00:01:00Z\",\"source_guild_id\":\"42\",\"is_dirty\":null,\"serialized_source_guild\":{\"name\":\"Fixture guild\",\"description\":null,\"preferred_locale\":\"en-US\",\"icon_hash\":null}}" }
+        }
+        RestResponse { status:404,retry_after_ms:0,body:"{\"code\":10057,\"message\":\"Synthetic template not found\"}" }
+    }
+}

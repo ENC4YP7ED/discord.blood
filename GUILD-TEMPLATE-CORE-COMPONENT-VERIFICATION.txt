@@ -1,0 +1,14 @@
+Guild Template core component, v0.18.0 candidate, 2026-12-28 UTC.
+Base public v0.17.0 12531211dbfb5d5d71927a65f00ed78481effbf2
+source SHA256 60fd46c8ff5dbcc56a6176f49533313c9d461512c9eb294ed27d034866970cd1.
+Pinned Blood 0.0.23 #304e45c1, Debian Clang 19.1.7 (3+b1).
+Initial check passed but lint flagged the typed code constructor as unwired;
+CLI now calls it, then reran all gates. No lint suppression or weakened checks.
+Final working-copy component tests: check OK, zero lint, 95/95 VM and 95/95 native.
+Independent CLI/consumer: 21/21 exact decoder, 92/92 invalid; 17/17 exact
+external facade, 95/95 malformed; 5/5 error/version/id outcomes, request6/6
+exact 14/14 invalid, raw8/8, synthetic demos4/4.
+Display-only single public template metadata; exact code/normalized timestamp
+guards and bounded snapshot display. No creator/role/channel/permissions
+projection, privileged list, actual lookup, clone/import/sync or mutation.
+Full integrated clean-source regression remains a separate release gate.

@@ -1,0 +1,117 @@
+namespace discord
+
+// Opaque public template code. A local path-safe subset, not a discovery,
+// invitation, credential, or join mechanism.
+pub struct GuildTemplateCode {
+    pub value: str
+}
+priv fn guild_template_code_valid(s: str) -> bool {
+    if s.len() < 1 || s.len() > 128 { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if !(c >= 65u8 && c <= 90u8) && !(c >= 97u8 && c <= 122u8) &&
+           !(c >= 48u8 && c <= 57u8) && c != 45u8 && c != 95u8 { return false }
+    }
+    true
+}
+pub fn GuildTemplateCode.parse(value: str) -> Option<GuildTemplateCode> {
+    if !guild_template_code_valid(value) { return .None }
+    .Some(GuildTemplateCode { value:value.clone() })
+}
+@derive(std.Json)
+pub struct GuildTemplateCore {
+    pub code: str
+    pub name: str
+    pub description: Option<str>
+    pub usage_count: i64
+    pub created_at: str
+    pub updated_at: str
+    pub source_guild_id: str
+    pub is_dirty: Option<bool>
+}
+@derive(std.Json)
+pub struct GuildTemplateSnapshotDisplay {
+    pub name: str
+    pub description: Option<str>
+    pub preferred_locale: str
+    pub icon_hash: Option<str>
+}
+@derive(std.Json)
+pub struct GuildTemplateCoreResponse {
+    pub template: GuildTemplateCore
+    pub snapshot: GuildTemplateSnapshotDisplay
+    pub snapshot_icon_hash_present: bool
+    pub created_instant: ScheduledEventInstant
+    pub updated_instant: ScheduledEventInstant
+}
+@derive(std.Json)
+pub struct GuildTemplateCoreOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildTemplateCoreResponse>
+}
+
+// Only public single-template metadata. The permission-gated guild template
+// list and every mutation/import operation are outside this SDK projection.
+pub fn guild_template_core_request(code: GuildTemplateCode) -> Option<RestRequest> {
+    if !guild_template_code_valid(code.value) { return .None }
+    .Some(RestRequest { method:"GET",path:"/api/v10/guilds/templates/${code.value}" })
+}
+pub fn parse_guild_template_core(body: str) -> Option<GuildTemplateCoreResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n = doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) ||
+       !role_required(n,"code","str",false) || !role_required(n,"name","str",false) ||
+       !role_required(n,"description","str",true) || !role_required(n,"is_dirty","bool",true) ||
+       !role_required(n,"source_guild_id","id",false) ||
+       !role_required(n,"created_at","str",false) || !role_required(n,"updated_at","str",false) { return .None }
+    if !guild_template_code_valid((n.get("code") ?? return .None).as_str() ?? return .None) { return .None }
+    let name = (n.get("name") ?? return .None).as_str() ?? return .None
+    let name_length = command_scalar_count(name)
+    if name_length < 1 || name_length > 100 { return .None }
+    let description = n.get("description") ?? return .None
+    if !description.is_null() && command_scalar_count(description.as_str() ?? return .None) > 120 { return .None }
+    let uses = (n.get("usage_count") ?? return .None).as_i64() ?? return .None
+    if uses < 0 || uses > 2147483647 { return .None }
+    let created = parse_scheduled_event_instant((n.get("created_at") ?? return .None).as_str() ?? return .None) ?? return .None
+    let updated = parse_scheduled_event_instant((n.get("updated_at") ?? return .None).as_str() ?? return .None) ?? return .None
+    if event_instant_before(updated,created) { return .None }
+    let snapshot = n.get("serialized_source_guild") ?? return .None
+    if !snapshot.is_object() || !role_required(snapshot,"name","str",false) ||
+       !role_required(snapshot,"description","str",true) ||
+       !user_field_valid(snapshot,"icon_hash","str",false,true) { return .None }
+    if !guild_core_name_valid((snapshot.get("name") ?? return .None).as_str() ?? return .None) ||
+       !guild_core_locale_valid((snapshot.get("preferred_locale") ?? return .None).as_str() ?? return .None) { return .None }
+    // Creator identity, structural role/channel snapshots, placeholder IDs,
+    // settings and permissions are intentionally not decoded or returned.
+    .Some(GuildTemplateCoreResponse {
+        template:doc.decode<GuildTemplateCore>()?,
+        snapshot:std.json.decode<GuildTemplateSnapshotDisplay>(snapshot.encode())?,
+        snapshot_icon_hash_present:snapshot.get("icon_hash").is_some(),
+        created_instant:created,
+        updated_instant:updated,
+    })
+}
+pub fn Client.guild_template_core(client: Client, code: GuildTemplateCode) -> GuildTemplateCoreOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildTemplateCoreOutcome { kind:"unsupported_version",code:client.api_version,retry_after_ms:0,global:false,response:.None }
+    }
+    let req = guild_template_core_request(code) ?? return GuildTemplateCoreOutcome { kind:"invalid_id",code:0,retry_after_ms:0,global:false,response:.None }
+    let r = RestTransport.exchange(req)
+    if r.status == 200 {
+        match parse_guild_template_core(r.body)? {
+            .Some { value:result } => {
+                if result.template.code == code.value {
+                    return GuildTemplateCoreOutcome { kind:"ok",code:0,retry_after_ms:0,global:false,response:.Some(move result) }
+                }
+            },
+            .None => {},
+        }
+        return GuildTemplateCoreOutcome { kind:"malformed",code:0,retry_after_ms:0,global:false,response:.None }
+    }
+    let e = classify_response(r)?
+    GuildTemplateCoreOutcome { kind:e.kind.clone(),code:e.code,retry_after_ms:e.retry_after_ms,global:e.global,response:.None }
+}

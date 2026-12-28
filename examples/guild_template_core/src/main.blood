@@ -1,0 +1,28 @@
+namespace guild_template_core_consumer
+
+// Synthetic envelope fixture: accepts only one exact read-only path.
+layer Envelope(move reply: discord.RestResponse): discord.RestTransport {
+    fn exchange(req: discord.RestRequest) -> discord.RestResponse {
+        if req.method == "GET" && req.path == "/api/v10/guilds/templates/Fixture42" {
+            return discord.RestResponse { status:reply.status,retry_after_ms:reply.retry_after_ms,body:reply.body.clone() }
+        }
+        discord.RestResponse { status:404,retry_after_ms:0,body:"{\"code\":10057,\"message\":\"Unexpected synthetic template path\"}" }
+    }
+}
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 1 && args[0] == "request" {
+            std.sys.Stdio.write_out("${std.json.encode(discord.guild_template_core_request(discord.GuildTemplateCode { value:"Fixture42" }))}\n")?
+        } else {
+            let input = std.sys.Stdio.read_all_bytes(131072)?.to_str()?
+            let response = std.json.decode<discord.RestResponse>(input)?
+            let version = if args.len() == 1 && args[0] == "unsupported" { 9u64 } else { 10u64 }
+            let code = if args.len() == 1 && args[0] == "invalid" { "a/b" } else { "Fixture42" }
+            provide { Envelope(move response) } {
+                let found = discord.Client { api_version:version }.guild_template_core(discord.GuildTemplateCode { value:code })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        }
+    }
+}

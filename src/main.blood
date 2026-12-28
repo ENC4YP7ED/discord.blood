@@ -175,6 +175,17 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
                 let found = Client.new().guild_widget(GuildSnowflake { decimal: args[1].clone() })?
                 std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
             }
+        } else if args.len() == 1 && args[0] == "guild-template-core-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_guild_template_core(input)?)}\n")?
+        } else if args.len() == 2 && args[0] == "guild-template-core-request" {
+            let code = GuildTemplateCode.parse(args[1]) ?? GuildTemplateCode { value:"" }
+            std.sys.Stdio.write_out("${std.json.encode(guild_template_core_request(code))}\n")?
+        } else if args.len() == 2 && args[0] == "guild-template-core-demo" {
+            let code = GuildTemplateCode.parse(args[1]) ?? GuildTemplateCode { value:"" }
+            provide { MockGuildTemplateCore } {
+                std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_template_core(code)?)}\n")?
+            }
         } else if args.len() == 1 && args[0] == "guild-core-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_guild_core(input)?)}\n")?
