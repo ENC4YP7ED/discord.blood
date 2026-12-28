@@ -22,6 +22,7 @@ sh ./verify_application_command_core.sh
 sh ./verify_application_command_options.sh
 sh ./verify_guild_scheduled_event_core.sh
 sh ./verify_guild_scheduled_event_details.sh
+sh ./verify_guild_channel_core.sh
 if [ -n "${DISCORD_PUBLIC_CONSUMER_OUTPUT:-}" ]; then
     sh ./verify_public_gateway.sh "$DISCORD_PUBLIC_CONSUMER_OUTPUT"
 else

@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.16.0 — 2026-12-28
+
+- Add two ordinary guild-channel HTTP core read-only routes, typed request paths, canonical returned channel/guild identity, duplicate guards, eight documented non-thread guild discriminators and bounded scalar metadata. Preserve absent/null/value and null-vs-empty list semantics.
+- Official HTTP docs include media type16 and examples without flags, unlike the preview schema. Optional flags are preserved and obfuscated HTTP responses refused. DM/thread variants and permission/overwrite/tag/message-reference metadata remain outside the projection. No hidden-channel inference, actual lookup, permission decisions, mutation or voice activity.
+- Separate externally compiled Blood consumer verifies the exact synthetic requests, typed single/list response projections, invalid shapes, IDs, numeric bounds, malformed raw controls and error outcomes. All prior fixture lanes are retained.
+- Thirty-five partial/mock REST routes, one route-only, 214 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.15.0 — 2026-12-28
 
 - Additive Guild Scheduled Event details methods extend the same two read-only routes with typed recurrence rules and exception metadata. Required nullable arrays, optional nullable presence fields, enum/range/unique array bounds, typed timestamps and exception parent identity are checked. Nonrecurring core-only API preserves exact prior behavior.

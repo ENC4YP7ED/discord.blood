@@ -1,13 +1,13 @@
-discord.blood v0.15.0 — 2026-12-28 UTC
-Published base v0.14.0 commit 7bd50c03433b923510f3cb3b83ecc823ed5aad63,
-source SHA256 7a66011b14f714c90bdaa62e0acfb47e243f932361c848e1ff42ff6dc2042005.
+discord.blood v0.16.0 — 2026-12-28 UTC
+Published base v0.15.0 commit 69a32982ee9dfabfa970c04b5aebf1a62ab1866d,
+source SHA256 64f5231910a36f6b925a0678f4236e99eaa4c784fbf08af1941f4d05b2f9c261.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy replay: Blood check OK, zero lint, 85/85 VM and
-85/85 native. Final version-specific external verification receipt records
-the actual clean-source replay. Baseline v0.14.0 retained:
+Integrated working-copy component replay: Blood check OK, zero lint, 89/89 VM
+and 89/89 native. Final version-specific external verification receipt records
+the actual clean-source replay. Baseline v0.15.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -94,16 +94,24 @@ metadata/presence, exact original timestamp and identity constraints. No occurre
 expansion or scheduling, non-null RSVP deliberately unsupported. Old core-only
 API exact output/refusal semantics retained and replayed.
 
-REST progress unchanged: thirty-three partial/mock, one route-only, 216
-unimplemented, zero fully schema-complete and zero fresh-live at source seal.
+v0.16 Guild Channel core: decoder 30/30 exact, 105/105 invalid;
+separate single facade29/29 exact, 106/106 malformed. Nullable list5/5 exact
+decoder and separate consumer, 14/14 invalid decoder, 12/12 invalid facade.
+8/8 error/version/id outcomes, request8/8 exact,12/12 invalid; raw8/8,
+synthetic demos4/4 exact. Documented media discriminator16 and optional
+flags differ from preview; absent flags retained. DM/thread/obfuscated HTTP
+shapes refused; unprojected metadata not exposed or evaluated.
+
+REST progress: thirty-five partial/mock, one route-only, 214 unimplemented,
+zero fully schema-complete and zero fresh-live at source seal.
 250 standard REST operations on 157 paths; 552 schemas; source pins and 25 protocol
-categories unchanged. Exact rest-v10.json bytes retained. Separate success-body
-shape and non-REST denominators; no authorization/runtime claim. Source-byte proof
-is retained in receipts/.
+categories unchanged. Two exact state changes in canonical rest-v10.json, no
+route denominator change. Separate success-body shape and non-REST denominators;
+no authorization/runtime claim. Source-byte proof retained in receipts/.
 
 Reproduce: ./verify_release.sh. All default connections bind loopback only;
 optional local DISCORD_V10_SPEC and DISCORD_DOCS_DIR qualify the source pins.
 The separate version-specific external public Gateway observation is not
 inherited from earlier versions. No credentials, real account/guild operations,
-mutation, live WebSocket, event scheduling or joining, attendee queries, media
-fetching or production networking.
+mutation, live WebSocket, permission evaluation, hidden-channel inference,
+actual event/attendee access, media fetching or production networking.
