@@ -1,0 +1,34 @@
+namespace discord
+
+test "localized display locale provenance and canonical labels" {
+    let a=parse_display_locale("ar") ?? return assert false
+    assert a.code=="ar"
+    assert a.provenance=="pinned_only"
+    let d=parse_display_locale("de") ?? return assert false
+    assert d.provenance=="docs_and_pin"
+    assert parse_display_locale("en-us").is_none()
+    assert parse_display_locale("xx").is_none()
+}
+test "localized display map nullable and bounded text fields" {
+    let n=parse_display_localizations("null",.Name)? ?? return assert false
+    assert n.entries.is_none()
+    let e=parse_display_localizations("{}",.Name)? ?? return assert false
+    let empty=e.entries ?? return assert false
+    assert empty.len()==0
+    assert parse_display_localizations("{\"de\":\"\"}",.Name)?.is_none()
+    assert parse_display_localizations("{\"de\":\"\"}",.Description)?.is_some()
+    assert parse_display_localizations("{\"de\":null}",.Description)?.is_none()
+    assert parse_display_localizations("{\"xx\":\"label\"}",.ChoiceLabel)?.is_none()
+}
+test "localized display explicit exact locale selection and fallback" {
+    let a=select_localized_display("label","{\"de\":\"Anzeige\"}","de",.Name)? ?? return assert false
+    assert a.used_localization
+    assert a.text=="Anzeige"
+    let b=select_localized_display("label","{\"de\":\"label\"}","de",.Name)? ?? return assert false
+    assert !b.used_localization
+    assert b.text=="label"
+    let c=select_localized_display("label","{\"de\":\"Anzeige\"}","en-GB",.Name)? ?? return assert false
+    assert !c.used_localization
+    assert c.text=="label"
+    assert select_localized_display("label","null","en-gb",.Name)?.is_none()
+}

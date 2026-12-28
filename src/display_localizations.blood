@@ -1,0 +1,90 @@
+namespace discord
+
+// Standalone passive localized labels; not a command, registration or action.
+@derive(Copy)
+pub enum LocalizedDisplayKind { Name, Description, ChoiceLabel }
+pub fn LocalizedDisplayKind.parse(s:str) -> Option<LocalizedDisplayKind> {
+    if s=="name" { return .Some(.Name) }
+    if s=="description" { return .Some(.Description) }
+    if s=="choice_label" { return .Some(.ChoiceLabel) }
+    .None
+}
+@derive(std.Json)
+pub struct DisplayLocale {
+    pub code: str
+    pub provenance: str
+}
+@derive(std.Json)
+pub struct DisplayLocalizationEntry {
+    pub locale: DisplayLocale
+    pub text: str
+}
+@derive(std.Json)
+pub struct DisplayLocalizationMap {
+    pub entries: Option<Vec<DisplayLocalizationEntry>>
+}
+@derive(std.Json)
+pub struct LocalizedDisplaySelection {
+    pub locale: DisplayLocale
+    pub text: str
+    pub used_localization: bool
+}
+pub fn parse_display_locale(code:str) -> Option<DisplayLocale> {
+    if !guild_core_locale_valid(code) { return .None }
+    // Only the two pinned-standard codes missing from the docs locale table.
+    // These are reference provenance categories, not capability or identity.
+    let provenance=if code=="ar" || code=="he" { "pinned_only" } else { "docs_and_pin" }
+    .Some(DisplayLocale { code:code.clone(),provenance:provenance })
+}
+priv fn display_label_length_valid(text:str,kind:LocalizedDisplayKind) -> bool {
+    let count=command_scalar_count(text)
+    match kind {
+        .Name => count>=1 && count<=32,
+        .Description => count<=100,
+        .ChoiceLabel => count>=1 && count<=100,
+    }
+}
+pub fn parse_display_localizations(body:str,kind:LocalizedDisplayKind) -> Option<DisplayLocalizationMap> fails { std.json.Bad } {
+    if body.len()>65536 { return .None }
+    let doc=std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n=doc.root()
+    if n.is_null() { return .Some(DisplayLocalizationMap { entries:.None }) }
+    if !n.is_object() || n.len()>34 || !unique_contract_json(n,0) { return .None }
+    let entries=Vec.new<DisplayLocalizationEntry>()
+    let iter=n.fields()
+    loop {
+        match iter.next(n) {
+            .Some { value:field } => {
+                let key=field.key_str()
+                let locale=parse_display_locale(key) ?? return .None
+                let value=(n.get(key) ?? return .None).as_str() ?? return .None
+                if !display_label_length_valid(value,kind) { return .None }
+                entries.push(DisplayLocalizationEntry { locale:move locale,text:value.clone() })
+            },
+            .None => { break },
+        }
+    }
+    .Some(DisplayLocalizationMap { entries:.Some(move entries) })
+}
+// Caller supplies an explicit known locale, never derived from account data.
+// Missing/null maps or absent/identical translations use the supplied default.
+pub fn select_localized_display(default_text:str,body:str,code:str,kind:LocalizedDisplayKind) -> Option<LocalizedDisplaySelection> fails { std.json.Bad } {
+    let locale=parse_display_locale(code) ?? return .None
+    if !display_label_length_valid(default_text,kind) { return .None }
+    let map=parse_display_localizations(body,kind)? ?? return .None
+    let text=default_text.clone()
+    let localized=false
+    match map.entries {
+        .Some { value:entries } => {
+            for i in 0..entries.len() {
+                let entry=entries[i]
+                if entry.locale.code==code && entry.text!=default_text {
+                    text=entry.text.clone()
+                    localized=true
+                }
+            }
+        },
+        .None => {},
+    }
+    .Some(LocalizedDisplaySelection { locale:move locale,text:move text,used_localization:localized })
+}

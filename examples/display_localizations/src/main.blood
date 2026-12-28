@@ -1,0 +1,25 @@
+namespace display_localizations_consumer
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args=std.os.args()
+        let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+        if args.len()==2 && args[0]=="map" {
+            match discord.LocalizedDisplayKind.parse(args[1]) {
+                .Some { value:kind } => {
+                    let result=discord.parse_display_localizations(input,kind)?
+                    std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+                },
+                .None => std.sys.Stdio.write_out("null\n")?,
+            }
+        } else if args.len()==4 && args[0]=="select" {
+            match discord.LocalizedDisplayKind.parse(args[1]) {
+                .Some { value:kind } => {
+                    let result=discord.select_localized_display(args[3],input,args[2],kind)?
+                    std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+                },
+                .None => std.sys.Stdio.write_out("null\n")?,
+            }
+        }
+    }
+}

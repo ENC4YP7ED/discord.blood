@@ -351,6 +351,18 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
                 let found = Client.new().guild_stickers(GuildSnowflake { decimal: "42" })?
                 std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
             }
+        } else if args.len() == 2 && args[0] == "display-localization-map" {
+            let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            match LocalizedDisplayKind.parse(args[1]) {
+                .Some { value:kind } => std.sys.Stdio.write_out("${std.json.encode(parse_display_localizations(input,kind)?)}\n")?,
+                .None => std.sys.Stdio.write_out("null\n")?,
+            }
+        } else if args.len() == 4 && args[0] == "display-localization-select" {
+            let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            match LocalizedDisplayKind.parse(args[1]) {
+                .Some { value:kind } => std.sys.Stdio.write_out("${std.json.encode(select_localized_display(args[3],input,args[2],kind)?)}\n")?,
+                .None => std.sys.Stdio.write_out("null\n")?,
+            }
         } else if args.len() == 1 && args[0] == "component-emoji-display" {
             let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_component_emoji_display(input)?)}\n")?

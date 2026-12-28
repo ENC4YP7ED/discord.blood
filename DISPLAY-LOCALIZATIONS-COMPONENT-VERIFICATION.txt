@@ -1,0 +1,15 @@
+Display localization component checkpoint — 2026-12-28 UTC
+Base v0.24.0 public feb298fc765354473ea9a4be6b2b36e2d09693df
+Exact base source SHA256 adb7f0c410e22a090f2ede60f0d1d8771d327e72ec50c0a00214c210fe750019
+Pinned Blood 0.0.23 / Debian Clang 19.1.7; check OK; 0 lint findings;
+116/116 VM and 116/116 native. Separately built external consumer.
+Display localization map native/external 128/128 exact each, 79/79 invalid
+each; docs32 + pin-only2 codes checked in all three field classes,
+null/empty distinction; explicit locale selection 125/125 exact each,
+27/27 invalid each; raw controls 8/8 each map/selection and native/external.
+Initial draft check/VM/native/external passed with one ordinary unmarked
+Copy lint advice; explicit @derive(Copy) added to the simple field-kind
+enum and exact component replay passed with zero findings. Existing
+command/option, metadata and guild-locale modules retained byte-exact.
+No route, command/action, permission, actual account locale, network or live.
+Final source-archive replay separate.
