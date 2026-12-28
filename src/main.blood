@@ -192,6 +192,23 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
                     }
                 }
             }
+        } else if args.len() == 1 && args[0] == "guild-invite-display-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_guild_invite_display(input)?)}\n")?
+        } else if args.len() == 3 && (args[0] == "guild-invite-display-request" || args[0] == "guild-invite-display-demo") {
+            if args[2] != "none" && args[2] != "true" && args[2] != "false" {
+                std.sys.Stdio.write_out("null\n")?
+            } else {
+                let code=InviteCode.parse(args[1]) ?? InviteCode { value:"" }
+                let count:Option<bool> = if args[2] == "true" { .Some(true) } else if args[2] == "false" { .Some(false) } else { .None }
+                if args[0] == "guild-invite-display-request" {
+                    std.sys.Stdio.write_out("${std.json.encode(guild_invite_display_request(code,count))}\n")?
+                } else {
+                    provide { MockGuildInviteDisplay } {
+                        std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_invite_display(code,count)?)}\n")?
+                    }
+                }
+            }
         } else if args.len() == 1 && args[0] == "guild-template-core-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_guild_template_core(input)?)}\n")?

@@ -1,0 +1,14 @@
+namespace discord
+
+pub layer MockGuildInviteDisplay: RestTransport {
+    fn exchange(req:RestRequest) -> RestResponse {
+        let base = "{\"type\":0,\"code\":\"FixtureInvite42\",\"guild\":{\"id\":\"42\",\"name\":\"Fixture guild\",\"icon\":null,\"description\":null,\"splash\":null,\"banner\":null},\"channel\":null,\"expires_at\":null"
+        if req.method == "GET" && (req.path == "/api/v10/invites/FixtureInvite42" || req.path == "/api/v10/invites/fixtureInvite42" || req.path == "/api/v10/invites/FixtureInvite42?with_counts=false") {
+            return RestResponse { status:200,retry_after_ms:0,body:"${base}}" }
+        }
+        if req.method == "GET" && req.path == "/api/v10/invites/FixtureInvite42?with_counts=true" {
+            return RestResponse { status:200,retry_after_ms:0,body:"${base},\"approximate_member_count\":42,\"approximate_presence_count\":7}" }
+        }
+        RestResponse { status:404,retry_after_ms:0,body:"{\"code\":10006,\"message\":\"Synthetic invite unavailable\"}" }
+    }
+}

@@ -1,0 +1,4 @@
+Workspace {
+    members: ["discord", "guild_invite_display"]
+    toolchain: "0.0.23"
+}

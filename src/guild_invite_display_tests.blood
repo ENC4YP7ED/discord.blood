@@ -1,0 +1,44 @@
+namespace discord
+
+test "guild invite ordinary nullable display and counts" {
+    let r = parse_guild_invite_display("{\"type\":0,\"code\":\"FixtureInvite42\",\"guild\":{\"id\":\"42\",\"name\":\"Fixture guild\",\"icon\":null,\"description\":null,\"splash\":null,\"banner\":null},\"channel\":{\"id\":\"43\",\"type\":0,\"name\":null},\"expires_at\":\"1970-01-01T01:00:00.000000001+01:00\",\"approximate_member_count\":0,\"approximate_presence_count\":null}")? ?? return assert false
+    assert r.type == 0
+    assert r.guild.id == "42"
+    assert r.guild_id.is_none()
+    assert r.channel.is_some()
+    let instant=r.expires_instant ?? return assert false
+    assert instant.utc_seconds == 0
+    assert instant.nanoseconds == 1
+    assert r.approximate_member_count_present
+    assert (r.approximate_member_count ?? -1) == 0
+    assert r.approximate_presence_count_present
+    assert r.approximate_presence_count.is_none()
+}
+test "guild invite nonordinary and malformed rejected" {
+    let base = "{\"type\":0,\"code\":\"FixtureInvite42\",\"guild\":{\"id\":\"42\",\"name\":\"Fixture guild\",\"icon\":null,\"description\":null,\"splash\":null,\"banner\":null},\"channel\":null,\"expires_at\":null"
+    assert parse_guild_invite_display("{}")?.is_none()
+    assert parse_guild_invite_display("${base},\"target_type\":1}")?.is_none()
+    assert parse_guild_invite_display("${base},\"roles\":[{}]}")?.is_none()
+    assert parse_guild_invite_display("${base},\"flags\":1}")?.is_none()
+    assert parse_guild_invite_display("${base},\"guild_id\":\"43\"}")?.is_none()
+    assert parse_guild_invite_display("${base},\"flags\":0,\"roles\":[]}")?.is_some()
+}
+test "guild invite typed route counts and exact synthetic code match" {
+    let c = Client.new()
+    let code=InviteCode.parse("FixtureInvite42") ?? return assert false
+    let request=guild_invite_display_request(code,.Some(true)) ?? return assert false
+    assert request.method == "GET"
+    assert request.path == "/api/v10/invites/FixtureInvite42?with_counts=true"
+    assert InviteCode.parse("a/../b").is_none()
+    assert guild_invite_display_request(InviteCode { value:"a?x=1" },.None).is_none()
+    provide { MockGuildInviteDisplay } {
+        let found=c.guild_invite_display(InviteCode { value:"FixtureInvite42" },.Some(true))?
+        assert found.kind == "ok"
+        let r=found.response ?? return assert false
+        assert (r.approximate_member_count ?? -1) == 42
+        assert (r.approximate_presence_count ?? -1) == 7
+        assert c.guild_invite_display(InviteCode { value:"fixtureInvite42" },.None)?.kind == "malformed"
+        assert c.guild_invite_display(InviteCode { value:"Missing" },.None)?.kind == "stop"
+        assert c.guild_invite_display(InviteCode { value:"a/b" },.None)?.kind == "invalid_id"
+    }
+}

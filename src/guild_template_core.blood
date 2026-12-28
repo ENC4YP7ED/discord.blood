@@ -5,7 +5,7 @@ namespace discord
 pub struct GuildTemplateCode {
     pub value: str
 }
-priv fn guild_template_code_valid(s: str) -> bool {
+priv fn opaque_public_code_path_valid(s: str) -> bool {
     if s.len() < 1 || s.len() > 128 { return false }
     for i in 0..s.len() {
         let c = s.byte(i)
@@ -15,7 +15,7 @@ priv fn guild_template_code_valid(s: str) -> bool {
     true
 }
 pub fn GuildTemplateCode.parse(value: str) -> Option<GuildTemplateCode> {
-    if !guild_template_code_valid(value) { return .None }
+    if !opaque_public_code_path_valid(value) { return .None }
     .Some(GuildTemplateCode { value:value.clone() })
 }
 @derive(std.Json)
@@ -56,7 +56,7 @@ pub struct GuildTemplateCoreOutcome {
 // Only public single-template metadata. The permission-gated guild template
 // list and every mutation/import operation are outside this SDK projection.
 pub fn guild_template_core_request(code: GuildTemplateCode) -> Option<RestRequest> {
-    if !guild_template_code_valid(code.value) { return .None }
+    if !opaque_public_code_path_valid(code.value) { return .None }
     .Some(RestRequest { method:"GET",path:"/api/v10/guilds/templates/${code.value}" })
 }
 pub fn parse_guild_template_core(body: str) -> Option<GuildTemplateCoreResponse> fails { std.json.Bad } {
@@ -68,7 +68,7 @@ pub fn parse_guild_template_core(body: str) -> Option<GuildTemplateCoreResponse>
        !role_required(n,"description","str",true) || !role_required(n,"is_dirty","bool",true) ||
        !role_required(n,"source_guild_id","id",false) ||
        !role_required(n,"created_at","str",false) || !role_required(n,"updated_at","str",false) { return .None }
-    if !guild_template_code_valid((n.get("code") ?? return .None).as_str() ?? return .None) { return .None }
+    if !opaque_public_code_path_valid((n.get("code") ?? return .None).as_str() ?? return .None) { return .None }
     let name = (n.get("name") ?? return .None).as_str() ?? return .None
     let name_length = command_scalar_count(name)
     if name_length < 1 || name_length > 100 { return .None }

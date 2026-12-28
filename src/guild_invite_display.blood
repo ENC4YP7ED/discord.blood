@@ -1,0 +1,173 @@
+namespace discord
+
+// Opaque caller-provided invite identifier. No code discovery, generation,
+// acceptance, following links, user targeting or account access.
+pub struct InviteCode {
+    pub value: str
+}
+pub fn InviteCode.parse(value:str) -> Option<InviteCode> {
+    if !opaque_public_code_path_valid(value) { return .None }
+    .Some(InviteCode { value:value.clone() })
+}
+@derive(std.Json)
+pub struct InviteGuildDisplay {
+    pub id: str
+    pub name: str
+    pub icon: Option<str>
+    pub description: Option<str>
+    pub splash: Option<str>
+    pub banner: Option<str>
+}
+@derive(std.Json)
+pub struct InviteChannelDisplay {
+    pub id: str
+    pub type: u64
+    pub name: Option<str>
+}
+@derive(std.Json)
+pub struct GuildInviteDisplay {
+    pub type: u64
+    pub guild: InviteGuildDisplay
+    pub guild_id: Option<str>
+    pub channel: Option<InviteChannelDisplay>
+    pub expires_at: Option<str>
+    pub expires_instant: Option<ScheduledEventInstant>
+    pub approximate_member_count: Option<i64>
+    pub approximate_presence_count: Option<i64>
+    pub approximate_member_count_present: bool
+    pub approximate_presence_count_present: bool
+}
+@derive(std.Json)
+pub struct GuildInviteDisplayOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildInviteDisplay>
+}
+// The supplied response code is held internally for exact identity check,
+// never returned by the public display model.
+priv struct InviteDisplayParsed {
+    code: str
+    value: GuildInviteDisplay
+}
+pub fn guild_invite_display_request(code:InviteCode,with_counts:Option<bool>) -> Option<RestRequest> {
+    if !opaque_public_code_path_valid(code.value) { return .None }
+    let query = match with_counts {
+        .Some { value:b } => if b { "?with_counts=true" } else { "?with_counts=false" },
+        .None => "",
+    }
+    .Some(RestRequest { method:"GET",path:"/api/v10/invites/${code.value}${query}" })
+}
+priv fn invite_guild_display(n:std.json.DocNode) -> Option<InviteGuildDisplay> fails { std.json.Bad } {
+    if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"name","str",false) ||
+       !role_required(n,"icon","str",true) || !role_required(n,"description","str",true) ||
+       !role_required(n,"splash","str",true) || !role_required(n,"banner","str",true) { return .None }
+    if !guild_core_name_valid((n.get("name") ?? return .None).as_str() ?? return .None) { return .None }
+    .Some(std.json.decode<InviteGuildDisplay>(n.encode())?)
+}
+priv fn invite_channel_display(n:std.json.DocNode) -> Option<InviteChannelDisplay> fails { std.json.Bad } {
+    if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"name","str",true) ||
+       n.get("recipients").is_some() || n.get("member").is_some() || n.get("thread_metadata").is_some() { return .None }
+    let kind = (n.get("type") ?? return .None).as_u64() ?? return .None
+    if !ordinary_guild_channel_type(kind) { return .None }
+    let name = n.get("name") ?? return .None
+    if !name.is_null() {
+        let count = command_scalar_count(name.as_str() ?? return .None)
+        if count == 0 || count > 100 { return .None }
+    }
+    .Some(std.json.decode<InviteChannelDisplay>(n.encode())?)
+}
+priv fn ordinary_invite_metadata(n:std.json.DocNode) -> bool {
+    // Decline target/event/guest/role-assignment variants; no interpretation
+    // of their contents or permission behavior. Ordinary zero flags only.
+    if n.get("target_type").is_some() || n.get("target_user").is_some() ||
+       n.get("target_application").is_some() || n.get("guild_scheduled_event").is_some() ||
+       n.get("target_channel_id").is_some() || n.get("target_message_id").is_some() ||
+       n.get("stage_instance").is_some() { return false }
+    match n.get("flags") {
+        .Some { value:f } => { if (f.as_u64() ?? return false) != 0 { return false } },
+        .None => {},
+    }
+    match n.get("roles") {
+        .Some { value:r } => { if !r.is_null() && (!r.is_array() || r.len() != 0) { return false } },
+        .None => {},
+    }
+    true
+}
+priv fn parse_invite_display_internal(body:str) -> Option<InviteDisplayParsed> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n=doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) || !ordinary_invite_metadata(n) { return .None }
+    let kind = (n.get("type") ?? return .None).as_u64() ?? return .None
+    if kind != 0 || !role_required(n,"code","str",false) ||
+       !role_required(n,"expires_at","str",true) ||
+       !user_field_valid(n,"guild_id","id",false,false) ||
+       !guild_core_optional_count(n,"approximate_member_count",true) ||
+       !guild_core_optional_count(n,"approximate_presence_count",true) { return .None }
+    let code = (n.get("code") ?? return .None).as_str() ?? return .None
+    if !opaque_public_code_path_valid(code) { return .None }
+    let guild = invite_guild_display(n.get("guild") ?? return .None)? ?? return .None
+    let gid:Option<str> = match n.get("guild_id") {
+        .Some { value:v } => {
+            let id = v.as_str() ?? return .None
+            if id != guild.id { return .None }
+            .Some(id.clone())
+        },
+        .None => .None,
+    }
+    let cn = n.get("channel") ?? return .None
+    let channel:Option<InviteChannelDisplay> = if cn.is_null() { .None } else {
+        .Some(invite_channel_display(cn)? ?? return .None)
+    }
+    let expires = n.get("expires_at") ?? return .None
+    let expiry:Option<str> = if expires.is_null() { .None } else { .Some((expires.as_str() ?? return .None).clone()) }
+    let instant:Option<ScheduledEventInstant> = if expires.is_null() { .None } else {
+        .Some(parse_scheduled_event_instant(expires.as_str() ?? return .None) ?? return .None)
+    }
+    let members:Option<i64> = match n.get("approximate_member_count") {
+        .Some { value:v } => v.as_i64(),
+        .None => .None,
+    }
+    let presence:Option<i64> = match n.get("approximate_presence_count") {
+        .Some { value:v } => v.as_i64(),
+        .None => .None,
+    }
+    .Some(InviteDisplayParsed {
+        code:code.clone(),
+        value:GuildInviteDisplay {
+            type:kind,guild:move guild,guild_id:move gid,channel:move channel,
+            expires_at:move expiry,expires_instant:instant,
+            approximate_member_count:members,approximate_presence_count:presence,
+            approximate_member_count_present:n.get("approximate_member_count").is_some(),
+            approximate_presence_count_present:n.get("approximate_presence_count").is_some(),
+        },
+    })
+}
+pub fn parse_guild_invite_display(body:str) -> Option<GuildInviteDisplay> fails { std.json.Bad } {
+    let parsed = parse_invite_display_internal(body)? ?? return .None
+    .Some(move parsed.value)
+}
+pub fn Client.guild_invite_display(client:Client,code:InviteCode,with_counts:Option<bool>) -> GuildInviteDisplayOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildInviteDisplayOutcome { kind:"unsupported_version",code:client.api_version,retry_after_ms:0,global:false,response:.None }
+    }
+    let need_counts = with_counts ?? false
+    let req = guild_invite_display_request(code,with_counts) ?? return GuildInviteDisplayOutcome { kind:"invalid_id",code:0,retry_after_ms:0,global:false,response:.None }
+    let r = RestTransport.exchange(req)
+    if r.status == 200 {
+        match parse_invite_display_internal(r.body)? {
+            .Some { value:p } => {
+                if p.code == code.value &&
+                   (!need_counts || (p.value.approximate_member_count.is_some() && p.value.approximate_presence_count.is_some())) {
+                    return GuildInviteDisplayOutcome { kind:"ok",code:0,retry_after_ms:0,global:false,response:.Some(move p.value) }
+                }
+            },
+            .None => {},
+        }
+        return GuildInviteDisplayOutcome { kind:"malformed",code:0,retry_after_ms:0,global:false,response:.None }
+    }
+    let e = classify_response(r)?
+    GuildInviteDisplayOutcome { kind:e.kind.clone(),code:e.code,retry_after_ms:e.retry_after_ms,global:e.global,response:.None }
+}

@@ -1,0 +1,20 @@
+Guild Invite display component, v0.20.0 candidate, 2026-12-28 UTC.
+Base public v0.19.0 fd716e90caac71725fa8b2536a550264e03ac64a,
+source SHA256 e94669528a6d994a99288a7a753521d64c7b0953bafabea5d69b962d003f2492.
+Pinned Blood 0.0.23 #304e45c1, Debian Clang 19.1.7 (3+b1).
+Initial check refused an inferred Option type; explicit annotation added,
+then all gates reran on the revised source. Final check OK, zero lint,
+101/101 VM and 101/101 native.
+Independent CLI/consumer: 32/32 exact decoder, 136/136 invalid;
+28/28 exact external facade, 139/139 malformed, requested counts true
+3/3 exact and 6/6 missing/null refused, false9/9 exact. 12/12 error/version/ID
+outcomes, 18/18 exact and 46/46 invalid request variants, raw8/8,
+synthetic demos4/4. Exact projected display excludes invite code and inviter.
+Shared path validator rename only for prior template behavior; prior
+full regression remains part of integrated release gate.
+Synthetic ordinary public guild display only, no guest/target/role variants,
+creator/account data, actual code lookup, generation, join or permission action.
+Private scratch cache proxy invoked exact pinned compiler with original
+arguments/environment plus distinct XDG_CACHE_HOME per invocation; deleted
+only that invocation's disposable cache, compiler/test behavior unchanged.
+Full integrated clean-source regression remains a separate release gate.
