@@ -786,6 +786,61 @@
         "exact explicit locale only, no account/device inference or related-language guessing",
         "standalone raw dictionary/selection, no command envelope/action/registration, permission or network"
       ]
+    },
+    {
+      "schema": "MessageEmbedResponse + MessageEmbedFieldResponse + MessageEmbedFooterResponse",
+      "implementation": "RichEmbedTextProjection",
+      "status": "local_projection_fixture_verified",
+      "root_fields_verified": [
+        "type",
+        "title",
+        "description",
+        "color",
+        "timestamp",
+        "fields",
+        "footer"
+      ],
+      "nested_field_fields": [
+        "name",
+        "value",
+        "inline"
+      ],
+      "footer_fields": [
+        "text"
+      ],
+      "type_presence": [
+        "absent",
+        "rich"
+      ],
+      "inline_presence": [
+        "absent",
+        "false",
+        "true"
+      ],
+      "local_untrimmed_scalar_caps": {
+        "title": 256,
+        "description": 4096,
+        "field_name": 256,
+        "field_value": 1024,
+        "footer_text": 2048,
+        "single_object_total": 6000
+      },
+      "maximum_ordered_fields": 25,
+      "ordered_repeats": true,
+      "local_color_token_policy": "unsigned decimal integer 0..16777215; decimal/exponent/negative-zero refused",
+      "native_external_fixture_each": {
+        "exact_valid": 64,
+        "invalid_refused": 148,
+        "raw_refused": 19
+      },
+      "route_credit": 0,
+      "full_route_schema_credit": 0,
+      "live_verified": false,
+      "limitations": [
+        "strict text-only rich raw object allowlist, docs optional type/inline versus required pinned response; no complete embed or message schema",
+        "local untrimmed scalar and per-object budget only, not full remote trimming/cross-message constraints",
+        "inert RGB and strict timestamp subset only; no rendering, message envelope or outbound payload, URL/media, author/provider/identity, flag or component processing, permission/action, actual access or network"
+      ]
     }
   ]
 }

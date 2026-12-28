@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.26.0 — 2026-12-28
+
+- Add a standalone passive rich-embed text display parser with a strict local text-only allowlist, absent or explicit rich type, ordered repeated field labels and values, optional inline metadata, text-only footer, inert 24-bit RGB and strict timestamp metadata.
+- Preserve exact untrimmed text with local documented-size-derived scalar bounds and a 6000-scalar single-object budget. Reject null, unknown or duplicate keys and wrong shapes, including integral decimal/exponent/negative-zero color tokens. No remote whitespace normalization or cross-message limit claim, message envelope, outbound payload, URL/media, author/provider, account access or action.
+- Two offline source-draft qualification passes: check and lint zero, 121/121 VM/native suites, native and independent external consumer each 64 exact valid, 148 rejected invalid and 19 raw controls. Existing APIs and fixture lanes unchanged. Final release metadata is separately identified by the version-specific archive verification receipt.
+- REST count unchanged: thirty-nine partial/mock, one route-only, 210 unimplemented; zero fully schema-complete or fresh-live at the source seal. No public live call; fourth reusable local display projection tracked separately.
+
 ## v0.25.0 — 2026-12-28
 
 - Add standalone passive display localization dictionary validation and explicit-locale default fallback. Exact 34-code pinned union (32 documentation labels plus ar/he standard-only), nullable versus empty raw maps, unique keys, three local name/description/choice scalar-length classes.

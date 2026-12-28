@@ -1,13 +1,19 @@
-discord.blood v0.25.0 — 2026-12-28 UTC
-Published base v0.24.0 commit feb298fc765354473ea9a4be6b2b36e2d09693df,
-source SHA256 adb7f0c410e22a090f2ede60f0d1d8771d327e72ec50c0a00214c210fe750019.
+discord.blood v0.26.0 — 2026-12-28 UTC
+Published base v0.25.0 commit 6042782f6ecefc01ab3fd6d46a42f3187a1dd50d,
+source SHA256 ac13988e822c284bf4b374e033c52c4c398a7a394942279c3c2fa0e1c4d628b7.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy component replay: Blood check OK, zero lint, 116/116
-VM and 116/116 native. Final version-specific external verification receipt
-records the actual clean-source replay. Baseline v0.24.0 retained:
+Exact v0.26 source-draft qualification (SHA256
+b05023d54f836bbe53cd9fd4d26ea1ee09c1bff96cd3b08e53b3aec8dc94e641):
+first full offline pass and independent fresh extraction/fresh-cache replay
+both passed Blood check, zero lint, 121/121 VM and 121/121 native. The final
+source archive updates release metadata only and preserves exact qualified
+implementation, tests, fixtures and verification commands. The separate
+version-specific public verification JSON records the final archive replay;
+this historical qualification evidence does not substitute for it. Baseline
+v0.25.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -172,6 +178,16 @@ exact each,27/27 invalid each; eight raw controls for each map/selection and
 native/external. Local length bounds and exact default fallback; no full
 command grammar, account/device locale inference, command envelope or action.
 
+v0.26 standalone passive rich-embed text display: native and external
+64/64 exact each, 148/148 invalid each, 19/19 raw controls each, including
+strict integer-token rejection of 1.0, 1e0 and -0, valid 0 and 1, absent
+vs present, ordered repeated field labels and local scalar budgets. The local
+text-only allowlist refuses unknown/null/duplicate/wrong shapes, media/links,
+author/provider/identity, flags, components or message-like envelopes. Color
+and timestamp are inert metadata; no outgoing payload, actual access, action
+or cross-message/documented normalization claim. The first complete and fresh
+independent clean replay of the exact source-draft passed all earlier lanes.
+
 REST progress unchanged: thirty-nine partial/mock, one route-only, 210
 unimplemented, zero fully schema-complete and zero fresh-live at source seal.
 250 standard REST operations on 157 paths; 552 schemas; source pins and 25 protocol
@@ -186,4 +202,4 @@ authorized or attempted. Prior live results are not inherited. No credentials,
 real account/guild operations, mutation, live WebSocket, permission evaluation,
 hidden-channel inference, actual event/attendee access, template lookup/import/sync,
 widget image fetch, pixel decode, invite lookup/acceptance, tag/reaction
-action or production networking.
+action, actual message or outbound payload, embed URL/media/identity access or production networking.

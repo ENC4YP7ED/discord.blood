@@ -1,0 +1,49 @@
+{
+  "canonical_regeneration_byte_exact": true,
+  "docs_observation": {
+    "difference": "Pinned response requires type and field inline; docs mark both optional. Local text-only rich projection preserves optional presence and strict allowed shapes, untrimmed scalar bounds and single-object budget, integer-token RGB and strict timestamp subset. No message envelope, payload, actual API, media, author/provider, actions or new route credit.",
+    "message_reference": {
+      "blob": "b128e7ade81f99e693c76ed2da2b93abed723c56",
+      "path": "developers/resources/message.mdx"
+    },
+    "no_new_route_credit": true,
+    "schemas": [
+      "MessageEmbedResponse",
+      "MessageEmbedFieldResponse",
+      "MessageEmbedFooterResponse"
+    ]
+  },
+  "docs_pin": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+  "operations": 250,
+  "paths": 157,
+  "retained_prior_drifts": [
+    "Pinned GuildFeatures enum narrower than official docs",
+    "Pinned Onboarding description/emoji optionality differs from official docs",
+    "Pinned ApplicationCommand response type/default_permission differs from object docs",
+    "Branch required/media ChannelTypes enum differences explicit",
+    "Scheduled event docs optionality/entity metadata null discrepancy explicit",
+    "Scheduled event recurrence numeric/array range discrepancies explicit",
+    "Channel type16 and flags optionality differ from preview",
+    "Guild display/count optionality, feature union and locale enum differences explicit",
+    "Template snapshot icon_hash present in docs example but absent preview",
+    "Widget PNG binary framing metadata not full PNG conformance",
+    "Guild Invite display guild_id/channel optionality/null discrepancy explicit",
+    "Legacy Guild Preview pinned feature enum retained; additive scalar provenance view reconciles pinned known labels without full schema",
+    "Forum/media passive display pair shape and moderated omission rules retained",
+    "Compact Sticker Item required non-null format_type separate from legacy full sticker nullable format; standalone raw array preserves repeated order, no new route",
+    "Passive ComponentEmojiResponse partial ID optional non-null in standard schema versus nullable general referenced Emoji docs; local explicit presence compatibility only",
+    "Localization nullable dictionary standard shape permits unrestricted string keys; docs restrict to locale codes. 32 docs + two pin-only locale labels locally reconciled; exact caller locale/default fallback, not full command grammar or new route.",
+    "Rich embed text projection: docs optional type/inline versus required pinned response; conservative untrimmed single-object limits not Discord's full trimming or cross-message limit. No complete embed/message schema or operation credit."
+  ],
+  "schemas": 552,
+  "source_pin_verified": "Full pinned official file fetched as base64 from repository connector in v0.26 design, decoded and SHA256-verified; canonical ledger independently rebuilt from retained exact verified data for this candidate. No network request during qualification.",
+  "spec_blob": "3f9d21be45ecb2cd913d2feb15717851c7d8097a",
+  "spec_commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+  "spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "standard_spec_bytes": 1220386,
+  "states": {
+    "mock_candidate": 39,
+    "not_implemented": 210,
+    "route_constructed": 1
+  }
+}

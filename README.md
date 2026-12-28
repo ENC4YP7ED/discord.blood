@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.25.0 is a development preview, not a production client.**
+**v0.26.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -22,6 +22,7 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `parse_sticker_item_display(body)`, `parse_sticker_item_displays(body)` | Standalone compact three-field display submodel and bounded raw array; four non-null format discriminators, order and repeated IDs preserved. No message envelope/operation, media rendering or asset lookup. No additional REST route. |
 | `parse_component_emoji_display(body)` | Standalone passive three-field partial emoji metadata, preserving absent/null/value ID and absent/false/true animated flag, bounded opaque display name. No component envelope/action, reactions, real asset lookup or rendering. No additional REST route. |
 | `parse_display_localizations(body,kind)`, `select_localized_display(default,body,locale,kind)` | Standalone strict display dictionaries and explicit-locale fallback, 32 docs + two pin-only locale labels, null/empty distinction and local name/description/choice length classes. No account locale inference, command envelope or registration. No additional REST route. |
+| `parse_rich_embed_text_display(body)` | Standalone text-only rich embed display: strictly allowed local fields, exact text and ordered repeated field labels, optional type/inline presence, local scalar budget, inert integer RGB and normalized timestamp. No message envelope, payload, media, URLs, author/provider, actions or actual access. No additional REST route. |
 | `Client.new().default_soundboard_sounds()`, `Client.new().guild_soundboard_sounds(guild)`, `Client.new().guild_soundboard_sound(guild,sound)` | Read-only typed sound metadata with nullable emoji, optional guild/creator, represented double volume in [0,1] and distinct non-null list envelopes. No audio or voice session. |
 | `Client.new().guild_preview(guild)` | Bounded read-only GuildPreviewResponse with nested emoji/sticker metadata and identity checks. Strict pinned feature enum is narrower than the official docs. No actual lookup. |
 | `Client.new().guild_preview_display(guild)` | Additive scalar display view of the same Guild Preview route, optional nullable home_header, bounded counts and opaque pinned docs/spec/unknown feature provenance; no nested emoji/sticker contents or identities projected. Legacy strict decoder unchanged. No actual lookup or permission inference. |
