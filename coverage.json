@@ -562,11 +562,14 @@
         "limitations": [
           "Only ordinary non-thread guild HTTP channel projection; private DM/thread and gateway-obfuscated metadata refused",
           "Single requested channel identity verified",
-          "Unprojected permission/overwrite/tag/message-reference metadata not exposed or evaluated",
-          "No actual guild lookup, authentication, mutation, permission evaluation, session or full operation schema"
+          "Core-only API unchanged; separate additive forum/media passive tag/default-reaction display. Permission/overwrite, message-reference, applied tags and search/default tag settings remain unprojected and unevaluated",
+          "No actual guild lookup, authentication, mutation, permission evaluation, session or full operation schema",
+          "No moderated projection/use, tag/reaction action, search or actual access. Detailed display metadata is not complete Channel schema."
         ],
         "success_body_fields_verified": 18,
-        "success_body_contract": "Five required canonical scalar fields and thirteen optional scalar fields; four nullable presence markers; eight documented non-thread guild discriminators incl type16; optional flags per official docs; bounds and identity guards"
+        "success_body_contract": "Five required canonical scalar fields and thirteen optional scalar fields; four nullable presence markers; eight documented non-thread guild discriminators incl type16; optional flags per official docs; bounds and identity guards",
+        "nested_display_fields_verified": 6,
+        "nested_display_shape": "ForumTagDisplay id/name/emoji_id/emoji_name; required moderated Boolean shape only (never exposed or used); maximum20 unique IDs, optional non-null array; nullable default reaction emoji_id/emoji_name exactly-one-non-null when object, optional presence; condition type15/16; bounded Unicode labels. Same two already partial GET operations; no new route credit."
       },
       {
         "method": "GET",
@@ -578,11 +581,14 @@
         "limitations": [
           "Non-thread guild HTTP list subset; null vs empty, 128-item/64 KiB local limits",
           "Each item guild identity and channel ID uniqueness verified; inaccessible channels omitted by API; no inference",
-          "Unprojected permission/overwrite/tag/message-reference metadata not exposed or evaluated",
-          "No actual guild lookup, authentication, mutation, permission evaluation, session or full operation schema"
+          "Core-only API unchanged; separate additive forum/media passive tag/default-reaction display. Permission/overwrite, message-reference, applied tags and search/default tag settings remain unprojected and unevaluated",
+          "No actual guild lookup, authentication, mutation, permission evaluation, session or full operation schema",
+          "No moderated projection/use, tag/reaction action, search or actual access. Detailed display metadata is not complete Channel schema."
         ],
         "success_body_fields_verified": 18,
-        "success_body_contract": "Five required canonical scalar fields and thirteen optional scalar fields; four nullable presence markers; eight documented non-thread guild discriminators incl type16; optional flags per official docs; bounds and identity guards"
+        "success_body_contract": "Five required canonical scalar fields and thirteen optional scalar fields; four nullable presence markers; eight documented non-thread guild discriminators incl type16; optional flags per official docs; bounds and identity guards",
+        "nested_display_fields_verified": 6,
+        "nested_display_shape": "ForumTagDisplay id/name/emoji_id/emoji_name; required moderated Boolean shape only (never exposed or used); maximum20 unique IDs, optional non-null array; nullable default reaction emoji_id/emoji_name exactly-one-non-null when object, optional presence; condition type15/16; bounded Unicode labels. Same two already partial GET operations; no new route credit."
       },
       {
         "method": "GET",
@@ -677,7 +683,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.20.0",
+  "sdk_version": "0.21.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

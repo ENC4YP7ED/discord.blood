@@ -1,13 +1,13 @@
-discord.blood v0.20.0 — 2026-12-28 UTC
-Published base v0.19.0 commit fd716e90caac71725fa8b2536a550264e03ac64a,
-source SHA256 e94669528a6d994a99288a7a753521d64c7b0953bafabea5d69b962d003f2492.
+discord.blood v0.21.0 — 2026-12-28 UTC
+Published base v0.20.0 commit e4d2c05b8ab81b7a29e2af6e78a6f3e376ed225a,
+source SHA256 45d41608445b58b0547e58fdb0ad20ba40d4f61f656aa4b7ec0e342dc04d0cd8.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy component replay: Blood check OK, zero lint, 101/101
-VM and 101/101 native. Final version-specific external verification receipt
-records the actual clean-source replay. Baseline v0.19.0 retained:
+Integrated working-copy component replay: Blood check OK, zero lint, 104/104
+VM and 104/104 native. Final version-specific external verification receipt
+records the actual clean-source replay. Baseline v0.20.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -133,17 +133,27 @@ variants, actual lookup or acceptance. Shared preceding template validation
 behavior retained. Stale aggregate count in TRANSPORT.md now links current
 coverage ledger; transport fixture gates unchanged.
 
-REST progress: thirty-nine partial/mock, one route-only, 210 unimplemented,
-zero fully schema-complete and zero fresh-live at source seal.
+v0.21 passive forum/media channel details decoder32/32 exact, 98/98 invalid;
+independent single consumer31/31 exact, 99/99 malformed. Legacy core
+32/32 exact positives and 59/59 unchanged omitted-detail cases. Moderated
+true/false1/1 identical display; nullable list5/5 exact decoder and external
+facade, 15/15 decoder invalid, 13/13 external facade malformed; 8/8
+error/version/id outcomes, two unchanged request paths, raw8/8, demos4/4.
+No moderated value projected or used, no reaction/tag/search/action
+behavior; only synthetic read metadata in additive detail model.
+
+REST progress unchanged: thirty-nine partial/mock, one route-only, 210
+unimplemented, zero fully schema-complete and zero fresh-live at source seal.
 250 standard REST operations on 157 paths; 552 schemas; source pins and 25 protocol
-categories unchanged. One exact state change in canonical rest-v10.json, no
-route denominator change. Separate success-body shape and non-REST denominators;
-no authorization/runtime claim. Source-byte proof retained in receipts/.
+categories unchanged. Exact REST manifest bytes retained. Separate success-body
+shape and non-REST denominators; no authorization/runtime claim. Source-byte proof
+retained in receipts/.
 
 Reproduce: ./verify_release.sh. All default connections bind loopback only;
 optional local DISCORD_V10_SPEC and DISCORD_DOCS_DIR qualify the source pins.
-The separate version-specific external public Gateway observation is not
-inherited from earlier versions. No credentials, real account/guild operations,
-mutation, live WebSocket, permission evaluation, hidden-channel inference,
-actual event/attendee access, template lookup/import/sync, widget image fetch,
-pixel decode, actual invite lookup/acceptance or production networking.
+This reviewed increment is offline-only; no new public Gateway live request
+authorized or attempted. Prior live results are not inherited. No credentials,
+real account/guild operations, mutation, live WebSocket, permission evaluation,
+hidden-channel inference, actual event/attendee access, template lookup/import/sync,
+widget image fetch, pixel decode, invite lookup/acceptance, tag/reaction
+action or production networking.

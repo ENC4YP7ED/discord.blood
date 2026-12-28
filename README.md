@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.20.0 is a development preview, not a production client.**
+**v0.21.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -32,6 +32,7 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().guild_template_core(code)` | Public single-template read metadata, typed bounded code, exact returned identity, nullable fields, normalized timestamps and limited snapshot display. No privileged list, creator/role/channel snapshot reconstruction or actual lookup/import/sync. |
 | `Client.new().guild_widget_png(guild,style)` | Public Widget PNG request with five typed optional styles and separately injected binary provider. Bounded static PNG framing/CRC and twelve structural metadata fields only; no actual image retrieval, image-byte return, pixel decode or rendering. |
 | `Client.new().guild_invite_display(code,with_counts)` | Ordinary public Guild invite display metadata only: nullable channel/expiry, optional aggregate counts, internal exact code identity check without returning the invite code. No actual lookup, code discovery/join, account/target/role or permission behavior. |
+| `Client.new().guild_channel_details(channel)`, `Client.new().guild_channel_details_list(guild)` | Additive forum/media tag and default-reaction display metadata on the same two ordinary Guild Channel GET routes. Required moderated shape only, never projected or used. Legacy core unchanged; no tag/reaction action, search, permissions or actual lookup. |
 | Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
 The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).

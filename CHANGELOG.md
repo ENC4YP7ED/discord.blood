@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.21.0 — 2026-12-28
+
+- Additive ordinary Guild Channel forum/media passive tag and default-reaction display details on the existing two read-only GET paths; leave the core-only models exactly unchanged. Canonical unique tag IDs, bounded names, optional absent/empty tag arrays, emoji pair rules and optional nullable default reaction presence are verified.
+- Required moderated field checked only for Boolean wire shape, never projected or used; official docs distinguish at-most-one non-null tag emoji from exactly-one non-null default reaction object. Conservative 20-tag and 64-scalar local limits. No tag application, reaction, search/default tag settings, permission evaluation or actual guild/channel lookup.
+- Separate externally compiled Blood consumer verifies the exact synthetic detailed decoder and facade, legacy core display/omission behavior, list identities and raw guards. All prior fixture lanes are retained.
+- REST count unchanged: thirty-nine partial/mock, one route-only, 210 unimplemented; zero fully schema-complete or fresh-live at the source seal. No new public live attempt for this reviewed offline increment.
+
 ## v0.20.0 — 2026-12-28
 
 - Add ordinary public Guild Invite display GET, typed caller-supplied opaque path identifier and optional Boolean with_counts query, exact internal returned-code match without exposing the invite code in display metadata. Nullable channel and expiry, canonical guild identity and aggregate counts, exact timestamp normalization.

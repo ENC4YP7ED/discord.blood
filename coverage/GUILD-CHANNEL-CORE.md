@@ -52,3 +52,5 @@ Independent fixtures use entirely authored synthetic local responses, both in
 the CLI and via a separate native Blood consumer package. No credentialed/API
 test or socket/session is used for these operations. The two rows therefore
 remain partial/mock, not full schema/live qualified.
+
+The v0.21 additive [forum/media details API](GUILD-CHANNEL-DETAILS.md) separately projects passive available tag and default-reaction display metadata. The core-only projection above, including the unprojected-field behavior and exact fixture outputs, is unchanged.
