@@ -1,0 +1,14 @@
+namespace discord
+
+pub layer MockGuildChannelCore: RestTransport {
+    fn exchange(req: RestRequest) -> RestResponse {
+        let fixture = "{\"id\":\"43\",\"guild_id\":\"42\",\"type\":0,\"name\":\"fixture\",\"position\":0,\"flags\":0,\"parent_id\":null}"
+        if req.method == "GET" && (req.path == "/api/v10/channels/43" || req.path == "/api/v10/channels/44") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: fixture.clone() }
+        }
+        if req.method == "GET" && (req.path == "/api/v10/guilds/42/channels" || req.path == "/api/v10/guilds/44/channels") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "[${fixture}]" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

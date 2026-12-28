@@ -1,0 +1,14 @@
+Guild-channel core component, v0.16.0 candidate, 2026-12-28 UTC.
+Base public v0.15.0 69a32982ee9dfabfa970c04b5aebf1a62ab1866d
+source SHA256 64f5231910a36f6b925a0678f4236e99eaa4c784fbf08af1941f4d05b2f9c261.
+Exact pinned Blood 0.0.23 #304e45c1, Debian Clang 19.1.7 (3+b1).
+Final working-copy component tests: check OK, zero lint, 89/89 VM and 89/89 native.
+Independent CLI/consumer: 30/30 exact single decoder, 105/105 invalid;
+29/29 exact separate single-facade outcomes, 106/106 malformed;
+5/5 exact nullable list decoder and separate facade, 14/14 invalid decoder,
+12/12 invalid facade; 8/8 error/version/id outcomes; 8/8 exact and 12/12 invalid
+requests, 8/8 raw parse/bounds controls, 4/4 synthetic demos.
+Official pinned channel/guild documentation differs from preview in type16 and
+optional flags; preserve absence and reject private/thread/obfuscated HTTP
+shapes. No permission evaluation, actual guild/user data, or network activity.
+Full integrated clean-archive regression remains a separate release gate.

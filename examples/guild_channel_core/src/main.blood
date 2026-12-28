@@ -1,0 +1,36 @@
+namespace guild_channel_core_consumer
+
+// Synthetic envelope only: no networking, credentials, or permission actions.
+layer Envelope(move reply: discord.RestResponse): discord.RestTransport {
+    fn exchange(req: discord.RestRequest) -> discord.RestResponse {
+        if req.method == "GET" && (req.path == "/api/v10/channels/43" || req.path == "/api/v10/guilds/42/channels") {
+            return discord.RestResponse { status: reply.status, retry_after_ms: reply.retry_after_ms, body: reply.body.clone() }
+        }
+        discord.RestResponse { status: 404, retry_after_ms: 0, body: "{\"code\":10003,\"message\":\"Unexpected synthetic route\"}" }
+    }
+}
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 1 && args[0] == "single-request" {
+            std.sys.Stdio.write_out("${std.json.encode(discord.guild_channel_request(discord.ChannelSnowflake { decimal: "43" }))}\n")?
+        } else if args.len() == 1 && args[0] == "list-request" {
+            std.sys.Stdio.write_out("${std.json.encode(discord.guild_channels_request(discord.GuildSnowflake { decimal: "42" }))}\n")?
+        } else {
+            let input = std.sys.Stdio.read_all_bytes(131072)?.to_str()?
+            let response = std.json.decode<discord.RestResponse>(input)?
+            provide { Envelope(move response) } {
+                let version = if args.len() == 2 && args[1] == "unsupported" { 9u64 } else { 10u64 }
+                let invalid = args.len() == 2 && args[1] == "invalid"
+                let client = discord.Client { api_version: version }
+                if args.len() > 0 && args[0] == "list" {
+                    let id = discord.GuildSnowflake { decimal: if invalid { "42/43" } else { "42" } }
+                    std.sys.Stdio.write_out("${std.json.encode(client.guild_channel_cores(id)?)}\n")?
+                } else {
+                    let id = discord.ChannelSnowflake { decimal: if invalid { "43/44" } else { "43" } }
+                    std.sys.Stdio.write_out("${std.json.encode(client.guild_channel_core(id)?)}\n")?
+                }
+            }
+        }
+    }
+}

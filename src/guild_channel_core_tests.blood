@@ -1,0 +1,45 @@
+namespace discord
+
+test "guild channel core presence and nullable collection" {
+    let v = parse_guild_channel_core("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":15,\"name\":\"fixture\",\"position\":0,\"flags\":16,\"topic\":null,\"default_sort_order\":0}")? ?? return assert false
+    assert v.channel.type == 15
+    assert (v.channel.flags ?? 0) == 16
+    let omitted = parse_guild_channel_core("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":0,\"name\":\"fixture\",\"position\":0}")? ?? return assert false
+    assert omitted.channel.flags.is_none()
+    assert v.topic_present
+    assert v.channel.topic.is_none()
+    assert !v.parent_id_present
+    assert v.default_sort_order_present
+    assert (v.channel.default_sort_order ?? 1) == 0
+    let missing = parse_guild_channel_cores("null",GuildSnowflake { decimal: "42" })? ?? return assert false
+    assert missing.items.is_none()
+    let empty = parse_guild_channel_cores("[]",GuildSnowflake { decimal: "42" })? ?? return assert false
+    assert empty.items.is_some()
+}
+test "guild channel core excludes thread DM and obfuscated values" {
+    assert parse_guild_channel_core("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":1,\"name\":\"fixture\",\"position\":0,\"flags\":0}")?.is_none()
+    assert parse_guild_channel_core("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":11,\"name\":\"fixture\",\"position\":0,\"flags\":0}")?.is_none()
+    assert parse_guild_channel_core("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":0,\"name\":\"fixture\",\"position\":0,\"flags\":131072}")?.is_none()
+    assert parse_guild_channel_core("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":0,\"name\":\"fixture\",\"position\":0,\"flags\":131071}")?.is_some()
+}
+test "guild channel core malformed scalar and duplicate fields" {
+    assert parse_guild_channel_core("{}")?.is_none()
+    assert parse_guild_channel_core("{\"id\":\"43\",\"id\":\"44\",\"guild_id\":\"42\",\"type\":0,\"name\":\"fixture\",\"position\":0,\"flags\":0}")?.is_none()
+    assert parse_guild_channel_core("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":0,\"name\":\"fixture\",\"position\":0,\"flags\":0,\"rate_limit_per_user\":21601}")?.is_none()
+    assert parse_guild_channel_core("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":0,\"name\":\"\",\"position\":0,\"flags\":0}")?.is_none()
+}
+test "guild channel core exact routes and identity guards" {
+    assert guild_channel_request(ChannelSnowflake { decimal: "43/44" }).is_none()
+    assert guild_channels_request(GuildSnowflake { decimal: "42?query=1" }).is_none()
+    provide { MockGuildChannelCore } {
+        let c = Client.new()
+        assert c.guild_channel_core(ChannelSnowflake { decimal: "43" })?.kind == "ok"
+        assert c.guild_channel_core(ChannelSnowflake { decimal: "44" })?.kind == "malformed"
+        assert c.guild_channel_core(ChannelSnowflake { decimal: "45" })?.kind == "stop"
+        assert c.guild_channel_core(ChannelSnowflake { decimal: "43/44" })?.kind == "invalid_id"
+        assert c.guild_channel_cores(GuildSnowflake { decimal: "42" })?.kind == "ok"
+        assert c.guild_channel_cores(GuildSnowflake { decimal: "44" })?.kind == "malformed"
+        assert c.guild_channel_cores(GuildSnowflake { decimal: "45" })?.kind == "stop"
+        assert c.guild_channel_cores(GuildSnowflake { decimal: "42?query=1" })?.kind == "invalid_id"
+    }
+}

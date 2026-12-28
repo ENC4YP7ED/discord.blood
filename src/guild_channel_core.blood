@@ -1,0 +1,197 @@
+namespace discord
+
+// Bounded non-thread guild-channel HTTP metadata only. Never resolves,
+// interprets or exposes permission overwrites, DM recipients, or members.
+@derive(std.Json)
+pub struct GuildChannelCore {
+    pub id: str
+    pub type: u64
+    pub guild_id: str
+    pub name: str
+    pub position: i64
+    pub flags: Option<u64>
+    pub parent_id: Option<str>
+    pub topic: Option<str>
+    pub nsfw: Option<bool>
+    pub rate_limit_per_user: Option<i64>
+    pub bitrate: Option<i64>
+    pub user_limit: Option<i64>
+    pub rtc_region: Option<str>
+    pub video_quality_mode: Option<u64>
+    pub default_auto_archive_duration: Option<u64>
+    pub default_thread_rate_limit_per_user: Option<i64>
+    pub default_sort_order: Option<u64>
+    pub default_forum_layout: Option<u64>
+}
+@derive(std.Json)
+pub struct GuildChannelCoreResponse {
+    pub channel: GuildChannelCore
+    // Optional nullable values retain absent versus explicit null.
+    pub parent_id_present: bool
+    pub topic_present: bool
+    pub rtc_region_present: bool
+    pub default_sort_order_present: bool
+}
+@derive(std.Json)
+pub struct GuildChannelCores {
+    pub items: Option<Vec<GuildChannelCoreResponse>>
+}
+@derive(std.Json)
+pub struct GuildChannelCoreOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildChannelCoreResponse>
+}
+@derive(std.Json)
+pub struct GuildChannelCoresOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildChannelCores>
+}
+pub fn guild_channels_request(guild: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/channels" })
+}
+pub fn guild_channel_request(channel: ChannelSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(channel.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/channels/${channel.decimal}" })
+}
+priv fn ordinary_guild_channel_type(v: u64) -> bool {
+    v == 0 || v == 2 || v == 4 || v == 5 || v == 13 || v == 14 || v == 15 || v == 16
+}
+priv fn channel_optional_nonnegative(n: std.json.DocNode, key: str, max: i64) -> bool {
+    match n.get(key) {
+        .None => true,
+        .Some { value: child } => {
+            let v = child.as_i64() ?? return false
+            v >= 0 && v <= max
+        },
+    }
+}
+priv fn channel_optional_enum(n: std.json.DocNode, key: str, kind: str, nullable: bool) -> bool {
+    match n.get(key) {
+        .None => true,
+        .Some { value: child } => {
+            if child.is_null() { return nullable }
+            let v = child.as_u64() ?? return false
+            if kind == "video" { return v == 1 || v == 2 }
+            if kind == "archive" { return v == 60 || v == 1440 || v == 4320 || v == 10080 }
+            if kind == "sort" { return v <= 1 }
+            v <= 2
+        },
+    }
+}
+priv fn channel_core_node(n: std.json.DocNode) -> Option<GuildChannelCoreResponse> fails { std.json.Bad } {
+    if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"guild_id","id",false) ||
+       !role_required(n,"name","str",false) || !role_required(n,"position","i32",false) { return .None }
+    let kind = (n.get("type") ?? return .None).as_u64() ?? return .None
+    if !ordinary_guild_channel_type(kind) { return .None }
+    // Official docs allow flags to be absent in an HTTP channel object.
+    // The pinned preview spec requires flags, but documented examples omit it.
+    // Refuse the gateway-only obfuscation bit when flags are supplied.
+    match n.get("flags") {
+        .Some { value: child } => {
+            let flags = child.as_u64() ?? return .None
+            if flags > 2147483647 || (flags / 131072) % 2 != 0 { return .None }
+        },
+        .None => {},
+    }
+    let name = (n.get("name") ?? return .None).as_str() ?? return .None
+    let name_length = command_scalar_count(name)
+    if name_length < 1 || name_length > 100 { return .None }
+    if !user_field_valid(n,"parent_id","id",false,true) ||
+       !user_field_valid(n,"topic","str",false,true) ||
+       !user_field_valid(n,"rtc_region","str",false,true) ||
+       !user_field_valid(n,"nsfw","bool",false,false) { return .None }
+    match n.get("topic") {
+        .Some { value: child } => {
+            if !child.is_null() {
+                let max = if kind == 15 || kind == 16 { 4096u64 } else { 1024u64 }
+                if command_scalar_count(child.as_str() ?? return .None) > max { return .None }
+            }
+        },
+        .None => {},
+    }
+    if !channel_optional_nonnegative(n,"rate_limit_per_user",21600) ||
+       !channel_optional_nonnegative(n,"default_thread_rate_limit_per_user",21600) ||
+       !channel_optional_nonnegative(n,"bitrate",2147483647) ||
+       !channel_optional_nonnegative(n,"user_limit",2147483647) ||
+       !channel_optional_enum(n,"video_quality_mode","video",false) ||
+       !channel_optional_enum(n,"default_auto_archive_duration","archive",false) ||
+       !channel_optional_enum(n,"default_sort_order","sort",true) ||
+       !channel_optional_enum(n,"default_forum_layout","layout",false) { return .None }
+    // Reject fields specific to DM and thread variants. Other unprojected
+    // guild-channel metadata is not exposed or semantically validated.
+    if n.get("recipients").is_some() || n.get("thread_metadata").is_some() ||
+       n.get("member").is_some() || n.get("managed").is_some() ||
+       n.get("owner_id").is_some() || n.get("application_id").is_some() { return .None }
+    .Some(GuildChannelCoreResponse {
+        channel: std.json.decode<GuildChannelCore>(n.encode())?,
+        parent_id_present: n.get("parent_id").is_some(),
+        topic_present: n.get("topic").is_some(),
+        rtc_region_present: n.get("rtc_region").is_some(),
+        default_sort_order_present: n.get("default_sort_order").is_some(),
+    })
+}
+pub fn parse_guild_channel_core(body: str) -> Option<GuildChannelCoreResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    channel_core_node(n)?
+}
+pub fn parse_guild_channel_cores(body: str, guild: GuildSnowflake) -> Option<GuildChannelCores> fails { std.json.Bad } {
+    if body.len() > 65536 || !valid_user_snowflake(guild.decimal) { return .None }
+    let doc = std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let root = doc.root()
+    if root.is_null() { return .Some(GuildChannelCores { items: .None }) }
+    if !root.is_array() || !unique_contract_json(root,0) { return .None }
+    let items = Vec.new<GuildChannelCoreResponse>()
+    for i in 0..root.len() {
+        let n = root.at(i) ?? return .None
+        let result = channel_core_node(n)? ?? return .None
+        if result.channel.guild_id != guild.decimal || !preview_id_unique(root,i,result.channel.id) { return .None }
+        items.push(move result)
+    }
+    .Some(GuildChannelCores { items: .Some(move items) })
+}
+pub fn Client.guild_channel_core(client: Client, channel: ChannelSnowflake) -> GuildChannelCoreOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildChannelCoreOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let req = guild_channel_request(channel) ?? return GuildChannelCoreOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(req)
+    if r.status == 200 {
+        match parse_guild_channel_core(r.body)? {
+            .Some { value: result } => {
+                if result.channel.id == channel.decimal {
+                    return GuildChannelCoreOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move result) }
+                }
+            },
+            .None => {},
+        }
+        return GuildChannelCoreOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    GuildChannelCoreOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
+pub fn Client.guild_channel_cores(client: Client, guild: GuildSnowflake) -> GuildChannelCoresOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildChannelCoresOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let req = guild_channels_request(guild) ?? return GuildChannelCoresOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(req)
+    if r.status == 200 {
+        let result = parse_guild_channel_cores(r.body,guild)?
+        if result.is_some() {
+            return GuildChannelCoresOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: move result }
+        }
+        return GuildChannelCoresOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    GuildChannelCoresOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}
