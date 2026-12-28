@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.15.0 — 2026-12-28
+
+- Additive Guild Scheduled Event details methods extend the same two read-only routes with typed recurrence rules and exception metadata. Required nullable arrays, optional nullable presence fields, enum/range/unique array bounds, typed timestamps and exception parent identity are checked. Nonrecurring core-only API preserves exact prior behavior.
+- Explicit pinned docs/spec differences for recurrence frequency prose/table, month-day/year-day range and bounded metadata semantics. No recurrence expansion, client-write combination policy, attendee/RSVP retrieval, event scheduling, joining, changes or permission decisions. Non-null RSVP remains explicitly refused.
+- Separate externally compiled Blood consumer verifies the synthetic recurrence/exception and detailed facade matrix. All earlier native/VM tests including original timestamp and core regression oracles retained.
+- REST count unchanged: thirty-three partial/mock routes, one route-only, 216 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.14.0 — 2026-12-28
 
 - Added two read-only Guild Scheduled Event nonrecurring core list/get routes, typed optional Boolean with_user_count, canonical guild/event IDs, nullable lists and response identity consistency. Three documented stage/voice/external entity shapes, status/privacy enums, optional creator public User metadata and aggregate counts are validated.

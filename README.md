@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.14.0 is a development preview, not a production client.**
+**v0.15.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -26,6 +26,7 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().application_command_cores(app,localizations)`, `Client.new().application_command_core(app,id)`, guild-scoped counterparts | Four read-only typed Application Command core routes with optional Boolean query on lists, required/null/optional fields and requested-identity checks. Nonempty option trees deliberately refused; no registration, execution or permission evaluation. |
 | `Client.new().application_command_details_list(app,localizations)`, `Client.new().application_command_details(app,id)`, guild-scoped counterparts | Additive bounded option-tree models for all eleven option discriminators on the same four read-only routes. Typed choices, nested branches, presence, bounds and existing identity checks. No registration, execution or permission evaluation. Legacy core-only methods remain unchanged. |
 | `Client.new().guild_scheduled_event_cores(guild,count)`, `Client.new().guild_scheduled_event_core(guild,event,count)` | Read-only nonrecurring stage/voice/external event metadata, typed optional aggregate count query, exact bounded UTC-second/nanosecond parsing and requested identity checks. Recurrence, exception and non-null RSVP details deliberately refused. No event scheduling or actual lookup. |
+| `Client.new().guild_scheduled_event_details_list(guild,count)`, `Client.new().guild_scheduled_event_details(guild,event,count)` | Additive bounded recurrence and exception metadata on the same two event GETs, typed ranges, presence, timestamp and parent-ID checks. Non-null RSVP refused; no recurrence expansion, actual attendees, event scheduling or mutation. Legacy core-only methods unchanged. |
 | Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
 The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).

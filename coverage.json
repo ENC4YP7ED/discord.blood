@@ -526,12 +526,14 @@
         "live_verified": false,
         "schema_complete": false,
         "success_body_fields_verified": 16,
-        "success_body_contract": "Typed nonrecurring stage/voice/external ScheduledEventResponse core; status/privacy/type, documented channel/location/end relationships, optional creator/user-count presence, exact bounded Gregorian timestamp projection, nullable list and unique returned event IDs, requested guild consistency; optional Boolean with_user_count query",
+        "success_body_contract": "Typed nonrecurring stage/voice/external ScheduledEventResponse core; status/privacy/type, documented channel/location/end relationships, optional creator/user-count presence, exact bounded Gregorian timestamp projection, nullable list and unique returned event IDs, requested guild consistency; optional Boolean with_user_count query; additive detailed typed recurrence and exception metadata, nullable/optional presence, enum/range/unique arrays, parent identity and override timestamp checks; legacy nonrecurring core unchanged",
         "limitations": [
-          "synthetic metadata only; no actual guild/event lookup, attendee/RSVP retrieval, auth, scheduling or mutation",
-          "non-null recurrence/RSVP and nonempty exceptions deliberately refused; documented optionality and entity-metadata null constraints differ from pinned standard response",
-          "bounded RFC3339/ISO8601 timestamp subset, not complete date/time semantics; no actual scheduling action, permission evaluation, operation-specific error/header or live qualification"
-        ]
+          "synthetic metadata only; no actual event/guild lookup, attendee or RSVP retrieval, scheduling/joining, auth, event changes, permission evaluation or mutation",
+          "additive bounded recurrence/exception metadata; no recurrence expansion or write-side combination policy; non-null RSVP deliberately refused, legacy core-only API unchanged",
+          "conservative timestamp and recurrence bounds, documented response/schema differences; complete operation-specific contracts, authorized staging and live qualification outstanding"
+        ],
+        "recurrence_rule_fields_verified": 10,
+        "exception_fields_verified": 5
       },
       {
         "method": "GET",
@@ -541,12 +543,14 @@
         "live_verified": false,
         "schema_complete": false,
         "success_body_fields_verified": 16,
-        "success_body_contract": "Typed nonrecurring stage/voice/external ScheduledEventResponse core; status/privacy/type, documented channel/location/end relationships, optional creator/user-count presence, exact bounded Gregorian timestamp projection, requested and returned event/guild identity; optional Boolean with_user_count query",
+        "success_body_contract": "Typed nonrecurring stage/voice/external ScheduledEventResponse core; status/privacy/type, documented channel/location/end relationships, optional creator/user-count presence, exact bounded Gregorian timestamp projection, requested and returned event/guild identity; optional Boolean with_user_count query; additive detailed typed recurrence and exception metadata, nullable/optional presence, enum/range/unique arrays, parent identity and override timestamp checks; legacy nonrecurring core unchanged",
         "limitations": [
-          "synthetic metadata only; no actual guild/event lookup, attendee/RSVP retrieval, auth, scheduling or mutation",
-          "non-null recurrence/RSVP and nonempty exceptions deliberately refused; documented optionality and entity-metadata null constraints differ from pinned standard response",
-          "bounded RFC3339/ISO8601 timestamp subset, not complete date/time semantics; no actual scheduling action, permission evaluation, operation-specific error/header or live qualification"
-        ]
+          "synthetic metadata only; no actual event/guild lookup, attendee or RSVP retrieval, scheduling/joining, auth, event changes, permission evaluation or mutation",
+          "additive bounded recurrence/exception metadata; no recurrence expansion or write-side combination policy; non-null RSVP deliberately refused, legacy core-only API unchanged",
+          "conservative timestamp and recurrence bounds, documented response/schema differences; complete operation-specific contracts, authorized staging and live qualification outstanding"
+        ],
+        "recurrence_rule_fields_verified": 10,
+        "exception_fields_verified": 5
       }
     ],
     "route_only_routes": 1,
@@ -580,7 +584,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.14.0",
+  "sdk_version": "0.15.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
