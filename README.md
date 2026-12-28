@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.16.0 is a development preview, not a production client.**
+**v0.17.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -28,13 +28,14 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().guild_scheduled_event_cores(guild,count)`, `Client.new().guild_scheduled_event_core(guild,event,count)` | Read-only nonrecurring stage/voice/external event metadata, typed optional aggregate count query, exact bounded UTC-second/nanosecond parsing and requested identity checks. Recurrence, exception and non-null RSVP details deliberately refused. No event scheduling or actual lookup. |
 | `Client.new().guild_scheduled_event_details_list(guild,count)`, `Client.new().guild_scheduled_event_details(guild,event,count)` | Additive bounded recurrence and exception metadata on the same two event GETs, typed ranges, presence, timestamp and parent-ID checks. Non-null RSVP refused; no recurrence expansion, actual attendees, event scheduling or mutation. Legacy core-only methods unchanged. |
 | `Client.new().guild_channel_core(channel)`, `Client.new().guild_channel_cores(guild)` | Read-only typed ordinary guild-channel core HTTP metadata with canonical IDs, nullable presence and bounded numeric/display fields. Private/DM/thread and obfuscated HTTP shapes are refused. No permission evaluation or actual lookup. |
+| `Client.new().guild_core(guild,with_counts)` | Read-only typed ordinary Guild display/capacity metadata, canonical ID, optional Boolean count query, optional/null presence, bounded feature labels and locale. No owner/member, permission or incident projection or actual lookup. |
 | Existing command, component and interaction helpers | Build simple slash-command/Components V2 payloads; inspect synthetic interaction headers. No signature authentication. |
 
 The SDK owns models, JSON handling and retry decisions. Python's standard library supplies test transports; the localhost TLS harness uses throwaway certificates and synthetic data. See [architecture](ARCHITECTURE.md), [examples](EXAMPLES.md) and [fixture transport](TRANSPORT.md).
 
 ## Measured coverage
 
-The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Thirty-five** operations have partial request/response fixtures; **one more** has a typed request path only. The other **214** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
+The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 paths and references 552 schemas. **Thirty-six** operations have partial request/response fixtures; **one more** has a typed request path only. The other **213** are unimplemented. **Zero** are fully schema-qualified or fresh-live-verified at the source seal. See the [machine-readable summary](coverage.json), [coverage definitions](COVERAGE.md), and [25 protocol categories](coverage/PROTOCOLS.md). Gateway, voice, interactions, OAuth and webhook records overlap; counting rows is not runtime support.
 
 ## Reproduce
 

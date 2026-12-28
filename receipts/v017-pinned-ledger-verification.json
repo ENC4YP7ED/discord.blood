@@ -1,0 +1,38 @@
+{
+  "canonical_regeneration_byte_exact": true,
+  "docs_pin": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+  "new_docs_observation": {
+    "guild": {
+      "blob": "cff86ba30f928e10ef5813f609aeea0e38b1f8ce",
+      "docs_spec_drift": "Official optional display/count fields differ from required preview list. Core restricts to 20 display and aggregate fields, preserves five nullable presence indicators, requires both numeric counts on with_counts=true. 33 documented and 29 preview feature names union34; historical example COMMERCE and other valid unknown identifiers are opaque, not authority.",
+      "path": "developers/resources/guild.mdx"
+    },
+    "reference": {
+      "blob": "84b08176e55d63e634dbcd8c005d3876f91c1e01",
+      "docs_spec_drift": "Official locale table32 versus 34 in preview (ar/he additional); preserve 34 pinned locale names.",
+      "path": "developers/reference.mdx"
+    }
+  },
+  "operations": 250,
+  "paths": 157,
+  "retained_prior_drifts": [
+    "Pinned GuildFeatures enum narrower than official docs",
+    "Pinned Onboarding description/emoji optionality differs from official docs",
+    "Pinned ApplicationCommand response type/default_permission differs from object docs",
+    "Branch required/media ChannelTypes enum differences explicit",
+    "Scheduled event docs optionality/entity metadata null discrepancy explicit",
+    "Scheduled event recurrence numeric/array range discrepancies explicit",
+    "Channel type16 and flags optionality differ from preview"
+  ],
+  "schemas": 552,
+  "source_pin_verified": "Full pinned official file re-fetched as base64 from repository connector, decoded and SHA256-verified; canonical ledger independently rebuilt",
+  "spec_blob": "3f9d21be45ecb2cd913d2feb15717851c7d8097a",
+  "spec_commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+  "spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "standard_spec_bytes": 1220386,
+  "states": {
+    "mock_candidate": 36,
+    "not_implemented": 213,
+    "route_constructed": 1
+  }
+}

@@ -529,7 +529,7 @@
       "method": "GET",
       "path": "/guilds/{guild_id}",
       "operation_id": "get_guild",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.17.0 — 2026-12-28
+
+- Add ordinary read-only Guild HTTP core GET, typed optional Boolean with_counts query, canonical returned guild identity and 20 display/capacity fields with five nullable presence indicators. When counts are requested, both numeric response counts must exist.
+- Preserve documented optionality where preview fields are required, 34 pinned locale names and 34-name documented/preview feature union. Unknown well-formed feature labels are distinctly identified as opaque metadata, never permissions or functionality. Prior stricter Guild Preview projection unchanged.
+- Separate externally compiled Blood consumer verifies the exact synthetic requests, typed display/capacity and aggregate responses, invalid shapes, feature/locale/range bounds and error outcomes. All prior fixture lanes are retained. Owner/member, permission, role/incident configuration and actual access remain outside scope.
+- Thirty-six partial/mock REST routes, one route-only, 213 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.16.0 — 2026-12-28
 
 - Add two ordinary guild-channel HTTP core read-only routes, typed request paths, canonical returned channel/guild identity, duplicate guards, eight documented non-thread guild discriminators and bounded scalar metadata. Preserve absent/null/value and null-vs-empty list semantics.

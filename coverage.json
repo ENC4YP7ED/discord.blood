@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 35,
+    "basic_mock_routes": 36,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -583,10 +583,25 @@
         ],
         "success_body_fields_verified": 18,
         "success_body_contract": "Five required canonical scalar fields and thirteen optional scalar fields; four nullable presence markers; eight documented non-thread guild discriminators incl type16; optional flags per official docs; bounds and identity guards"
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}",
+        "operation_id": "get_guild",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "limitations": [
+          "Bounded ordinary Guild HTTP display/capacity metadata only; not full Guild response",
+          "Owner/creator identity, members, roles, permissions, incidents, invite links, and other unprojected fields not exposed or evaluated",
+          "No actual guild lookup, authentication, permissions, mutation, session or full operation schema"
+        ],
+        "success_body_fields_verified": 20,
+        "success_body_contract": "Eleven required and nine optional typed scalar/list fields; five nullable presence indicators; optional with_counts Boolean requires both numeric count results when true; canonical guild identity, bounds, 34 locale names and 34 known feature union, unknown feature names opaque"
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 214
+    "not_implemented_routes": 213
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -616,7 +631,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.16.0",
+  "sdk_version": "0.17.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
