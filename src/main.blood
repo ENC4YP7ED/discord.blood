@@ -237,6 +237,20 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
                     }
                 }
             }
+        } else if args.len() == 1 && args[0] == "guild-channel-details-response" {
+            let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_guild_channel_details(input)?)}\n")?
+        } else if args.len() == 2 && args[0] == "guild-channel-details-list-response" {
+            let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_guild_channel_details_list(input,GuildSnowflake { decimal:args[1].clone() })?)}\n")?
+        } else if args.len() == 2 && args[0] == "guild-channel-details-demo" {
+            provide { MockGuildChannelDetails } {
+                std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_channel_details(ChannelSnowflake { decimal:args[1].clone() })?)}\n")?
+            }
+        } else if args.len() == 2 && args[0] == "guild-channel-details-list-demo" {
+            provide { MockGuildChannelDetails } {
+                std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_channel_details_list(GuildSnowflake { decimal:args[1].clone() })?)}\n")?
+            }
         } else if args.len() == 1 && args[0] == "guild-channel-core-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_guild_channel_core(input)?)}\n")?

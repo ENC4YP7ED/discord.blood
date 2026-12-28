@@ -1,0 +1,151 @@
+namespace discord
+
+// Passive display metadata. Required moderated shape is checked without
+// exposing its value or evaluating permissions.
+@derive(std.Json)
+pub struct ForumTagDisplay {
+    pub id: str
+    pub name: str
+    pub emoji_id: Option<str>
+    pub emoji_name: Option<str>
+}
+@derive(std.Json)
+pub struct ForumDefaultReactionDisplay {
+    pub emoji_id: Option<str>
+    pub emoji_name: Option<str>
+}
+@derive(std.Json)
+pub struct GuildChannelDetails {
+    pub core: GuildChannelCoreResponse
+    pub available_tags: Option<Vec<ForumTagDisplay>>
+    pub default_reaction_emoji: Option<ForumDefaultReactionDisplay>
+    pub default_reaction_emoji_present: bool
+}
+@derive(std.Json)
+pub struct GuildChannelDetailsList {
+    pub items: Option<Vec<GuildChannelDetails>>
+}
+@derive(std.Json)
+pub struct GuildChannelDetailsOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildChannelDetails>
+}
+@derive(std.Json)
+pub struct GuildChannelDetailsListOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildChannelDetailsList>
+}
+priv fn forum_emoji_display_valid(n:std.json.DocNode,required_one:bool) -> bool {
+    if !n.is_object() || !role_required(n,"emoji_id","id",true) || !role_required(n,"emoji_name","str",true) { return false }
+    let id=n.get("emoji_id") ?? return false
+    let name=n.get("emoji_name") ?? return false
+    if !id.is_null() && !name.is_null() { return false }
+    if required_one && id.is_null() && name.is_null() { return false }
+    if !name.is_null() {
+        let count=command_scalar_count(name.as_str() ?? return false)
+        // Bounded opaque Unicode label, not a Unicode emoji grammar.
+        if count == 0 || count > 64 { return false }
+    }
+    true
+}
+priv fn forum_tag_display(n:std.json.DocNode) -> Option<ForumTagDisplay> fails { std.json.Bad } {
+    if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"name","str",false) ||
+       !role_required(n,"moderated","bool",false) || !forum_emoji_display_valid(n,false) { return .None }
+    let name=(n.get("name") ?? return .None).as_str() ?? return .None
+    if command_scalar_count(name) > 20 { return .None }
+    .Some(std.json.decode<ForumTagDisplay>(n.encode())?)
+}
+priv fn channel_details_node(n:std.json.DocNode) -> Option<GuildChannelDetails> fails { std.json.Bad } {
+    let core=channel_core_node(n)? ?? return .None
+    let is_forum=core.channel.type == 15 || core.channel.type == 16
+    let tags:Option<Vec<ForumTagDisplay>> = match n.get("available_tags") {
+        .None => .None,
+        .Some { value:arr } => {
+            if !is_forum || !arr.is_array() || arr.len() > 20 { return .None }
+            let items=Vec.new<ForumTagDisplay>()
+            for i in 0..arr.len() {
+                let item=forum_tag_display(arr.at(i) ?? return .None)? ?? return .None
+                if !preview_id_unique(arr,i,item.id) { return .None }
+                items.push(move item)
+            }
+            .Some(move items)
+        },
+    }
+    let reaction:Option<ForumDefaultReactionDisplay> = match n.get("default_reaction_emoji") {
+        .None => .None,
+        .Some { value:r } => {
+            if r.is_null() { .None } else {
+                if !is_forum || !forum_emoji_display_valid(r,true) { return .None }
+                .Some(std.json.decode<ForumDefaultReactionDisplay>(r.encode())?)
+            }
+        },
+    }
+    .Some(GuildChannelDetails {
+        core:move core,available_tags:move tags,default_reaction_emoji:move reaction,
+        default_reaction_emoji_present:n.get("default_reaction_emoji").is_some(),
+    })
+}
+pub fn parse_guild_channel_details(body:str) -> Option<GuildChannelDetails> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc=std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n=doc.root()
+    if !unique_contract_json(n,0) { return .None }
+    channel_details_node(n)?
+}
+pub fn parse_guild_channel_details_list(body:str,guild:GuildSnowflake) -> Option<GuildChannelDetailsList> fails { std.json.Bad } {
+    if body.len() > 65536 || !valid_user_snowflake(guild.decimal) { return .None }
+    let doc=std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n=doc.root()
+    if n.is_null() { return .Some(GuildChannelDetailsList { items:.None }) }
+    if !n.is_array() || !unique_contract_json(n,0) { return .None }
+    let items=Vec.new<GuildChannelDetails>()
+    for i in 0..n.len() {
+        let item=channel_details_node(n.at(i) ?? return .None)? ?? return .None
+        if item.core.channel.guild_id != guild.decimal || !preview_id_unique(n,i,item.core.channel.id) { return .None }
+        items.push(move item)
+    }
+    .Some(GuildChannelDetailsList { items:.Some(move items) })
+}
+// Existing path constructors deliberately shared: no additional route credit.
+pub fn Client.guild_channel_details(client:Client,channel:ChannelSnowflake) -> GuildChannelDetailsOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildChannelDetailsOutcome { kind:"unsupported_version",code:client.api_version,retry_after_ms:0,global:false,response:.None }
+    }
+    let req=guild_channel_request(channel) ?? return GuildChannelDetailsOutcome { kind:"invalid_id",code:0,retry_after_ms:0,global:false,response:.None }
+    let r=RestTransport.exchange(req)
+    if r.status == 200 {
+        match parse_guild_channel_details(r.body)? {
+            .Some { value:result } => {
+                if result.core.channel.id == channel.decimal {
+                    return GuildChannelDetailsOutcome { kind:"ok",code:0,retry_after_ms:0,global:false,response:.Some(move result) }
+                }
+            },
+            .None => {},
+        }
+        return GuildChannelDetailsOutcome { kind:"malformed",code:0,retry_after_ms:0,global:false,response:.None }
+    }
+    let e=classify_response(r)?
+    GuildChannelDetailsOutcome { kind:e.kind.clone(),code:e.code,retry_after_ms:e.retry_after_ms,global:e.global,response:.None }
+}
+pub fn Client.guild_channel_details_list(client:Client,guild:GuildSnowflake) -> GuildChannelDetailsListOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildChannelDetailsListOutcome { kind:"unsupported_version",code:client.api_version,retry_after_ms:0,global:false,response:.None }
+    }
+    let req=guild_channels_request(guild) ?? return GuildChannelDetailsListOutcome { kind:"invalid_id",code:0,retry_after_ms:0,global:false,response:.None }
+    let r=RestTransport.exchange(req)
+    if r.status == 200 {
+        let result=parse_guild_channel_details_list(r.body,guild)?
+        if result.is_some() {
+            return GuildChannelDetailsListOutcome { kind:"ok",code:0,retry_after_ms:0,global:false,response:move result }
+        }
+        return GuildChannelDetailsListOutcome { kind:"malformed",code:0,retry_after_ms:0,global:false,response:.None }
+    }
+    let e=classify_response(r)?
+    GuildChannelDetailsListOutcome { kind:e.kind.clone(),code:e.code,retry_after_ms:e.retry_after_ms,global:e.global,response:.None }
+}

@@ -1,0 +1,18 @@
+Guild Channel details component, v0.21.0 candidate, 2026-12-28 UTC.
+Base public v0.20.0 e4d2c05b8ab81b7a29e2af6e78a6f3e376ed225a,
+source SHA256 45d41608445b58b0547e58fdb0ad20ba40d4f61f656aa4b7ec0e342dc04d0cd8.
+Pinned Blood 0.0.23 #304e45c1, Debian Clang 19.1.7 (3+b1).
+Original scratch reset during fixture authoring; restored exact v0.20 and
+pinned toolchain, regenerated approved authored source and independently
+tested this exact recovered component. No earlier untested draft is claimed.
+Final check OK, zero lint, 104/104 VM and 104/104 native.
+Independent synthetic decoder32/32 exact, 98/98 invalid; single external
+consumer31/31 exact, 99/99 malformed. Legacy core32/32 exact positive and
+59/59 unchanged omitted-detail cases. Moderated true/false 1/1 identical
+projection (required Boolean shape only, value not returned or used).
+Nullable list5/5 exact decoder and external facade, 15/15 decoder invalid,
+13/13 facade malformed; 8/8 error/version/id outcomes, 2/2 unchanged routes,
+raw8/8, synthetic demos4/4. Both existing GET rows remain partial/mock.
+No actual guild/channel lookup, role or permission action, tag/reaction apply,
+search, mutation, credentials or network. No public live call authorized.
+Full integrated clean-source regression remains a separate release gate.

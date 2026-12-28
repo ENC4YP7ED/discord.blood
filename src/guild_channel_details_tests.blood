@@ -1,0 +1,40 @@
+namespace discord
+
+test "forum channel details typed display and nullable reaction" {
+    let raw="{\"id\":\"43\",\"guild_id\":\"42\",\"type\":15,\"name\":\"fixture\",\"position\":0,\"flags\":0,\"available_tags\":[{\"id\":\"45\",\"name\":\"\",\"moderated\":true,\"emoji_id\":null,\"emoji_name\":null}],\"default_reaction_emoji\":null}"
+    let d=parse_guild_channel_details(raw)? ?? return assert false
+    let tags=d.available_tags ?? return assert false
+    assert tags.len() == 1
+    assert tags[0].name == ""
+    assert tags[0].emoji_id.is_none()
+    assert d.default_reaction_emoji_present
+    assert d.default_reaction_emoji.is_none()
+    assert parse_guild_channel_core(raw)?.is_some()
+}
+test "forum channel details required pair and type guards" {
+    let prefix="{\"id\":\"43\",\"guild_id\":\"42\",\"type\":15,\"name\":\"fixture\",\"position\":0,\"flags\":0"
+    assert parse_guild_channel_details("${prefix},\"available_tags\":null}")?.is_none()
+    assert parse_guild_channel_details("${prefix},\"default_reaction_emoji\":{\"emoji_id\":null,\"emoji_name\":null}}")?.is_none()
+    assert parse_guild_channel_details("${prefix},\"available_tags\":[{\"id\":\"45\",\"name\":\"label\",\"emoji_id\":null,\"emoji_name\":null}]}")?.is_none()
+    assert parse_guild_channel_details("{\"id\":\"43\",\"guild_id\":\"42\",\"type\":0,\"name\":\"fixture\",\"position\":0,\"flags\":0,\"available_tags\":[]}")?.is_none()
+    assert parse_guild_channel_details("${prefix},\"default_reaction_emoji\":{\"emoji_id\":\"46\",\"emoji_name\":null}}")?.is_some()
+}
+test "forum channel details same routes and independent scope" {
+    provide { MockGuildChannelDetails } {
+        let c=Client.new()
+        let single=c.guild_channel_details(ChannelSnowflake { decimal:"43" })?
+        assert single.kind == "ok"
+        let r=single.response ?? return assert false
+        let tags=r.available_tags ?? return assert false
+        assert tags.len() == 1
+        assert (tags[0].emoji_name ?? "") == "😀"
+        let reaction=r.default_reaction_emoji ?? return assert false
+        assert (reaction.emoji_id ?? "") == "46"
+        assert c.guild_channel_details(ChannelSnowflake { decimal:"44" })?.kind == "malformed"
+        assert c.guild_channel_details(ChannelSnowflake { decimal:"99" })?.kind == "stop"
+        assert c.guild_channel_details(ChannelSnowflake { decimal:"01" })?.kind == "invalid_id"
+        assert c.guild_channel_details_list(GuildSnowflake { decimal:"42" })?.kind == "ok"
+        assert c.guild_channel_details_list(GuildSnowflake { decimal:"44" })?.kind == "malformed"
+        assert c.guild_channel_details_list(GuildSnowflake { decimal:"99" })?.kind == "stop"
+    }
+}

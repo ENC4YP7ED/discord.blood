@@ -1,0 +1,4 @@
+Workspace {
+    members: ["discord", "guild_channel_details"]
+    toolchain: "0.0.23"
+}
