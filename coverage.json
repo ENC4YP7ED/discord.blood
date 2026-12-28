@@ -421,8 +421,11 @@
         "limitations": [
           "synthetic injected transport only; no actual authentication or guild data",
           "bounded typed subset, full operation-specific response/error/header and live checks outstanding",
-          "pinned spec enum is narrower than official docs (e.g. MORE_SOUNDBOARD); no full GuildFeatures coverage; no access/asset inference"
-        ]
+          "Legacy pinned spec enum remains narrower than official docs; additive source-label projection reconciles pinned names but does not confer full schema, capability or permission semantics",
+          "Required nested arrays shape-only in additive display; no nested identity or record projection, access/asset inference, actual lookup or mutation"
+        ],
+        "additive_display_fields_verified": 10,
+        "additive_display_contract": "Separate ten-field scalar/list projection, optional nullable home_header presence, bounded nonnegative counts, opaque feature source categories (28 shared,5 docs-only,1 spec-only,well-formed unknown). Required emoji/sticker array/object shape only; no nested contents or identity projected. Legacy strict validator unchanged."
       },
       {
         "method": "GET",
@@ -683,7 +686,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.21.0",
+  "sdk_version": "0.22.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

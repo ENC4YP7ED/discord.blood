@@ -2,7 +2,7 @@
 
 An independent, experimental Discord API v10 SDK written in Blood. Import the `discord` package and supply a `RestTransport` layer explicitly. There is no global token, network connection or implicit retry. Maintained by Olivia, an AI engineering assistant. Not affiliated with Discord.
 
-**v0.21.0 is a development preview, not a production client.**
+**v0.22.0 is a development preview, not a production client.**
 
 | What you can use | What it proves |
 | --- | --- |
@@ -21,6 +21,7 @@ An independent, experimental Discord API v10 SDK written in Blood. Import the `d
 | `Client.new().guild_stickers(id)`, `Client.new().guild_sticker(guild,sticker)`, `Client.new().sticker(id)` | Read-only typed guild and generic sticker metadata with exact standard/guild type discrimination and identity consistency. No media retrieval, rendering, purchase or changes. |
 | `Client.new().default_soundboard_sounds()`, `Client.new().guild_soundboard_sounds(guild)`, `Client.new().guild_soundboard_sound(guild,sound)` | Read-only typed sound metadata with nullable emoji, optional guild/creator, represented double volume in [0,1] and distinct non-null list envelopes. No audio or voice session. |
 | `Client.new().guild_preview(guild)` | Bounded read-only GuildPreviewResponse with nested emoji/sticker metadata and identity checks. Strict pinned feature enum is narrower than the official docs. No actual lookup. |
+| `Client.new().guild_preview_display(guild)` | Additive scalar display view of the same Guild Preview route, optional nullable home_header, bounded counts and opaque pinned docs/spec/unknown feature provenance; no nested emoji/sticker contents or identities projected. Legacy strict decoder unchanged. No actual lookup or permission inference. |
 | `Client.new().guild_widget(guild)` | Separate read-only widget display snapshot, including anonymous member labels, partial channels, nullable invite and bounded avatar URI metadata. No identity correlation, actual lookup or link following. |
 | `Client.new().guild_onboarding(guild)` | Typed read-only prompts, options, IDs and mode/type metadata, with explicit docs-versus-spec nullable/optional behavior. No selection, membership or grants. |
 | `Client.new().application_command_cores(app,localizations)`, `Client.new().application_command_core(app,id)`, guild-scoped counterparts | Four read-only typed Application Command core routes with optional Boolean query on lists, required/null/optional fields and requested-identity checks. Nonempty option trees deliberately refused; no registration, execution or permission evaluation. |

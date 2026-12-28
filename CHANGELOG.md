@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.22.0 — 2026-12-28
+
+- Add a separate bounded scalar Guild Preview display projection and synthetic facade on the existing GET route, retaining the original strict response API and its exact tests.
+- Reconcile documented optional nullable home_header presence and opaque feature-label source classifications: 28 shared, five docs-only, one pinned-spec-only, plus conservative well-formed unknown labels. Typed name/count bounds and required nullable fields; no permission or capability meaning.
+- Required emoji/sticker arrays receive object-shape checks only and no nested content, identities or counts are projected. Independent decoder, external synthetic consumer, legacy parity and malformed controls; no actual lookup or mutation.
+- REST count unchanged: thirty-nine partial/mock, one route-only, 210 unimplemented; zero fully schema-complete or fresh-live at the source seal. No public live call for this reviewed offline increment.
+
 ## v0.21.0 — 2026-12-28
 
 - Additive ordinary Guild Channel forum/media passive tag and default-reaction display details on the existing two read-only GET paths; leave the core-only models exactly unchanged. Canonical unique tag IDs, bounded names, optional absent/empty tag arrays, emoji pair rules and optional nullable default reaction presence are verified.

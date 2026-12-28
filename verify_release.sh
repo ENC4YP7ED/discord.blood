@@ -16,6 +16,7 @@ sh ./verify_sticker_packs.sh
 sh ./verify_application_emojis.sh
 sh ./verify_soundboard.sh
 sh ./verify_guild_preview.sh
+sh ./verify_guild_preview_display.sh
 sh ./verify_guild_widget.sh
 sh ./verify_guild_onboarding.sh
 sh ./verify_application_command_core.sh

@@ -1,13 +1,13 @@
-discord.blood v0.21.0 — 2026-12-28 UTC
-Published base v0.20.0 commit e4d2c05b8ab81b7a29e2af6e78a6f3e376ed225a,
-source SHA256 45d41608445b58b0547e58fdb0ad20ba40d4f61f656aa4b7ec0e342dc04d0cd8.
+discord.blood v0.22.0 — 2026-12-28 UTC
+Published base v0.21.0 commit 10728094544b015dc8566d895b9025de1d1c8eaa,
+source SHA256 09d8213a6f3b8c6e89ed5cc2b14fcacfcca0dfe7d3973a103e2dfc6b3924b1de.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy component replay: Blood check OK, zero lint, 104/104
-VM and 104/104 native. Final version-specific external verification receipt
-records the actual clean-source replay. Baseline v0.20.0 retained:
+Integrated working-copy component replay: Blood check OK, zero lint, 107/107
+VM and 107/107 native. Final version-specific external verification receipt
+records the actual clean-source replay. Baseline v0.21.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -141,6 +141,14 @@ facade, 15/15 decoder invalid, 13/13 external facade malformed; 8/8
 error/version/id outcomes, two unchanged request paths, raw8/8, demos4/4.
 No moderated value projected or used, no reaction/tag/search/action
 behavior; only synthetic read metadata in additive detail model.
+
+v0.22 passive Guild Preview display decoder53/53 exact, 98/98 invalid;
+independent synthetic facade51/51 exact, 99/99 malformed, shared/docs-only/
+spec-only labels28/28, 5/5, 1/1; legacy31/31 exact, 7/7 preserved strict
+rejects, nested unprojected parity1/1, error/version/id4/4, one unchanged
+request path, raw8/8, demos3/3. Required array/object shape only; nested
+contents and identities never projected. Feature labels report opaque
+source provenance only. No actual lookup or permission/action inference.
 
 REST progress unchanged: thirty-nine partial/mock, one route-only, 210
 unimplemented, zero fully schema-complete and zero fresh-live at source seal.
