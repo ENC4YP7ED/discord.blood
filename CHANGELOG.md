@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.12.0 — 2026-12-28
+
+- Added four documented read-only global/guild Application Command core list/get routes, typed canonical IDs and optional Boolean with_localizations on lists. Required success fields, optional localized metadata, nullable maps and contexts, documented command/context/install/handler enums and opaque permission bitfields are validated.
+- Global/guild/application and requested command identity consistency, nullable collections, duplicate ID/key refusal and explicit empty-option presence are verified. Nonempty option trees are refused without information loss; complete option/choice schemas and naming/localization policies remain open. No execution, registration or permission evaluation.
+- Separate externally compiled Blood consumer verifies the request/query and response matrix with independent fixture oracle. All previous native/VM tests and prior fixture suites retained.
+- Thirty-one partial/mock REST routes, one route-only, 218 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.11.0 — 2026-12-28
 
 - Added read-only Guild Widget JSON response, distinct from Widget Settings: six required fields, partial channels, anonymized widget member labels, nullable invite/avatars, optional activity and display flags, documented count/name bounds and exact returned guild identity. No member identity resolution or link following.

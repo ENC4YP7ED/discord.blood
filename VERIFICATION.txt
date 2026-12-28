@@ -1,15 +1,13 @@
-discord.blood v0.11.0 — 2026-12-28 UTC
-Published base v0.10.0 commit 344fba321251ca81fa6713bc00ae45766aa2e961,
-source SHA256 b7e3d8d9c68e2736ac8b3dfb3e8011e18cc13792b4bbe018c4173a7fc02184f6.
+discord.blood v0.12.0 — 2026-12-28 UTC
+Published base v0.11.0 commit 66d59684e049716f986bedb9dbdf4f58173db5e6,
+source SHA256 650899d97a0231d348b3a156f77d05c856d6abd6f26524c53482f32f5b2c5bd4.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
-Cloud restarted after both independently tested component archives and the
-private toolchain had been sealed. Exact archive bytes restored before replay.
 
-Integrated working-copy replay: Blood check OK, zero lint, 66/66 VM and
-66/66 native. Final version-specific external verification receipt records
-the actual clean-source replay. Baseline v0.10.0 retained:
+Integrated working-copy replay: Blood check OK, zero lint, 70/70 VM and
+70/70 native. Final version-specific external verification receipt records
+the actual clean-source replay. Baseline v0.11.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -50,16 +48,26 @@ and 6/6 invalid; raw 5/5; synthetic demo 1/1. Pinned feature enum is narrower
 than the docs; full reconciliation is deliberately not claimed.
 
 
-New Guild Widget JSON external consumer: 4/4 exact and 16/16 invalid requests;
+Guild Widget JSON external consumer: 4/4 exact and 16/16 invalid requests;
 15/15 exact and 96/96 invalid typed snapshot responses; raw malformed
 controls 6/6; synthetic facades 5/5 exact. Widget member labels are anonymous
 display metadata only, not canonical account IDs. No URLs are followed.
-New Guild Onboarding native decoder 6/6 exact and 81/81 invalid; separately
+Guild Onboarding native decoder 6/6 exact and 81/81 invalid; separately
 compiled external consumer 6/6 exact and 83/83 negatives; request 4/4 exact
 and 6/6 invalid; raw 5/5; synthetic demo 1/1. Explicit docs-vs-spec option
 description and emoji optionality; no membership, selection or grants.
 
-REST progress: twenty-seven partial/mock, one route-only, 222 unimplemented,
+
+New independent Application Command core external consumer: 56/56 exact and
+128/128 invalid request paths/query combinations; core response15/15 exact
+and 81/81 invalid; global nullable list5/5 exact and 9/9 invalid; guild
+nullable list5/5 exact and 9/9 invalid; raw controls6/6; synthetic facade15/15.
+The optionless/empty-option boundary, documented optional/default fields,
+enum/presence and identity policies are explicit in
+coverage/APPLICATION-COMMAND-CORE.md. No option-tree completeness claim,
+actual command lookup, execution, registration or permission evaluation.
+
+REST progress: thirty-one partial/mock, one route-only, 218 unimplemented,
 zero fully schema-complete and zero fresh-live at source seal. 250 standard REST
 operations on 157 paths; 552 schemas; source pins and 25 protocol categories
 unchanged. Separate success-body shape and non-REST denominators retained;

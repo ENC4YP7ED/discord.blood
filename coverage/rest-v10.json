@@ -312,14 +312,14 @@
       "method": "GET",
       "path": "/applications/{application_id}/commands",
       "operation_id": "list_application_commands",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
       "method": "GET",
       "path": "/applications/{application_id}/commands/{command_id}",
       "operation_id": "get_application_command",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -354,7 +354,7 @@
       "method": "GET",
       "path": "/applications/{application_id}/guilds/{guild_id}/commands",
       "operation_id": "list_guild_application_commands",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {
@@ -368,7 +368,7 @@
       "method": "GET",
       "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}",
       "operation_id": "get_guild_application_command",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

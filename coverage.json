@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 27,
+    "basic_mock_routes": 31,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -453,10 +453,70 @@
           "pinned official docs favor nullable option description, optional emoji and animated versus narrower pinned OpenAPI; only bounded typed projection",
           "complete operation-specific wire/error contract and live qualification outstanding"
         ]
+      },
+      {
+        "method": "GET",
+        "path": "/applications/{application_id}/commands",
+        "operation_id": "list_application_commands",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 7,
+        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; nullable list and optional Boolean with_localizations; unique command IDs and requested application/present guild scope",
+        "limitations": [
+          "synthetic metadata only; no actual command lookup, registration, execution, authentication or mutation",
+          "nonempty option trees explicitly refused; only optionless or empty option Type1 core modeled; no option/choice/interaction implementation",
+          "opaque permission decimal string; deprecated docs-only default_permission accepted, type required by pinned response despite docs default; complete naming/localization/operation-specific error and live contracts outstanding"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/applications/{application_id}/commands/{command_id}",
+        "operation_id": "get_application_command",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 7,
+        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; canonical requested and returned command ID, application and present guild scope",
+        "limitations": [
+          "synthetic metadata only; no actual command lookup, registration, execution, authentication or mutation",
+          "nonempty option trees explicitly refused; only optionless or empty option Type1 core modeled; no option/choice/interaction implementation",
+          "opaque permission decimal string; deprecated docs-only default_permission accepted, type required by pinned response despite docs default; complete naming/localization/operation-specific error and live contracts outstanding"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/applications/{application_id}/guilds/{guild_id}/commands",
+        "operation_id": "list_guild_application_commands",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 7,
+        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; nullable list and optional Boolean with_localizations; unique command IDs and requested application/present guild scope",
+        "limitations": [
+          "synthetic metadata only; no actual command lookup, registration, execution, authentication or mutation",
+          "nonempty option trees explicitly refused; only optionless or empty option Type1 core modeled; no option/choice/interaction implementation",
+          "opaque permission decimal string; deprecated docs-only default_permission accepted, type required by pinned response despite docs default; complete naming/localization/operation-specific error and live contracts outstanding"
+        ]
+      },
+      {
+        "method": "GET",
+        "path": "/applications/{application_id}/guilds/{guild_id}/commands/{command_id}",
+        "operation_id": "get_guild_application_command",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "success_body_fields_verified": 7,
+        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; canonical requested and returned command ID, application and present guild scope",
+        "limitations": [
+          "synthetic metadata only; no actual command lookup, registration, execution, authentication or mutation",
+          "nonempty option trees explicitly refused; only optionless or empty option Type1 core modeled; no option/choice/interaction implementation",
+          "opaque permission decimal string; deprecated docs-only default_permission accepted, type required by pinned response despite docs default; complete naming/localization/operation-specific error and live contracts outstanding"
+        ]
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 222
+    "not_implemented_routes": 218
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -486,7 +546,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.11.0",
+  "sdk_version": "0.12.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
