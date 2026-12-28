@@ -1,13 +1,13 @@
-discord.blood v0.18.0 — 2026-12-28 UTC
-Published base v0.17.0 commit 12531211dbfb5d5d71927a65f00ed78481effbf2,
-source SHA256 60fd46c8ff5dbcc56a6176f49533313c9d461512c9eb294ed27d034866970cd1.
+discord.blood v0.19.0 — 2026-12-28 UTC
+Published base v0.18.0 commit 0ce3e2d7a75b4ac321622521fcd5c9798f99b93f,
+source SHA256 3a054faa7cd1cf16ad76cda195903b0b5e9000e257b9abdd412b94576e609d95.
 Toolchain: official Blood 0.0.23 archive SHA256
 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a,
 version #304e45c1, Debian Clang 19.1.7 (3+b1) from signed package index.
 
-Integrated working-copy component replay: Blood check OK, zero lint, 95/95 VM
-and 95/95 native. Final version-specific external verification receipt records
-the actual clean-source replay. Baseline v0.17.0 retained:
+Integrated working-copy component replay: Blood check OK, zero lint, 98/98 VM
+and 98/98 native. Final version-specific external verification receipt records
+the actual clean-source replay. Baseline v0.18.0 retained:
 4/4 independent CLI JSON payloads; 12/12 real localhost HTTP fixtures;
 8/8 interaction fixtures; 1/1 existing facade test; 1/1 original external consumer.
 Gateway 1 exact request, 12 valid response, 5 malformed;
@@ -115,7 +115,16 @@ request6/6 exact 14/14 invalid; raw8/8, synthetic demos4/4. Exact
 case-sensitive code match, normalized timestamps and limited snapshot display.
 No creator/role/channel reconstruction, privileged list or actual access.
 
-REST progress: thirty-seven partial/mock, one route-only, 212 unimplemented,
+v0.19 Guild Widget PNG: 32/32 authored valid tiny images and 3/3
+framing-only exact dimension/chunk-count/byte-cap bounds; 89/89 invalid in
+both decoders and separate synthetic facades. 69/69 truncations, 69/69
+one-bit byte mutations, 1/1 cap refusal, 5/5 media type refusals,
+24/24 valid and 50/50 invalid request variants, 6/6 styled facades,
+5/5 error/version/ID outcomes, 6/6 full-image malformed octet envelopes,
+3/3 demos. Static PNG framing and 12 derived binary metadata fields only;
+no zlib/pixel decode, binary image return, actual media or guild lookup.
+
+REST progress: thirty-eight partial/mock, one route-only, 211 unimplemented,
 zero fully schema-complete and zero fresh-live at source seal.
 250 standard REST operations on 157 paths; 552 schemas; source pins and 25 protocol
 categories unchanged. One exact state change in canonical rest-v10.json, no
@@ -127,5 +136,5 @@ optional local DISCORD_V10_SPEC and DISCORD_DOCS_DIR qualify the source pins.
 The separate version-specific external public Gateway observation is not
 inherited from earlier versions. No credentials, real account/guild operations,
 mutation, live WebSocket, permission evaluation, hidden-channel inference,
-actual event/attendee access, template lookup/import/sync, media fetching or
-production networking.
+actual event/attendee access, template lookup/import/sync, widget image fetch,
+pixel decode or production networking.

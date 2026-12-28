@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.19.0 — 2026-12-28
+
+- Add public Guild Widget PNG read request with five typed optional style values, canonical guild ID and separately injected binary fixture response service. Preserve absent style and exact path without arbitrary query strings.
+- Bounded static PNG framing metadata only: signature/first IHDR, color/depth/methods, dimensions, chunk lengths, CRC, palette, consecutive nonempty total IDAT, and final IEND. Reject unknown critical and animation chunks, trailing bytes, malformed inputs and over-cap images. No claimed zlib/pixel decode, ancillary semantics, returned image bytes, rendering, style/guild identity or live widget image fetching.
+- Independent Python zlib/CRC fixture oracle uses authored tiny PNGs, three explicitly framing-only limits, all-byte mutation/truncation cases, and separate native Blood consumer envelope, error and request fixtures. All prior fixture lanes are retained.
+- Thirty-eight partial/mock REST routes, one route-only, 211 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.18.0 — 2026-12-28
 
 - Add public single Guild Template core GET by bounded opaque code, exact case-sensitive returned-code check, nullable metadata, use count and original/normalized creation/update timestamps. Limited source-snapshot projection includes display name, description, locale and optional nullable icon hash with presence.

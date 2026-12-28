@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 37,
+    "basic_mock_routes": 38,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -613,10 +613,26 @@
         ],
         "success_body_fields_verified": 12,
         "success_body_contract": "Eight required outer fields and four snapshot display leaf fields; bounded path-safe code and case-sensitive response match; nonnegative use count, required nullable is_dirty/description, canonical source guild identity, original and normalized UTC timestamp order; optional icon_hash presence"
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/{guild_id}/widget.png",
+        "operation_id": "get_guild_widget_png",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "limitations": [
+          "Bounded structural static PNG metadata only; no zlib/pixel decoder or full PNG conformance, no image bytes returned or renderer",
+          "Five typed optional styles; actual image guild/style identity not inferable from framing",
+          "No actual guild/widget image lookup, authentication, permissions, media fetching, mutation, session or full operation schema"
+        ],
+        "success_body_fields_verified": 0,
+        "binary_metadata_fields_verified": 12,
+        "success_body_contract": "Binary image/png response framing subset: signature, bounded IHDR/chunk length and CRC, color/depth/palette rules, consecutive IDAT, IEND; twelve derived metadata fields (not JSON response fields), separate synthetic binary transport provider. Exact media type and shared bounded JSON error outcomes"
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 212
+    "not_implemented_routes": 211
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -646,7 +662,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.18.0",
+  "sdk_version": "0.19.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

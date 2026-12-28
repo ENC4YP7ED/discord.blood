@@ -1,0 +1,39 @@
+{
+  "canonical_regeneration_byte_exact": true,
+  "docs_pin": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+  "new_docs_observation": {
+    "guild": {
+      "blob": "cff86ba30f928e10ef5813f609aeea0e38b1f8ce",
+      "docs_spec_drift": "Public image/png response and five optional style values match pinned preview. Omission preserved (default shield on service). No real image retrieved or actual style/guild identity inferred. Independent bounded binary framing metadata only; no full PNG conformance, pixel decode or image bytes returned.",
+      "path": "developers/resources/guild.mdx"
+    },
+    "png": {
+      "observation": "Independently authored static-framing subset based on signature, IHDR types/depths, chunk length/CRC/reserved bit, palette, consecutive IDAT and final IEND. Local input/chunk/dimension/pixel bounds stricter than PNG. No zlib/ancillary semantics or pixel decode.",
+      "source": "https://www.w3.org/TR/2025/REC-png-3-20250624/"
+    }
+  },
+  "operations": 250,
+  "paths": 157,
+  "retained_prior_drifts": [
+    "Pinned GuildFeatures enum narrower than official docs",
+    "Pinned Onboarding description/emoji optionality differs from official docs",
+    "Pinned ApplicationCommand response type/default_permission differs from object docs",
+    "Branch required/media ChannelTypes enum differences explicit",
+    "Scheduled event docs optionality/entity metadata null discrepancy explicit",
+    "Scheduled event recurrence numeric/array range discrepancies explicit",
+    "Channel type16 and flags optionality differ from preview",
+    "Guild display/count optionality, feature union and locale enum differences explicit",
+    "Template snapshot icon_hash present in docs example but absent preview"
+  ],
+  "schemas": 552,
+  "source_pin_verified": "Full pinned official file re-fetched as base64 from repository connector, decoded and SHA256-verified; canonical ledger independently rebuilt",
+  "spec_blob": "3f9d21be45ecb2cd913d2feb15717851c7d8097a",
+  "spec_commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+  "spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "standard_spec_bytes": 1220386,
+  "states": {
+    "mock_candidate": 38,
+    "not_implemented": 211,
+    "route_constructed": 1
+  }
+}
