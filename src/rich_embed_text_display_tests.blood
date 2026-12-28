@@ -1,0 +1,57 @@
+namespace discord
+
+test "rich embed text display preserves optional presence and empty fields" {
+    let absent=parse_rich_embed_text_display("{}")? ?? return assert false
+    assert absent.display.type.is_none()
+    assert absent.display.fields.is_none()
+    assert absent.display.footer.is_none()
+    assert absent.text_scalar_count==0
+    let explicit=parse_rich_embed_text_display("{\"type\":\"rich\",\"title\":\"\",\"fields\":[]}")? ?? return assert false
+    let kind=explicit.display.type ?? return assert false
+    let title=explicit.display.title ?? return assert false
+    assert kind=="rich"
+    assert title==""
+    let fields=explicit.display.fields ?? return assert false
+    assert fields.len()==0
+}
+test "rich embed fields preserve ordered repeated labels and inline presence" {
+    let r=parse_rich_embed_text_display("{\"fields\":[{\"name\":\"n\",\"value\":\"v\"},{\"name\":\"n\",\"value\":\"v\",\"inline\":false},{\"name\":\"n\",\"value\":\"v\",\"inline\":true}]}")? ?? return assert false
+    let fields=r.display.fields ?? return assert false
+    assert fields.len()==3
+    assert fields[0].name=="n"
+    assert fields[0].value=="v"
+    assert fields[0].inline.is_none()
+    let second=fields[1].inline ?? return assert false
+    let third=fields[2].inline ?? return assert false
+    assert !second
+    assert third
+    assert r.text_scalar_count==6
+}
+test "rich embed display rejects null wrong shape unknown keys and nonrich" {
+    assert parse_rich_embed_text_display("null")?.is_none()
+    assert parse_rich_embed_text_display("{\"type\":\"image\"}")?.is_none()
+    assert parse_rich_embed_text_display("{\"title\":null}")?.is_none()
+    assert parse_rich_embed_text_display("{\"fields\":[{\"name\":\"x\",\"value\":\"y\",\"extra\":false}]}")?.is_none()
+    assert parse_rich_embed_text_display("{\"footer\":{\"text\":\"f\",\"icon_url\":\"ignored\"}}")?.is_none()
+    assert parse_rich_embed_text_display("{\"provider\":{}}")?.is_none()
+}
+test "rich embed RGB and normalized inert timestamp" {
+    let r=parse_rich_embed_text_display("{\"color\":16777215,\"timestamp\":\"1970-01-01T01:00:00.123456789+01:00\"}")? ?? return assert false
+    let color=r.display.color ?? return assert false
+    assert color==16777215u64
+    let instant=r.timestamp_instant ?? return assert false
+    assert instant.utc_seconds==0i64
+    assert instant.nanoseconds==123456789u64
+    assert parse_rich_embed_text_display("{\"color\":16777216}")?.is_none()
+    assert parse_rich_embed_text_display("{\"timestamp\":\"1970-01-01T00:00:00-00:00\"}")?.is_none()
+}
+test "rich embed display counts exact raw Unicode scalars and footer text" {
+    let r=parse_rich_embed_text_display("{\"title\":\"  label  \",\"description\":\"😀\",\"footer\":{\"text\":\"f\"}}")? ?? return assert false
+    let title=r.display.title ?? return assert false
+    assert title=="  label  "
+    let footer=r.display.footer ?? return assert false
+    assert footer.text=="f"
+    assert r.text_scalar_count==11
+    assert parse_rich_embed_text_display("{\"title\":\"a\",\"title\":\"b\"}")?.is_none()
+    assert parse_rich_embed_text_display("{\"footer\":{}}")?.is_none()
+}

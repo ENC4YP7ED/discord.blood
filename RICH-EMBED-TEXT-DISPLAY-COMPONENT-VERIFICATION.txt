@@ -1,0 +1,7 @@
+v0.26 passive rich-embed text display component qualification
+
+Published base v0.25.0 commit 6042782f6ecefc01ab3fd6d46a42f3187a1dd50d. Exact qualified source-draft SHA256 b05023d54f836bbe53cd9fd4d26ea1ee09c1bff96cd3b08e53b3aec8dc94e641. The draft's implementation, tests, independent fixture, external consumer source and verification commands are byte-identical in the final metadata candidate.
+
+First complete offline qualification and one independent fresh extraction/fresh-cache replay of the draft both passed: Blood 0.0.23 #304e45c1, Debian Clang 19.1.7; check OK, lint zero, 121/121 VM/native each; separately linked local consumer native/external each 64/64 exact valid, 148/148 invalid refused, 19/19 raw controls. Integral decimal 1.0, exponent 1e0 and negative-zero -0 refused; 0/1 accepted. Strict raw text-only allowlist, optional presence, Unicode scalar and combined bounds, ordered repeat fields and inert color/timestamp. All prior fixture lanes passed: HTTPS47/47, REST20, freshness7, protocol12 and 25 categories. No real API, message envelope, outgoing payload, media/account access, external network operation or additional route credit.
+
+The exact final archive is subject to a separate version-specific clean replay and public verification JSON; this component receipt does not claim that later candidate replay occurred. No public live request was submitted.

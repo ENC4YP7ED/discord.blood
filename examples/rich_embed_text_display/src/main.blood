@@ -1,0 +1,12 @@
+namespace rich_embed_text_display_consumer
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args=std.os.args()
+        if args.len()==1 && args[0]=="display" {
+            let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let result=discord.parse_rich_embed_text_display(input)?
+            std.sys.Stdio.write_out("${std.json.encode(result)}\n")?
+        }
+    }
+}

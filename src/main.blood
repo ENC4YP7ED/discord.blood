@@ -363,6 +363,9 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
                 .Some { value:kind } => std.sys.Stdio.write_out("${std.json.encode(select_localized_display(args[3],input,args[2],kind)?)}\n")?,
                 .None => std.sys.Stdio.write_out("null\n")?,
             }
+        } else if args.len() == 1 && args[0] == "rich-embed-text-display" {
+            let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_rich_embed_text_display(input)?)}\n")?
         } else if args.len() == 1 && args[0] == "component-emoji-display" {
             let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_component_emoji_display(input)?)}\n")?

@@ -1,0 +1,123 @@
+namespace discord
+
+// Standalone passive rich-text display projection. No message envelope,
+// outbound payload, URLs, media, author/provider identity, flags or actions.
+@derive(std.Json)
+pub struct RichEmbedFieldDisplay {
+    pub name: str
+    pub value: str
+    pub inline: Option<bool>
+}
+@derive(std.Json)
+pub struct RichEmbedFooterDisplay {
+    pub text: str
+}
+@derive(std.Json)
+pub struct RichEmbedTextDisplay {
+    pub type: Option<str>
+    pub title: Option<str>
+    pub description: Option<str>
+    pub color: Option<u64>
+    pub timestamp: Option<str>
+    pub fields: Option<Vec<RichEmbedFieldDisplay>>
+    pub footer: Option<RichEmbedFooterDisplay>
+}
+@derive(std.Json)
+pub struct RichEmbedTextProjection {
+    pub display: RichEmbedTextDisplay
+    pub timestamp_instant: Option<ScheduledEventInstant>
+    pub text_scalar_count: u64
+}
+priv fn rich_embed_root_keys_valid(n:std.json.DocNode) -> bool {
+    if !n.is_object() || n.len()>7 { return false }
+    let iter=n.fields()
+    loop {
+        match iter.next(n) {
+            .Some { value:field } => {
+                let key=field.key_str()
+                if key!="type" && key!="title" && key!="description" &&
+                   key!="color" && key!="timestamp" && key!="fields" && key!="footer" {
+                    return false
+                }
+            },
+            .None => { break },
+        }
+    }
+    true
+}
+// Local untrimmed Unicode-scalar bounds. Never normalize or rewrite a label.
+priv fn rich_embed_text_count(n:std.json.DocNode,key:str,maximum:u64,required:bool) -> Option<u64> {
+    match n.get(key) {
+        .None => if required { .None } else { .Some(0u64) },
+        .Some { value:v } => {
+            let count=command_scalar_count(v.as_str() ?? return .None)
+            if count>maximum { return .None }
+            .Some(count)
+        },
+    }
+}
+priv fn rich_embed_field_count(n:std.json.DocNode) -> Option<u64> {
+    if !n.is_object() || n.len()<2 || n.len()>3 { return .None }
+    let name=rich_embed_text_count(n,"name",256,true) ?? return .None
+    let value=rich_embed_text_count(n,"value",1024,true) ?? return .None
+    match n.get("inline") {
+        .None => { if n.len()!=2 { return .None } },
+        .Some { value:v } => {
+            if n.len()!=3 || v.as_bool().is_none() { return .None }
+        },
+    }
+    .Some(name+value)
+}
+pub fn parse_rich_embed_text_display(body:str) -> Option<RichEmbedTextProjection> fails { std.json.Bad } {
+    if body.len()>65536 { return .None }
+    let doc=std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n=doc.root()
+    if !rich_embed_root_keys_valid(n) || !unique_contract_json(n,0) { return .None }
+    // Documentation permits absent type and inline, whereas the pinned
+    // response schemas require them. Preserve presence in this local subset.
+    match n.get("type") {
+        .None => {},
+        .Some { value:v } => {
+            if (v.as_str() ?? return .None)!="rich" { return .None }
+        },
+    }
+    match n.get("color") {
+        .None => {},
+        .Some { value:v } => {
+            // Local opaque 24-bit RGB integer; not rendering or remote claims.
+            if (v.as_u64() ?? return .None)>16777215u64 { return .None }
+        },
+    }
+    let instant:Option<ScheduledEventInstant> = match n.get("timestamp") {
+        .None => .None,
+        .Some { value:v } => .Some(parse_scheduled_event_instant(v.as_str() ?? return .None) ?? return .None),
+    }
+    let total=(rich_embed_text_count(n,"title",256,false) ?? return .None)+
+              (rich_embed_text_count(n,"description",4096,false) ?? return .None)
+    match n.get("fields") {
+        .None => {},
+        .Some { value:v } => {
+            if !v.is_array() || v.len()>25 { return .None }
+            for i in 0..v.len() {
+                let count=rich_embed_field_count(v.at(i) ?? return .None) ?? return .None
+                total=total+count
+            }
+        },
+    }
+    match n.get("footer") {
+        .None => {},
+        .Some { value:v } => {
+            if !v.is_object() || v.len()!=1 { return .None }
+            let count=rich_embed_text_count(v,"text",2048,true) ?? return .None
+            total=total+count
+        },
+    }
+    // Necessary per-object local budget only. The documented combined
+    // budget across all embeds in a message is not evaluated here.
+    if total>6000 { return .None }
+    .Some(RichEmbedTextProjection {
+        display:doc.decode<RichEmbedTextDisplay>()?,
+        timestamp_instant:instant,
+        text_scalar_count:total,
+    })
+}
