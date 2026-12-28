@@ -1,0 +1,12 @@
+# Guild Widget display metadata (v0.11.0 tranche)
+
+Read-only typed `get_guild_widget`, GET `/guilds/{guild_id}/widget.json` (distinct from the earlier Widget Settings endpoint). Reference: [pinned REST spec](https://github.com/discord/discord-api-spec/blob/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json), WidgetResponse, WidgetChannel, WidgetMember, WidgetActivity and WidgetUserDiscriminator; [pinned Guild documentation](https://github.com/discord/discord-api-docs/blob/391bea74b9b5850901ccc1c61443f7adf31ce5d1/developers/resources/guild.mdx#guild-widget-object), blob `cff86ba30f928e10ef5813f609aeea0e38b1f8ce`.
+
+All six top-level fields, three partial-channel fields and thirteen widget-member display fields including nested optional Activity are represented. Required nullable invite and avatar, exact anonymized discriminator, optional non-null Boolean/activity/channel fields, canonical channel and guild IDs, nonnegative signed-int32 presence count, signed-int32 position, and requested guild-ID consistency are checked. The documented widget is anonymized: widget member ID is an opaque display label, not a UserSnowflake; labels need not be unique or stable. No correlation, identity recovery, lookup, activity monitoring, invite joining, URL fetching or permission decision is implemented. Invite and avatar URI remain inert display data; avatars accept a bounded ASCII absolute HTTPS DNS-style authority subset (no credentials, ports or full URI validation). The name limit uses Unicode scalar starts, not grapheme clusters. Member count cap100 uses the documentation; other array/object cap128, depth16, body64 KiB, unique keys and surrogate policy are bounded SDK rules. Unknown fields are omitted. No real widget/guild data or network transport.
+
+## Component verification
+
+Based on exact published v0.10.0 archive SHA256 b7e3d8d9c68e2736ac8b3dfb3e8011e18cc13792b4bbe018c4173a7fc02184f6.
+Blood 0.0.23 / Clang 19.1.7: check OK, zero lint, 64/64 VM and native (60 baseline + 4). Independently compiled Blood consumer: request 4/4 exact and 16/16 invalid; display-response 15/15 exact and 96/96 invalid; raw 6/6; injected facades 5/5 exact. Reproduce `sh verify_guild_widget.sh`. Component tests precede final combined replay. All labels, paths and .invalid hostnames are authored synthetic fixtures. One partial/mock route only.
+
+Documentation-derived adaptations from Discord and contributors' pinned Guild reference are CC BY-SA 4.0; original independently authored implementation and fixtures are MIT. See NOTICE.md.

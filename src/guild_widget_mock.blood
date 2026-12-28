@@ -1,0 +1,14 @@
+namespace discord
+
+// Hand-authored synthetic display data with a reserved .invalid hostname.
+pub layer MockGuildWidget: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/widget.json" || request.path == "/api/v10/guilds/43/widget.json") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}" }
+        }
+        if request.method == "GET" && request.path == "/api/v10/guilds/44/widget.json" {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{}" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

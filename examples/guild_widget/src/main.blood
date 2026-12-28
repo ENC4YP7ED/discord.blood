@@ -1,0 +1,20 @@
+namespace guild_widget_consumer
+
+pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    provide { std.sys.Host } {
+        let args = std.os.args()
+        if args.len() == 1 && args[0] == "guild-widget-json-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = discord.parse_guild_widget(input)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 2 && args[0] == "guild-widget-json-request" {
+            let id = discord.GuildSnowflake.parse(args[1]) ?? discord.GuildSnowflake { decimal: "" }
+            std.sys.Stdio.write_out("${std.json.encode(discord.guild_widget_request(id))}\n")?
+        } else if args.len() == 2 && args[0] == "guild-widget-json-demo" {
+            provide { discord.MockGuildWidget } {
+                let found = discord.Client.new().guild_widget(discord.GuildSnowflake { decimal: args[1].clone() })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
+        }
+    }
+}

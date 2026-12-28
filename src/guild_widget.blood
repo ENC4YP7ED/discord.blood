@@ -1,0 +1,163 @@
+namespace discord
+
+// Widget members are anonymized display records, NOT ordinary PublicUser.
+// Their opaque IDs must not be used as snowflakes or correlated across widgets.
+@derive(std.Json)
+pub struct GuildWidgetActivity {
+    pub name: str
+}
+@derive(std.Json)
+pub struct GuildWidgetMember {
+    pub id: str
+    pub username: str
+    pub discriminator: str
+    pub avatar: Option<str>
+    pub status: str
+    pub avatar_url: str
+    pub activity: Option<GuildWidgetActivity>
+    pub deaf: Option<bool>
+    pub mute: Option<bool>
+    pub self_deaf: Option<bool>
+    pub self_mute: Option<bool>
+    pub suppress: Option<bool>
+    pub channel_id: Option<str>
+}
+@derive(std.Json)
+pub struct GuildWidgetChannel {
+    pub id: str
+    pub name: str
+    pub position: i64
+}
+@derive(std.Json)
+pub struct GuildWidget {
+    pub id: str
+    pub name: str
+    pub instant_invite: Option<str>
+    pub channels: Vec<GuildWidgetChannel>
+    pub members: Vec<GuildWidgetMember>
+    pub presence_count: i64
+}
+@derive(std.Json)
+pub struct GuildWidgetOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildWidget>
+}
+
+pub fn guild_widget_request(guild: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/widget.json" })
+}
+priv fn widget_guild_name(s: str) -> bool {
+    // Strings are already checked by the JSON parser. Count Unicode scalar
+    // starts rather than UTF-8 bytes; not a grapheme/normalization policy.
+    let count = 0u64
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if c < 128u8 || c >= 192u8 { count = count + 1 }
+    }
+    count >= 2 && count <= 100
+}
+priv fn widget_hex(c: u8) -> bool {
+    std.text.is_ascii_digit(c) || (c >= 65u8 && c <= 70u8) || (c >= 97u8 && c <= 102u8)
+}
+priv fn widget_avatar_uri_valid(s: str) -> bool {
+    // Conservative absolute HTTPS DNS-style authority subset. This is only
+    // inert display metadata validation, NOT host trust or network authority.
+    if !s.starts_with("https://") || s.len() <= 8 || s.len() > 4096 { return false }
+    let authority = true
+    let label = 0u64
+    let authority_len = 0u64
+    let last = 0u8
+    for i in 8..s.len() {
+        let c = s.byte(i)
+        if c <= 32u8 || c >= 127u8 || c == 92u8 { return false }
+        if authority {
+            if c == 47u8 || c == 63u8 || c == 35u8 {
+                if label == 0 || last == 45u8 { return false }
+                authority = false
+            } else {
+                authority_len = authority_len + 1
+                if authority_len > 253 { return false }
+                if c == 46u8 {
+                    if label == 0 || last == 45u8 { return false }
+                    label = 0
+                } else {
+                    if (!std.text.is_ascii_alnum(c) && c != 45u8) || (label == 0 && c == 45u8) { return false }
+                    label = label + 1
+                    if label > 63 { return false }
+                }
+                last = c
+            }
+        }
+        if c == 37u8 && (i + 2 >= s.len() || !widget_hex(s.byte(i+1)) || !widget_hex(s.byte(i+2))) { return false }
+    }
+    authority_len > 0 && label > 0 && last != 45u8
+}
+priv fn widget_member_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() || !role_required(n,"id","str",false) || !role_required(n,"username","str",false) ||
+       !role_required(n,"status","str",false) || !role_required(n,"avatar_url","str",false) { return false }
+    let discriminator = (n.get("discriminator") ?? return false).as_str() ?? return false
+    if discriminator != "0000" || !(n.get("avatar") ?? return false).is_null() { return false }
+    if !widget_avatar_uri_valid((n.get("avatar_url") ?? return false).as_str() ?? "") { return false }
+    if !user_field_valid(n,"channel_id","id",false,false) ||
+       !user_field_valid(n,"deaf","bool",false,false) ||
+       !user_field_valid(n,"mute","bool",false,false) ||
+       !user_field_valid(n,"self_deaf","bool",false,false) ||
+       !user_field_valid(n,"self_mute","bool",false,false) ||
+       !user_field_valid(n,"suppress","bool",false,false) { return false }
+    match n.get("activity") {
+        .Some { value: a } => a.is_object() && role_required(a,"name","str",false),
+        .None => true,
+    }
+}
+pub fn parse_guild_widget(body: str) -> Option<GuildWidget> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) || !role_required(n,"id","id",false) ||
+       !role_required(n,"name","str",false) || !role_required(n,"instant_invite","str",true) ||
+       !role_required(n,"presence_count","i32",false) { return .None }
+    if !widget_guild_name((n.get("name") ?? return .None).as_str() ?? "") ||
+       ((n.get("presence_count") ?? return .None).as_i64() ?? -1i64) < 0 { return .None }
+    let channels = n.get("channels") ?? return .None
+    let members = n.get("members") ?? return .None
+    if !channels.is_array() || !members.is_array() || members.len() > 100 { return .None }
+    for i in 0..channels.len() {
+        let channel = channels.at(i) ?? return .None
+        if !channel.is_object() || !role_required(channel,"id","id",false) ||
+           !role_required(channel,"name","str",false) || !role_required(channel,"position","i32",false) { return .None }
+        let id = (channel.get("id") ?? return .None).as_str() ?? return .None
+        for j in 0..i {
+            if (((channels.at(j) ?? return .None).get("id") ?? return .None).as_str() ?? "") == id { return .None }
+        }
+    }
+    for i in 0..members.len() {
+        if !widget_member_valid(members.at(i) ?? return .None) { return .None }
+    }
+    // A widget is a bounded display snapshot, not an identity directory.
+    // Never infer that its anonymized labels are unique, canonical or stable.
+    .Some(doc.decode<GuildWidget>()?)
+}
+pub fn Client.guild_widget(client: Client, guild: GuildSnowflake) -> GuildWidgetOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildWidgetOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let request = guild_widget_request(guild) ?? return GuildWidgetOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(request)
+    if r.status == 200 {
+        match parse_guild_widget(r.body)? {
+            .Some { value: response } => {
+                if response.id == guild.decimal {
+                    return GuildWidgetOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+                }
+            },
+            .None => {},
+        }
+        return GuildWidgetOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let e = classify_response(r)?
+    GuildWidgetOutcome { kind: e.kind.clone(), code: e.code, retry_after_ms: e.retry_after_ms, global: e.global, response: .None }
+}

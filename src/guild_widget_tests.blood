@@ -1,0 +1,58 @@
+namespace discord
+
+test "guild widget JSON route is distinct from widget settings" {
+    match guild_widget_request(GuildSnowflake { decimal: "18446744073709551615" }) {
+        .Some { value: x } => {
+            assert x.method == "GET"
+            assert x.path == "/api/v10/guilds/18446744073709551615/widget.json"
+        },
+        .None => { assert false },
+    }
+    assert guild_widget_request(GuildSnowflake { decimal: "04" }).is_none()
+    assert guild_widget_request(GuildSnowflake { decimal: "1/2" }).is_none()
+}
+test "widget has typed snapshot but anonymous display labels" {
+    match parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}")? {
+        .Some { value: x } => {
+            assert x.id == "42"
+            assert x.instant_invite.is_none()
+            assert x.channels.len() == 1
+            assert x.channels[0].position == 1
+            assert x.members.len() == 1
+            assert x.members[0].id == "fixture-local-label"
+            assert x.members[0].avatar.is_none()
+            assert x.members[0].activity.is_none()
+            assert x.presence_count == 1
+        },
+        .None => { assert false },
+    }
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"},{\"id\":\"fixture-local-label\",\"username\":\"another display row\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}")?.is_some()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"1234\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}")?.is_none()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":\"fixture\",\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}")?.is_none()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"http://widget.invalid/avatar\"}],\"presence_count\":1}")?.is_none()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\",\"activity\":{\"name\":\"fixture\"}}],\"presence_count\":1}")?.is_some()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\",\"activity\":null}],\"presence_count\":1}")?.is_none()
+}
+test "widget bounds names counts and channel identity" {
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Ä北\",\"instant_invite\":null,\"channels\":[],\"members\":[],\"presence_count\":0}")?.is_some()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Ä\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}")?.is_none()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":-1}")?.is_none()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":2147483648}")?.is_none()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1},{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}")?.is_none()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"instant_invite\":null,\"channels\":[{\"id\":\"01\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}")?.is_none()
+    assert parse_guild_widget("{\"id\":\"42\",\"name\":\"Fixture Guild\",\"channels\":[{\"id\":\"43\",\"name\":\"fixture channel\",\"position\":1}],\"members\":[{\"id\":\"fixture-local-label\",\"username\":\"synthetic\",\"discriminator\":\"0000\",\"avatar\":null,\"status\":\"online\",\"avatar_url\":\"https://widget.invalid/avatar/fixture\"}],\"presence_count\":1}")?.is_none()
+}
+test "widget facade checks returned guild not member authority" {
+    provide { MockGuildWidget } {
+        let c = Client.new()
+        assert c.guild_widget(GuildSnowflake { decimal: "42" })?.kind == "ok"
+        assert c.guild_widget(GuildSnowflake { decimal: "43" })?.kind == "malformed"
+        assert c.guild_widget(GuildSnowflake { decimal: "44" })?.kind == "malformed"
+        assert c.guild_widget(GuildSnowflake { decimal: "04" })?.kind == "invalid_id"
+        let err = c.guild_widget(GuildSnowflake { decimal: "45" })?
+        assert err.kind == "stop"
+        assert err.code == 50001
+        assert err.response.is_none()
+        assert Client { api_version: 99 }.guild_widget(GuildSnowflake { decimal: "42" })?.kind == "unsupported_version"
+    }
+}
