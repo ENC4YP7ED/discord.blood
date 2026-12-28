@@ -462,12 +462,13 @@
         "live_verified": false,
         "schema_complete": false,
         "success_body_fields_verified": 7,
-        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; nullable list and optional Boolean with_localizations; unique command IDs and requested application/present guild scope",
+        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; nullable list and optional Boolean with_localizations; unique command IDs and requested application/present guild scope; additive detailed typed option tree with eleven discriminators, fixed branch hierarchy, typed choices, presence, range and documented bounds; legacy core-only API unchanged",
         "limitations": [
           "synthetic metadata only; no actual command lookup, registration, execution, authentication or mutation",
-          "nonempty option trees explicitly refused; only optionless or empty option Type1 core modeled; no option/choice/interaction implementation",
-          "opaque permission decimal string; deprecated docs-only default_permission accepted, type required by pinned response despite docs default; complete naming/localization/operation-specific error and live contracts outstanding"
-        ]
+          "additive bounded option-tree detail projection; legacy core-only API refuses nonempty trees; complete name/localization, arbitrary precision, file filter and operation-specific error/header contracts remain open",
+          "opaque permission decimal string; no permission evaluation, autocomplete execution, file upload/download or actual authorization; docs/spec branch required, channel enum16 and core type/default_permission differences explicit; no live qualification"
+        ],
+        "option_discriminators_verified": 11
       },
       {
         "method": "GET",
@@ -477,12 +478,13 @@
         "live_verified": false,
         "schema_complete": false,
         "success_body_fields_verified": 7,
-        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; canonical requested and returned command ID, application and present guild scope",
+        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; canonical requested and returned command ID, application and present guild scope; additive detailed typed option tree with eleven discriminators, fixed branch hierarchy, typed choices, presence, range and documented bounds; legacy core-only API unchanged",
         "limitations": [
           "synthetic metadata only; no actual command lookup, registration, execution, authentication or mutation",
-          "nonempty option trees explicitly refused; only optionless or empty option Type1 core modeled; no option/choice/interaction implementation",
-          "opaque permission decimal string; deprecated docs-only default_permission accepted, type required by pinned response despite docs default; complete naming/localization/operation-specific error and live contracts outstanding"
-        ]
+          "additive bounded option-tree detail projection; legacy core-only API refuses nonempty trees; complete name/localization, arbitrary precision, file filter and operation-specific error/header contracts remain open",
+          "opaque permission decimal string; no permission evaluation, autocomplete execution, file upload/download or actual authorization; docs/spec branch required, channel enum16 and core type/default_permission differences explicit; no live qualification"
+        ],
+        "option_discriminators_verified": 11
       },
       {
         "method": "GET",
@@ -492,12 +494,13 @@
         "live_verified": false,
         "schema_complete": false,
         "success_body_fields_verified": 7,
-        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; nullable list and optional Boolean with_localizations; unique command IDs and requested application/present guild scope",
+        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; nullable list and optional Boolean with_localizations; unique command IDs and requested application/present guild scope; additive detailed typed option tree with eleven discriminators, fixed branch hierarchy, typed choices, presence, range and documented bounds; legacy core-only API unchanged",
         "limitations": [
           "synthetic metadata only; no actual command lookup, registration, execution, authentication or mutation",
-          "nonempty option trees explicitly refused; only optionless or empty option Type1 core modeled; no option/choice/interaction implementation",
-          "opaque permission decimal string; deprecated docs-only default_permission accepted, type required by pinned response despite docs default; complete naming/localization/operation-specific error and live contracts outstanding"
-        ]
+          "additive bounded option-tree detail projection; legacy core-only API refuses nonempty trees; complete name/localization, arbitrary precision, file filter and operation-specific error/header contracts remain open",
+          "opaque permission decimal string; no permission evaluation, autocomplete execution, file upload/download or actual authorization; docs/spec branch required, channel enum16 and core type/default_permission differences explicit; no live qualification"
+        ],
+        "option_discriminators_verified": 11
       },
       {
         "method": "GET",
@@ -507,12 +510,13 @@
         "live_verified": false,
         "schema_complete": false,
         "success_body_fields_verified": 7,
-        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; canonical requested and returned command ID, application and present guild scope",
+        "success_body_contract": "Seven required ApplicationCommandResponse core fields; typed optional localized metadata, presence flags, command/context/install/handler enums; canonical requested and returned command ID, application and present guild scope; additive detailed typed option tree with eleven discriminators, fixed branch hierarchy, typed choices, presence, range and documented bounds; legacy core-only API unchanged",
         "limitations": [
           "synthetic metadata only; no actual command lookup, registration, execution, authentication or mutation",
-          "nonempty option trees explicitly refused; only optionless or empty option Type1 core modeled; no option/choice/interaction implementation",
-          "opaque permission decimal string; deprecated docs-only default_permission accepted, type required by pinned response despite docs default; complete naming/localization/operation-specific error and live contracts outstanding"
-        ]
+          "additive bounded option-tree detail projection; legacy core-only API refuses nonempty trees; complete name/localization, arbitrary precision, file filter and operation-specific error/header contracts remain open",
+          "opaque permission decimal string; no permission evaluation, autocomplete execution, file upload/download or actual authorization; docs/spec branch required, channel enum16 and core type/default_permission differences explicit; no live qualification"
+        ],
+        "option_discriminators_verified": 11
       }
     ],
     "route_only_routes": 1,
@@ -546,7 +550,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.12.0",
+  "sdk_version": "0.13.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,

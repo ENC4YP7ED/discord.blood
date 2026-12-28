@@ -1,0 +1,39 @@
+{
+  "canonical_regeneration_byte_exact": true,
+  "docs_pin": "391bea74b9b5850901ccc1c61443f7adf31ce5d1",
+  "new_docs_observation": {
+    "application_commands": {
+      "blob": "f0613c23cc591dd5ba77d5c18f8ac61b8dad9068",
+      "docs_spec_drift": "Branch required fields listed in pinned response but docs limit required to leaves; implemented documented refusal. Other variant restrictions and choice hierarchy validated.",
+      "path": "developers/interactions/application-commands.mdx"
+    },
+    "channels": {
+      "blob": "2dc9e98cb034e5648f62a24987699d1ee5df1455",
+      "docs_spec_drift": "GUILD_MEDIA 16 documented but absent from pinned ChannelTypes; accepts as inert numeric metadata only",
+      "path": "developers/resources/channel.mdx"
+    },
+    "file_types": {
+      "blob": "84b08176e55d63e634dbcd8c005d3876f91c1e01",
+      "bound": "up to ten filters, group labels and conservative ASCII extensions, case-insensitive uniqueness; no file content or media activity",
+      "path": "developers/reference.mdx"
+    }
+  },
+  "operations": 250,
+  "paths": 157,
+  "retained_prior_drifts": [
+    "Pinned GuildFeatures enum narrower than official docs",
+    "Pinned Onboarding description/emoji optionality differs from official docs",
+    "Pinned ApplicationCommand response type/default_permission differs from object docs"
+  ],
+  "schemas": 552,
+  "source_pin_verified": "Full pinned official file re-fetched as base64 from repository connector, decoded and SHA256-verified; canonical ledger independently rebuilt",
+  "spec_blob": "3f9d21be45ecb2cd913d2feb15717851c7d8097a",
+  "spec_commit": "860a27080be053cf05dc1a7f810eec5e0631ef43",
+  "spec_sha256": "151e5dccfa5e3d111fe869c8f13859f17366c40513e7322106357cf38765ead3",
+  "standard_spec_bytes": 1220386,
+  "states": {
+    "mock_candidate": 31,
+    "not_implemented": 218,
+    "route_constructed": 1
+  }
+}

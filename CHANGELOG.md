@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.13.0 — 2026-12-28
+
+- Additive detailed Application Command metadata methods extend the same four existing global/guild list/get routes, representing all eleven option discriminators in bounded, typed root/branch/leaf hierarchy. Legacy optionless core-only API preserves its previous output and deliberate nonempty-option refusal.
+- Typed string/integer/double choice values, variant-specific optional fields, localization presence, count/length bounds, integer and represented double ranges, ordered required options, unique sibling/channel/file metadata, autocomplete/choices exclusion and returned scope consistency are verified. Explicit docs-vs-spec distinctions for branch required fields and channel type16 metadata.
+- Separate externally compiled Blood consumer verifies the full synthetic option-tree matrix with independent oracle; all previous native/VM tests and prior fixture suites retained. No actual command registration, execution, permission evaluation, autocomplete execution or file transfer.
+- REST count unchanged: thirty-one partial/mock routes, one route-only, 218 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.12.0 — 2026-12-28
 
 - Added four documented read-only global/guild Application Command core list/get routes, typed canonical IDs and optional Boolean with_localizations on lists. Required success fields, optional localized metadata, nullable maps and contexts, documented command/context/install/handler enums and opaque permission bitfields are validated.

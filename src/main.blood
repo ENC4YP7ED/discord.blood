@@ -3,7 +3,47 @@ namespace discord
 pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     provide { std.sys.Host } {
         let args = std.os.args()
-        if args.len() == 1 && args[0] == "app-command-core-response" {
+        if args.len() == 1 && args[0] == "app-command-options-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_application_command_options(input)?)}\n")?
+        } else if args.len() == 1 && args[0] == "app-command-details-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_application_command_details(input)?)}\n")?
+        } else if args.len() == 2 && args[0] == "app-command-details-list-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_application_command_details_list(input,ApplicationSnowflake { decimal: args[1].clone() },.None)?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 3 && args[0] == "guild-command-details-list-response" {
+            let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            let response = parse_application_command_details_list(input,ApplicationSnowflake { decimal: args[1].clone() },.Some(GuildSnowflake { decimal: args[2].clone() }))?
+            std.sys.Stdio.write_out("${std.json.encode(response)}\n")?
+        } else if args.len() == 3 && args[0] == "app-command-details-demo" {
+            let a = ApplicationSnowflake { decimal: args[1].clone() }
+            let c = ApplicationCommandSnowflake.parse(args[2]) ?? ApplicationCommandSnowflake { decimal: "" }
+            provide { MockApplicationCommandDetails } {
+                std.sys.Stdio.write_out("${std.json.encode(Client.new().application_command_details(a,c)?)}\n")?
+            }
+        } else if args.len() == 4 && args[0] == "guild-command-details-demo" {
+            let a = ApplicationSnowflake { decimal: args[1].clone() }
+            let g = GuildSnowflake { decimal: args[2].clone() }
+            let c = ApplicationCommandSnowflake.parse(args[3]) ?? ApplicationCommandSnowflake { decimal: "" }
+            provide { MockApplicationCommandDetails } {
+                std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_application_command_details(a,g,c)?)}\n")?
+            }
+        } else if args.len() == 3 && args[0] == "app-command-details-list-demo" {
+            let a = ApplicationSnowflake { decimal: args[1].clone() }
+            let localized: Option<bool> = if args[2] == "true" { .Some(true) } else if args[2] == "false" { .Some(false) } else { .None }
+            provide { MockApplicationCommandDetails } {
+                std.sys.Stdio.write_out("${std.json.encode(Client.new().application_command_details_list(a,localized)?)}\n")?
+            }
+        } else if args.len() == 4 && args[0] == "guild-command-details-list-demo" {
+            let a = ApplicationSnowflake { decimal: args[1].clone() }
+            let g = GuildSnowflake { decimal: args[2].clone() }
+            let localized: Option<bool> = if args[3] == "true" { .Some(true) } else if args[3] == "false" { .Some(false) } else { .None }
+            provide { MockApplicationCommandDetails } {
+                std.sys.Stdio.write_out("${std.json.encode(Client.new().guild_application_command_details_list(a,g,localized)?)}\n")?
+            }
+        } else if args.len() == 1 && args[0] == "app-command-core-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_application_command_core(input)?)}\n")?
         } else if args.len() == 2 && args[0] == "app-command-cores-response" {
