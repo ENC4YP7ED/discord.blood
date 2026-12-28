@@ -522,7 +522,7 @@
       "method": "GET",
       "path": "/guilds/templates/{code}",
       "operation_id": "get_guild_template",
-      "state": "not_implemented",
+      "state": "mock_candidate",
       "live_tested": false
     },
     {

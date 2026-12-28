@@ -2,6 +2,13 @@
 
 All published versions are experimental pre-releases. Coverage claims reflect documented, tested behavior, not the number of generated endpoints.
 
+## v0.18.0 — 2026-12-28
+
+- Add public single Guild Template core GET by bounded opaque code, exact case-sensitive returned-code check, nullable metadata, use count and original/normalized creation/update timestamps. Limited source-snapshot projection includes display name, description, locale and optional nullable icon hash with presence.
+- Distinguish public single-template read from permission-gated guild template list. Snapshot icon_hash appears in official example but not preview schema. No creator/account identity, role/channel snapshots, placeholder ID interpretation, permission behavior, actual lookup, clone/import/sync or mutation.
+- Separate externally compiled Blood consumer verifies the exact synthetic requests, typed timestamps/display and snapshot response, malformed, code and range/shape failures and error outcomes. All prior fixture lanes are retained.
+- Thirty-seven partial/mock REST routes, one route-only, 212 unimplemented; zero fully schema-complete or fresh-live at the source seal. See VERIFICATION.txt and the version-specific external observation.
+
 ## v0.17.0 — 2026-12-28
 
 - Add ordinary read-only Guild HTTP core GET, typed optional Boolean with_counts query, canonical returned guild identity and 20 display/capacity fields with five nullable presence indicators. When counts are requested, both numeric response counts must exist.

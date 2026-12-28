@@ -31,7 +31,7 @@
     "note": "Official docs supersede the OpenAPI preview if they disagree."
   },
   "rest": {
-    "basic_mock_routes": 36,
+    "basic_mock_routes": 37,
     "fully_schema_verified_routes": 0,
     "live_verified_routes": 0,
     "records": [
@@ -598,10 +598,25 @@
         ],
         "success_body_fields_verified": 20,
         "success_body_contract": "Eleven required and nine optional typed scalar/list fields; five nullable presence indicators; optional with_counts Boolean requires both numeric count results when true; canonical guild identity, bounds, 34 locale names and 34 known feature union, unknown feature names opaque"
+      },
+      {
+        "method": "GET",
+        "path": "/guilds/templates/{code}",
+        "operation_id": "get_guild_template",
+        "status": "partial_mock_verified",
+        "live_verified": false,
+        "schema_complete": false,
+        "limitations": [
+          "Public single-template metadata only, not the permission-gated guild template-list operation",
+          "Creator/account identity, full snapshot roles/channels/placeholder IDs and permission settings not exposed or evaluated",
+          "No actual template or source-guild lookup, authentication, permissions, clone/import/sync, mutation, session or full operation schema"
+        ],
+        "success_body_fields_verified": 12,
+        "success_body_contract": "Eight required outer fields and four snapshot display leaf fields; bounded path-safe code and case-sensitive response match; nonnegative use count, required nullable is_dirty/description, canonical source guild identity, original and normalized UTC timestamp order; optional icon_hash presence"
       }
     ],
     "route_only_routes": 1,
-    "not_implemented_routes": 213
+    "not_implemented_routes": 212
   },
   "non_rest": {
     "gateway_opcodes_and_events": {
@@ -631,7 +646,7 @@
       "live_verified": 0
     }
   },
-  "sdk_version": "0.17.0",
+  "sdk_version": "0.18.0",
   "non_rest_inventory": {
     "manifest": "coverage/protocol-v10.json",
     "categories": 25,
