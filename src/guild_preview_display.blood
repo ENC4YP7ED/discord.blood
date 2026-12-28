@@ -1,0 +1,118 @@
+namespace discord
+
+// Additive passive display projection. Feature categories identify provenance,
+// not permission, availability, access, account or action semantics.
+@derive(std.Json)
+pub struct GuildPreviewDisplay {
+    pub id: str
+    pub name: str
+    pub icon: Option<str>
+    pub description: Option<str>
+    pub home_header: Option<str>
+    pub splash: Option<str>
+    pub discovery_splash: Option<str>
+    pub features: Vec<str>
+    pub approximate_member_count: i64
+    pub approximate_presence_count: i64
+}
+@derive(std.Json)
+pub struct GuildPreviewDisplayResponse {
+    pub display: GuildPreviewDisplay
+    pub home_header_present: bool
+    pub common_features: Vec<str>
+    pub docs_only_features: Vec<str>
+    pub spec_only_features: Vec<str>
+    pub unrecognized_features: Vec<str>
+}
+@derive(std.Json)
+pub struct GuildPreviewDisplayOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildPreviewDisplayResponse>
+}
+
+// The pinned published preview schema enumerates 29 feature labels. Its
+// companion docs list 33, including five absent from that schema. One label
+// (OFFICIAL_GAME_GUILD) appears only in the pinned schema.
+priv fn preview_display_docs_only(label:str) -> bool {
+    label == "ENHANCED_ROLE_COLORS" || label == "GUILD_TAGS" ||
+    label == "GUESTS_ENABLED" || label == "MORE_SOUNDBOARD" || label == "SOUNDBOARD"
+}
+priv fn preview_display_object_array(n:std.json.DocNode, key:str) -> bool {
+    let arr = n.get(key) ?? return false
+    if !arr.is_array() { return false }
+    for i in 0..arr.len() {
+        if !(arr.at(i) ?? return false).is_object() { return false }
+    }
+    true
+}
+pub fn parse_guild_preview_display(body:str) -> Option<GuildPreviewDisplayResponse> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc=std.json.Doc.parse_with(body,std.json.ParseOptions { max_depth:16,surrogates:.Reject })?
+    let n=doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) ||
+       !role_required(n,"id","id",false) || !role_required(n,"name","str",false) ||
+       !role_required(n,"icon","str",true) || !role_required(n,"description","str",true) ||
+       !role_required(n,"splash","str",true) || !role_required(n,"discovery_splash","str",true) ||
+       !user_field_valid(n,"home_header","str",false,true) ||
+       !preview_display_object_array(n,"emojis") || !preview_display_object_array(n,"stickers") { return .None }
+    if !guild_core_name_valid((n.get("name") ?? return .None).as_str() ?? return .None) { return .None }
+    let members=(n.get("approximate_member_count") ?? return .None).as_i64() ?? return .None
+    let present=(n.get("approximate_presence_count") ?? return .None).as_i64() ?? return .None
+    if members < 0 || members > 2147483647 || present < 0 || present > 2147483647 { return .None }
+
+    let features=n.get("features") ?? return .None
+    if !features.is_array() { return .None }
+    let common=Vec.new<str>()
+    let docs=Vec.new<str>()
+    let spec=Vec.new<str>()
+    let unknown=Vec.new<str>()
+    for i in 0..features.len() {
+        let label=(features.at(i) ?? return .None).as_str() ?? return .None
+        if !guild_core_feature_name(label) { return .None }
+        for j in 0..i {
+            if ((features.at(j) ?? return .None).as_str() ?? return .None) == label { return .None }
+        }
+        if preview_display_docs_only(label) {
+            docs.push(label.clone())
+        } else if label == "OFFICIAL_GAME_GUILD" {
+            spec.push(label.clone())
+        } else if preview_feature_valid(label) {
+            common.push(label.clone())
+        } else {
+            unknown.push(label.clone())
+        }
+    }
+    // Required emoji/sticker arrays receive container/object-shape checks
+    // only. No nested content, identity, permission or count is projected.
+    .Some(GuildPreviewDisplayResponse {
+        display:doc.decode<GuildPreviewDisplay>()?,
+        home_header_present:n.get("home_header").is_some(),
+        common_features:move common,
+        docs_only_features:move docs,
+        spec_only_features:move spec,
+        unrecognized_features:move unknown,
+    })
+}
+pub fn Client.guild_preview_display(client:Client,guild:GuildSnowflake) -> GuildPreviewDisplayOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildPreviewDisplayOutcome { kind:"unsupported_version",code:client.api_version,retry_after_ms:0,global:false,response:.None }
+    }
+    let request=guild_preview_request(guild) ?? return GuildPreviewDisplayOutcome { kind:"invalid_id",code:0,retry_after_ms:0,global:false,response:.None }
+    let result=RestTransport.exchange(request)
+    if result.status == 200 {
+        match parse_guild_preview_display(result.body)? {
+            .Some { value:response } => {
+                if response.display.id == guild.decimal {
+                    return GuildPreviewDisplayOutcome { kind:"ok",code:0,retry_after_ms:0,global:false,response:.Some(move response) }
+                }
+            },
+            .None => {},
+        }
+        return GuildPreviewDisplayOutcome { kind:"malformed",code:0,retry_after_ms:0,global:false,response:.None }
+    }
+    let e=classify_response(result)?
+    GuildPreviewDisplayOutcome { kind:e.kind.clone(),code:e.code,retry_after_ms:e.retry_after_ms,global:e.global,response:.None }
+}

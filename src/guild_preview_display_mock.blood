@@ -1,0 +1,10 @@
+namespace discord
+
+pub layer MockGuildPreviewDisplay: RestTransport {
+    fn exchange(req:RestRequest) -> RestResponse {
+        if req.method == "GET" && (req.path == "/api/v10/guilds/42/preview" || req.path == "/api/v10/guilds/43/preview") {
+            return RestResponse { status:200,retry_after_ms:0,body:"{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"ANIMATED_ICON\",\"GUILD_TAGS\",\"OFFICIAL_GAME_GUILD\",\"FUTURE_DISPLAY_LABEL\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[]}" }
+        }
+        RestResponse { status:403,retry_after_ms:0,body:"{\"code\":50001,\"message\":\"Synthetic unavailable preview\"}" }
+    }
+}

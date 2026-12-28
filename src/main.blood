@@ -6,6 +6,14 @@ pub fn main() fails { std.sys.IoError, std.Malformed, std.json.Bad } {
         if args.len() == 1 && args[0] == "scheduled-event-recurrence-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_scheduled_event_recurrence(input)?)}\n")?
+        } else if args.len() == 1 && args[0] == "guild-preview-display-response" {
+            let input=std.sys.Stdio.read_all_bytes(65536)?.to_str()?
+            std.sys.Stdio.write_out("${std.json.encode(parse_guild_preview_display(input)?)}\n")?
+        } else if args.len() == 2 && args[0] == "guild-preview-display-demo" {
+            provide { MockGuildPreviewDisplay } {
+                let found=Client.new().guild_preview_display(GuildSnowflake { decimal:args[1].clone() })?
+                std.sys.Stdio.write_out("${std.json.encode(found)}\n")?
+            }
         } else if args.len() == 1 && args[0] == "scheduled-event-exception-response" {
             let input = std.sys.Stdio.read_all_bytes(65536)?.to_str()?
             std.sys.Stdio.write_out("${std.json.encode(parse_scheduled_event_exception(input)?)}\n")?

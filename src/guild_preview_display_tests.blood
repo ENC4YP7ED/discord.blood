@@ -1,0 +1,38 @@
+namespace discord
+
+test "guild preview display pinned source distinctions and omitted header" {
+    let d=parse_guild_preview_display("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"ANIMATED_ICON\",\"GUILD_TAGS\",\"OFFICIAL_GAME_GUILD\",\"FUTURE_DISPLAY_LABEL\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[]}")? ?? return assert false
+    assert d.display.id == "42"
+    assert d.display.features.len() == 4
+    assert d.common_features.len() == 1
+    assert d.common_features[0] == "ANIMATED_ICON"
+    assert d.docs_only_features[0] == "GUILD_TAGS"
+    assert d.spec_only_features[0] == "OFFICIAL_GAME_GUILD"
+    assert d.unrecognized_features[0] == "FUTURE_DISPLAY_LABEL"
+    assert !d.home_header_present
+    assert d.display.home_header.is_none()
+    assert parse_guild_preview("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"ANIMATED_ICON\",\"GUILD_TAGS\",\"OFFICIAL_GAME_GUILD\",\"FUTURE_DISPLAY_LABEL\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[]}")?.is_none()
+}
+test "guild preview display required nullable and bounded fields" {
+    let d=parse_guild_preview_display("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"ANIMATED_ICON\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[],\"home_header\":null}")? ?? return assert false
+    assert d.home_header_present
+    assert d.display.home_header.is_none()
+    assert parse_guild_preview("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"ANIMATED_ICON\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[],\"home_header\":null}")?.is_some()
+    assert parse_guild_preview_display("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"GUILD_TAGS\",\"GUILD_TAGS\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[],\"home_header\":null}")?.is_none()
+    assert parse_guild_preview_display("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"ANIMATED_ICON\"],\"approximate_member_count\":-1,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[],\"home_header\":null}")?.is_none()
+    assert parse_guild_preview_display("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"ANIMATED_ICON\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[false],\"stickers\":[],\"home_header\":null}")?.is_none()
+    assert parse_guild_preview_display("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"ANIMATED_ICON\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[],\"home_header\":12}")?.is_none()
+    assert parse_guild_preview_display("{\"id\":\"42\",\"name\":\"Synthetic preview\",\"icon\":null,\"description\":null,\"splash\":null,\"discovery_splash\":null,\"features\":[\"bad label\"],\"approximate_member_count\":10,\"approximate_presence_count\":2,\"emojis\":[],\"stickers\":[],\"home_header\":null}")?.is_none()
+}
+test "guild preview display same synthetic GET and identity guard" {
+    provide { MockGuildPreviewDisplay } {
+        let c=Client.new()
+        let result=c.guild_preview_display(GuildSnowflake { decimal:"42" })?
+        assert result.kind == "ok"
+        let data=result.response ?? return assert false
+        assert data.display.approximate_member_count == 10
+        assert c.guild_preview_display(GuildSnowflake { decimal:"43" })?.kind == "malformed"
+        assert c.guild_preview_display(GuildSnowflake { decimal:"99" })?.kind == "stop"
+        assert c.guild_preview_display(GuildSnowflake { decimal:"042" })?.kind == "invalid_id"
+    }
+}

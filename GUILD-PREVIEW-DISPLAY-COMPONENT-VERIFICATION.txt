@@ -1,0 +1,13 @@
+Guild Preview display component checkpoint — 2026-12-28 UTC
+Base v0.21.0 public 10728094544b015dc8566d895b9025de1d1c8eaa
+Exact base source SHA256 09d8213a6f3b8c6e89ed5cc2b14fcacfcca0dfe7d3973a103e2dfc6b3924b1de
+Pinned Blood 0.0.23 / Debian Clang 19.1.7; check OK; 0 lint findings;
+107/107 VM and 107/107 native. Separately built external consumer.
+Guild Preview display decoder 53/53 exact, 98/98 invalid; independent facade
+51/51 exact, 99/99 malformed; source labels common 28/28, docs-only 5/5,
+spec-only 1/1; legacy 31/31 exact, 7/7 preserved strict rejects;
+nested unprojected parity 1/1, error/version/id 4/4, unchanged route 1/1,
+raw 8/8, demos 3/3.
+No new route, no actual API access, no live submission/attempt. Original
+Guild Preview legacy source remains byte-identical to base. Component tested
+before integrated release metadata; final source-archive clean replay separate.
