@@ -1,0 +1,4 @@
+Workspace {
+    members: ["discord", "guild_onboarding"]
+    toolchain: "0.0.23"
+}

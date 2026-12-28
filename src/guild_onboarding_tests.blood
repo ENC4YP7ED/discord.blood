@@ -1,0 +1,27 @@
+namespace discord
+
+test "guild onboarding read route and synthetic identity guard" {
+    assert guild_onboarding_request(GuildSnowflake { decimal: "42/3" }).is_none()
+    provide { MockGuildOnboarding } {
+        let single = Client.new().guild_onboarding(GuildSnowflake { decimal: "42" })?
+        assert single.kind == "ok"
+        match single.response {
+            .Some { value: r } => { assert r.guild_id == "42"
+                assert r.prompts.len() == 0
+                assert !r.enabled },
+            .None => { assert false },
+        }
+        let mismatch = Client.new().guild_onboarding(GuildSnowflake { decimal: "43" })?
+        assert mismatch.kind == "malformed"
+        let denied = Client.new().guild_onboarding(GuildSnowflake { decimal: "45" })?
+        assert denied.kind == "stop"
+        let invalid = Client.new().guild_onboarding(GuildSnowflake { decimal: "42/3" })?
+        assert invalid.kind == "invalid_id"
+    }
+}
+test "onboarding required fields enum and unique id lists" {
+    assert parse_guild_onboarding("{}")?.is_none()
+    assert parse_guild_onboarding("{\"guild_id\":\"42\",\"prompts\":[],\"default_channel_ids\":[\"44\",\"44\"],\"enabled\":false,\"mode\":0}")?.is_none()
+    assert parse_guild_onboarding("{\"guild_id\":\"42\",\"prompts\":[],\"default_channel_ids\":[],\"enabled\":false,\"mode\":2}")?.is_none()
+    assert parse_guild_onboarding("{\"guild_id\":\"42\",\"prompts\":[{\"id\":\"43\",\"title\":\"fixture\",\"options\":[{\"id\":\"44\",\"title\":\"fixture\",\"description\":null,\"role_ids\":[],\"channel_ids\":[]}],\"single_select\":false,\"required\":true,\"in_onboarding\":true,\"type\":0}],\"default_channel_ids\":[],\"enabled\":false,\"mode\":1}")?.is_some()
+}

@@ -1,0 +1,10 @@
+namespace discord
+
+pub layer MockGuildOnboarding: RestTransport {
+    fn exchange(request: RestRequest) -> RestResponse {
+        if request.method == "GET" && (request.path == "/api/v10/guilds/42/onboarding" || request.path == "/api/v10/guilds/43/onboarding") {
+            return RestResponse { status: 200, retry_after_ms: 0, body: "{\"guild_id\":\"42\",\"prompts\":[],\"default_channel_ids\":[],\"enabled\":false,\"mode\":0}" }
+        }
+        RestResponse { status: 403, retry_after_ms: 0, body: "{\"code\":50001,\"message\":\"Synthetic missing access\"}" }
+    }
+}

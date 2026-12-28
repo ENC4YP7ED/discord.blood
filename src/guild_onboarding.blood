@@ -1,0 +1,162 @@
+namespace discord
+
+@derive(std.Json)
+pub struct OnboardingSettingsEmoji {
+    pub id: Option<str>
+    pub name: Option<str>
+    pub animated: Option<bool>
+}
+@derive(std.Json)
+pub struct OnboardingPromptOption {
+    pub id: str
+    pub title: str
+    pub description: Option<str>
+    pub emoji: Option<OnboardingSettingsEmoji>
+    pub emoji_id: Option<str>
+    pub emoji_name: Option<str>
+    pub emoji_animated: Option<bool>
+    pub role_ids: Vec<str>
+    pub channel_ids: Vec<str>
+}
+@derive(std.Json)
+pub struct OnboardingPrompt {
+    pub id: str
+    pub title: str
+    pub options: Vec<OnboardingPromptOption>
+    pub single_select: bool
+    pub required: bool
+    pub in_onboarding: bool
+    pub type: u64
+}
+@derive(std.Json)
+pub struct GuildOnboarding {
+    pub guild_id: str
+    pub prompts: Vec<OnboardingPrompt>
+    pub default_channel_ids: Vec<str>
+    pub enabled: bool
+    pub mode: u64
+}
+@derive(std.Json)
+pub struct GuildOnboardingOutcome {
+    pub kind: str
+    pub code: u64
+    pub retry_after_ms: u64
+    pub global: bool
+    pub response: Option<GuildOnboarding>
+}
+
+pub fn guild_onboarding_request(guild: GuildSnowflake) -> Option<RestRequest> {
+    if !valid_user_snowflake(guild.decimal) { return .None }
+    .Some(RestRequest { method: "GET", path: "/api/v10/guilds/${guild.decimal}/onboarding" })
+}
+priv fn onboarding_ids_valid(n: std.json.DocNode) -> bool {
+    if !n.is_array() { return false }
+    for i in 0..n.len() {
+        let id = (n.at(i) ?? return false).as_str() ?? return false
+        if !valid_user_snowflake(id) { return false }
+        for j in 0..i {
+            if ((n.at(j) ?? return false).as_str() ?? return false) == id { return false }
+        }
+    }
+    true
+}
+priv fn onboarding_optional(n: std.json.DocNode, key: str, kind: str) -> bool {
+    match n.get(key) {
+        .None => true,
+        .Some { value: v } => {
+            if kind == "id" { return v.is_str() && valid_user_snowflake(v.as_str() ?? "") }
+            if kind == "str" { return v.is_str() }
+            v.is_bool()
+        },
+    }
+}
+priv fn onboarding_emoji_valid(n: std.json.DocNode) -> bool {
+    match n.get("emoji") {
+        .None => true,
+        .Some { value: v } => v.is_object() &&
+            role_required(v,"id","id",true) && role_required(v,"name","str",true) &&
+            onboarding_optional(v,"animated","bool"),
+    }
+}
+priv fn onboarding_option_valid(n: std.json.DocNode) -> bool {
+    n.is_object() &&
+        role_required(n,"id","id",false) &&
+        role_required(n,"title","str",false) &&
+        role_required(n,"description","str",true) &&
+        onboarding_emoji_valid(n) &&
+        onboarding_optional(n,"emoji_id","id") &&
+        onboarding_optional(n,"emoji_name","str") &&
+        onboarding_optional(n,"emoji_animated","bool") &&
+        onboarding_ids_valid(n.get("role_ids") ?? return false) &&
+        onboarding_ids_valid(n.get("channel_ids") ?? return false)
+}
+priv fn onboarding_enum_valid(n: std.json.DocNode,key: str) -> bool {
+    let v = (n.get(key) ?? return false).as_u64() ?? return false
+    v <= 1
+}
+priv fn onboarding_prompt_valid(n: std.json.DocNode) -> bool {
+    if !n.is_object() || !role_required(n,"id","id",false) || !role_required(n,"title","str",false) ||
+       !role_required(n,"single_select","bool",false) || !role_required(n,"required","bool",false) ||
+       !role_required(n,"in_onboarding","bool",false) || !onboarding_enum_valid(n,"type") { return false }
+    let opts = n.get("options") ?? return false
+    if !opts.is_array() { return false }
+    for i in 0..opts.len() {
+        let option = opts.at(i) ?? return false
+        if !onboarding_option_valid(option) { return false }
+        let id = (option.get("id") ?? return false).as_str() ?? return false
+        if !preview_id_unique(opts,i,id) { return false }
+    }
+    true
+}
+pub fn parse_guild_onboarding(body: str) -> Option<GuildOnboarding> fails { std.json.Bad } {
+    if body.len() > 65536 { return .None }
+    let doc = std.json.Doc.parse_with(body, std.json.ParseOptions { max_depth: 16, surrogates: .Reject })?
+    let n = doc.root()
+    if !n.is_object() || !unique_contract_json(n,0) || !role_required(n,"guild_id","id",false) ||
+       !role_required(n,"enabled","bool",false) || !onboarding_enum_valid(n,"mode") ||
+       !onboarding_ids_valid(n.get("default_channel_ids") ?? return .None) { return .None }
+    let prompts = n.get("prompts") ?? return .None
+    if !prompts.is_array() { return .None }
+    for i in 0..prompts.len() {
+        let prompt = prompts.at(i) ?? return .None
+        if !onboarding_prompt_valid(prompt) { return .None }
+        let id = (prompt.get("id") ?? return .None).as_str() ?? return .None
+        if !preview_id_unique(prompts,i,id) { return .None }
+        let opts = prompt.get("options") ?? return .None
+        for k in 0..opts.len() {
+            let option = opts.at(k) ?? return .None
+            let oid = (option.get("id") ?? return .None).as_str() ?? return .None
+            for j in 0..i {
+                let prior = prompts.at(j) ?? return .None
+                let prior_opts = prior.get("options") ?? return .None
+                for l in 0..prior_opts.len() {
+                    let p = prior_opts.at(l) ?? return .None
+                    let other = (p.get("id") ?? return .None).as_str() ?? return .None
+                    if oid == other { return .None }
+                }
+            }
+        }
+    }
+    .Some(doc.decode<GuildOnboarding>()?)
+}
+
+pub fn Client.guild_onboarding(client: Client, guild: GuildSnowflake) -> GuildOnboardingOutcome needs { RestTransport } fails { std.json.Bad } {
+    if client.api_version != API_VERSION {
+        return GuildOnboardingOutcome { kind: "unsupported_version", code: client.api_version, retry_after_ms: 0, global: false, response: .None }
+    }
+    let req = guild_onboarding_request(guild) ?? return GuildOnboardingOutcome { kind: "invalid_id", code: 0, retry_after_ms: 0, global: false, response: .None }
+    let r = RestTransport.exchange(req)
+    if r.status == 200 {
+        match parse_guild_onboarding(r.body)? {
+            .Some { value: response } => {
+                if response.guild_id == guild.decimal {
+                    return GuildOnboardingOutcome { kind: "ok", code: 0, retry_after_ms: 0, global: false, response: .Some(move response) }
+                }
+            },
+            .None => {},
+        }
+        return GuildOnboardingOutcome { kind: "malformed", code: 0, retry_after_ms: 0, global: false, response: .None }
+    }
+    let status = classify_response(r)?
+    GuildOnboardingOutcome { kind: status.kind.clone(), code: status.code, retry_after_ms: status.retry_after_ms, global: status.global, response: .None }
+}
