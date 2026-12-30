@@ -18,7 +18,7 @@ Both mature SDK families expose a public client entry point, distinct REST/HTTP 
 - `src/models.blood`, `src/builders.blood`: shared constants and message/command construction.
 - `src/interactions.blood`: basic interaction header boundary (not signature auth).
 - `src/mock_transport.blood`: pure fixture provider plus facade tests. No network capability.
-- `src/main.blood`: executable examples and backwards-compatible fixture CLI.
+- `demo/main.blood`: executable examples and backwards-compatible fixture CLI.
 - Individual `*_tests.blood`: responsibility-specific native/VM tests.
 - `test_loopback.py`: independent actual localhost HTTP fixture adapter and JSON oracle.
 

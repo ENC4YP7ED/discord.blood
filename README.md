@@ -48,7 +48,12 @@ The [pinned REST ledger](coverage/rest-v10.json) contains 250 operations on 157 
 
 ## Reproduce
 
-Use the pinned Blood 0.0.23 compiler, Clang (verified with 19.1.7), Python 3 and the OpenSSL command-line tool. In a disposable checkout, with `BLOOD` and `BLOOD_CC` pointing to the appropriate executables:
+To import the library, use the package under `src/`. Only the standalone demo
+grants host access. Build it with `sh build-demo.sh` or run `sh verify.sh` to
+check both the reusable package and the command-line program. Each example
+workspace selects the same toolchain as the library.
+
+This checkout and all example workspaces use the [Blood 0.0.28 compiler](https://github.com/anomalyco/blood/releases/tag/v0.0.28). Earlier verification receipts describe their original releases. Use Clang/LLVM 21, Python 3 and the OpenSSL command-line tool. In a disposable checkout, with `BLOOD` and `BLOOD_CC` pointing to the appropriate executables:
 
 ```sh
 ./verify_release.sh                   # local tests, no network fetch

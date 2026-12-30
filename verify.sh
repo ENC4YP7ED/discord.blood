@@ -7,7 +7,7 @@ BLOOD="${BLOOD:-blood}"
 "$BLOOD" lint
 "$BLOOD" test --engine vm
 "$BLOOD" test --engine native
-"$BLOOD" build --release -o discord-blood
+BLOOD="$BLOOD" sh ./build-demo.sh
 python3 test_loopback.py
 ./discord-blood client-demo
 python3 - <<'PY'
