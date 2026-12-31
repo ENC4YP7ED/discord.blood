@@ -4,7 +4,7 @@ Pinned [standard v10 OpenAPI](https://github.com/discord/discord-api-spec/blob/8
 
 ## Replay
 
-The typed diagnostics are integrated: `guild-emoji-request`, `guild-emoji-response`, `guild-emoji-demo` and corresponding `guild-emojis-*` modes. These emit synthetic request or response data only. Reproduce using the pinned Blood 0.0.23 + Clang 19.1.7 compiler and `python3 tools/verify_guild_emojis.py --binary ./discord-blood`.
+The typed diagnostics are integrated: `guild-emoji-request`, `guild-emoji-response`, `guild-emoji-demo` and corresponding `guild-emojis-*` modes. These emit synthetic request or response data only. Reproduce using the pinned Blood 0.0.28 and Clang 21.1.8 and `python3 tools/verify_guild_emojis.py --binary ./discord-blood`.
 
 ## Exact synthetic receipt
 
