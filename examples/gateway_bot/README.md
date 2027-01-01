@@ -8,6 +8,6 @@
 - The transport fixture validates strict JSON, framing and TLS independently. The native URL check is a conservative discovery-data policy rather than a complete URI authority parser.
 - Legacy `gateway_bot()` returns the existing flat `RestOutcome` but now requires and checks the full mandatory session shape. Old handcrafted two-field success fixtures must be upgraded.
 
-Run `./verify_gateway_bot.sh` using Blood 0.0.28 and Clang. It builds this external package, verifies the exact generated request and checks independently authored positive, missing-field, wrong-type, overflow, semantic and error-response fixtures. No actual bot token or private account data is used. A genuine authenticated integration test needs a separate authorized test application/guild.
+Run `./verify_gateway_bot.sh` using Blood 0.0.30 and Clang. It builds this external package, verifies the exact generated request and checks independently authored positive, missing-field, wrong-type, overflow, semantic and error-response fixtures. No actual bot token or private account data is used. A genuine authenticated integration test needs a separate authorized test application/guild.
 
 Sources: [Gateway Bot and Session Start Limit](https://docs.discord.com/developers/events/gateway#get-gateway-bot), [pinned REST spec](https://github.com/discord/discord-api-spec/blob/860a27080be053cf05dc1a7f810eec5e0631ef43/specs/openapi.json), schemas `GatewayBotResponse` and `GatewayBotSessionStartLimitResponse`.

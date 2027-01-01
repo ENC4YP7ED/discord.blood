@@ -4,7 +4,7 @@ Pinned [standard v10 OpenAPI](https://github.com/discord/discord-api-spec/blob/8
 
 ## Replay
 
-The typed diagnostics are integrated: `guild-sticker-request`, `guild-sticker-response`, `guild-sticker-demo`, corresponding `guild-stickers-*` modes and generic `sticker-*` modes. These emit synthetic request or response data only. Reproduce using the pinned Blood 0.0.28 and Clang 21.1.8 and `python3 tools/verify_guild_stickers.py --binary ./discord-blood`.
+The typed diagnostics are integrated: `guild-sticker-request`, `guild-sticker-response`, `guild-sticker-demo`, corresponding `guild-stickers-*` modes and generic `sticker-*` modes. These emit synthetic request or response data only. Reproduce using the pinned Blood 0.0.30 and Clang 21.1.8 and `python3 tools/verify_guild_stickers.py --binary ./discord-blood`.
 
 ## Exact synthetic receipt
 

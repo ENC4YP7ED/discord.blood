@@ -1,4 +1,4 @@
 Workspace {
     members: ["discord", "application_emojis"]
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }

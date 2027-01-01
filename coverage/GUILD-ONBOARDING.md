@@ -27,7 +27,7 @@ The final integrated CLI includes this tested argument group:
         } else if ...
 ```
 
-Reproduce with Blood 0.0.28 and Clang 21.1.8, then `sh verify_guild_onboarding.sh` after building the release CLI. The script compiles a separate external public SDK consumer accepting authored synthetic envelopes only. Requested ID equality is checked on each 200 fixture. No full schema or live coverage claim.
+Reproduce with Blood 0.0.30 and Clang 21.1.8, then `sh verify_guild_onboarding.sh` after building the release CLI. The script compiles a separate external public SDK consumer accepting authored synthetic envelopes only. Requested ID equality is checked on each 200 fixture. No full schema or live coverage claim.
 
 ## Exact synthetic receipt
 

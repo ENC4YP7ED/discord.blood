@@ -1,4 +1,4 @@
 Workspace {
     members: ["discord", "sticker_item_display"]
-    toolchain: "0.0.28"
+    toolchain: "0.0.30"
 }

@@ -23,7 +23,7 @@ The final integrated CLI includes this tested argument group:
         } else if ...
 ```
 
-Reproduce with Blood 0.0.28 and Clang 21.1.8, then `sh verify_guild_preview.sh` after building the release CLI. The script builds a separate external consumer of the public SDK that accepts only synthetic envelopes and invokes the client facade; no socket capability is granted. The consumer verifies requested ID via the client on every 200 fixture. No full schema or live coverage claim.
+Reproduce with Blood 0.0.30 and Clang 21.1.8, then `sh verify_guild_preview.sh` after building the release CLI. The script builds a separate external consumer of the public SDK that accepts only synthetic envelopes and invokes the client facade; no socket capability is granted. The consumer verifies requested ID via the client on every 200 fixture. No full schema or live coverage claim.
 
 ## Exact synthetic receipt
 

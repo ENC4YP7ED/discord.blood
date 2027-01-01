@@ -6,7 +6,7 @@ All required fields are checked, including icon/unicode_emoji nullability and ne
 
 ## Replay
 
-The typed diagnostics are integrated: `guild-role-request`, `guild-role-response`, `guild-role-demo` and corresponding `guild-roles-*` modes. These emit synthetic request or response data only. Reproduce using the pinned Blood 0.0.28 and Clang 21.1.8 and `python3 tools/verify_guild_roles.py --binary ./discord-blood`.
+The typed diagnostics are integrated: `guild-role-request`, `guild-role-response`, `guild-role-demo` and corresponding `guild-roles-*` modes. These emit synthetic request or response data only. Reproduce using the pinned Blood 0.0.30 and Clang 21.1.8 and `python3 tools/verify_guild_roles.py --binary ./discord-blood`.
 
 ## Exact synthetic receipt
 

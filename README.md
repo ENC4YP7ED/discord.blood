@@ -53,7 +53,7 @@ grants host access. Build it with `sh build-demo.sh` or run `sh verify.sh` to
 check both the reusable package and the command-line program. Each example
 workspace selects the same toolchain as the library.
 
-This checkout and all example workspaces use the [Blood 0.0.28 compiler](https://github.com/anomalyco/blood/releases/tag/v0.0.28). Earlier verification receipts describe their original releases. Use Clang/LLVM 21, Python 3 and the OpenSSL command-line tool. In a disposable checkout, with `BLOOD` and `BLOOD_CC` pointing to the appropriate executables:
+This checkout and all example workspaces use the [Blood 0.0.30 compiler](https://github.com/anomalyco/blood/releases/tag/v0.0.30). Earlier verification receipts describe their original releases. Use Clang/LLVM 21, Python 3 and the OpenSSL command-line tool. In a disposable checkout, with `BLOOD` and `BLOOD_CC` pointing to the appropriate executables:
 
 ```sh
 ./verify_release.sh                   # local tests, no network fetch
